@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 
 def new_trace_id() -> str:
@@ -146,6 +146,21 @@ class ChatExample(StrictModel):
 
     messages: list[ChatMessage]
     metadata: dict[str, str] = Field(default_factory=dict)
+
+
+class TrainingLog(StrictModel):
+    """How one training run went, saved as training.json beside the model it made."""
+
+    created_at: datetime = Field(default_factory=utc_now)
+    base_model: str
+    train_examples: int = Field(ge=0)
+    validation_examples: int = Field(ge=0)
+    # The training settings used, such as epochs and learning rate.
+    settings: dict[str, JsonValue]
+    # What the trainer reported as it went: step, loss, eval_loss and so on.
+    points: list[dict[str, float]]
+    minutes: float = Field(ge=0)
+    cost_usd: float = Field(ge=0)
 
 
 class ClusterName(StrictModel):

@@ -10,9 +10,10 @@ from understudy.models.rules import RulesClient
 
 def api_key_for(name: str, config: Config) -> str:
     """The API key a model needs, or an empty string for a local model."""
-    if config.get_model(name).provider == "gemini":
+    settings = config.get_model(name)
+    if settings.provider == "gemini":
         return get_secret("GEMINI_API_KEY")
-    return ""
+    return get_secret(settings.api_key_env) if settings.api_key_env else ""
 
 
 def build_client(name: str, config: Config) -> ModelClient:
@@ -25,7 +26,7 @@ def build_client(name: str, config: Config) -> ModelClient:
         if job.baseline is None:
             raise ConfigError(f"'{name}' needs rules, but {config.job} has no baseline.")
         return RulesClient(name, job)
-    return OpenAICompatClient(name, settings)
+    return OpenAICompatClient(name, settings, api_key=api_key_for(name, config))
 
 
 def build_async_client(name: str, config: Config) -> AsyncModelClient:
@@ -35,4 +36,4 @@ def build_async_client(name: str, config: Config) -> AsyncModelClient:
         raise ConfigError(f"'{name}' is the regex baseline and cannot sit behind the router.")
     if settings.provider == "gemini":
         return GeminiClient(name, settings, api_key_for(name, config))
-    return OpenAICompatClient(name, settings)
+    return OpenAICompatClient(name, settings, api_key=api_key_for(name, config))

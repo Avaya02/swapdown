@@ -178,3 +178,29 @@ def test_a_refused_stream_raises_a_model_error() -> None:
     client = make_async_client(stream_of(500, "broken"))
     with pytest.raises(ModelError):
         asyncio.run(collect(client))
+
+
+def test_the_api_key_is_sent_only_when_there_is_one() -> None:
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("authorization"))
+        return httpx.Response(200, json=GOOD_BODY)
+
+    http_client = httpx.Client(transport=httpx.MockTransport(handler))
+    OpenAICompatClient("local", SETTINGS, http_client).complete("s", "u")
+    OpenAICompatClient("hosted", SETTINGS, http_client, api_key="k1").complete("s", "u")
+    assert seen == [None, "Bearer k1"]
+
+
+def test_a_cost_reported_by_the_server_is_used() -> None:
+    body = {**GOOD_BODY, "usage": {**GOOD_BODY["usage"], "cost": 0.0004}}
+    assert make_client(reply_with(200, body)).complete("s", "u").cost_usd == 0.0004
+
+
+def test_extra_fields_from_the_settings_are_sent() -> None:
+    extra = {"provider": {"data_collection": "deny"}}
+    settings = SETTINGS.model_copy(update={"extra_body": extra})
+    payload = OpenAICompatClient("hosted", settings).build_payload("system", "user")
+    assert payload["provider"] == {"data_collection": "deny"}
+    assert "provider" not in OpenAICompatClient("local", SETTINGS).build_payload("system", "user")

@@ -21,6 +21,7 @@ class CurateSummary:
     duplicates: int = 0
     heldout_dropped: int = 0
     reserved: int = 0
+    disagreed: int = 0
     train: int = 0
     validation: int = 0
 
@@ -28,15 +29,30 @@ class CurateSummary:
 def check_teacher_allowed(config: Config, model_name: str) -> None:
     """Refuse any teacher whose outputs we may not train on."""
     # Gemini's terms bar using its outputs to build competing models.
-    is_known = model_name in config.models
-    if is_known and config.get_model(model_name).provider == "gemini":
+    if is_gemini(config, model_name) or is_gemini(config, config.pipeline.second_teacher):
         raise CurateError(
-            f"{model_name} is a Gemini model; its outputs must never be training data."
+            "A teacher here is a Gemini model; its outputs must never be training data."
         )
     if model_name != config.pipeline.teacher:
         raise CurateError(
             f"Only the configured teacher ({config.pipeline.teacher}) may be curated."
         )
+
+
+def is_gemini(config: Config, model_name: str) -> bool:
+    """True for Gemini itself, and for Gemini reached through a service such as OpenRouter."""
+    if model_name not in config.models:
+        return False
+    settings = config.get_model(model_name)
+    return settings.provider == "gemini" or "gemini" in settings.model_id.lower()
+
+
+def teachers_agree(job: Job, output: str, second_output: str | None) -> bool:
+    """True when the second teacher gave the same answer to the same input, field by field."""
+    second_answer = job.parse_or_none(second_output or "")
+    if second_answer is None:
+        return False
+    return all(job.score(job.parse_or_none(output), second_answer).values())
 
 
 def to_example(job: Job, checked: CheckedTrace) -> ChatExample:
@@ -61,10 +77,12 @@ def curate(
     model_name: str,
     reserved: set[str] | None = None,
     seed: int = 0,
+    second_answers: dict[str, str] | None = None,
 ) -> tuple[list[ChatExample], list[ChatExample], CurateSummary]:
     """Return (train, validation) examples from passing traces on training layouts only.
 
     reserved holds the text of every eval-set invoice, which must never be trained on.
+    second_answers maps an input to the second teacher's answer; without a match it is dropped.
     """
     check_teacher_allowed(config, model_name)
     heldout = set(config.pipeline.heldout_layouts)
@@ -80,6 +98,10 @@ def curate(
             summary.failed_checks += 1
         elif checked.trace.input in seen_inputs:
             summary.duplicates += 1
+        elif second_answers is not None and not teachers_agree(
+            job, checked.trace.output, second_answers.get(checked.trace.input)
+        ):
+            summary.disagreed += 1
         else:
             seen_inputs.add(checked.trace.input)
             examples.append(to_example(job, checked))

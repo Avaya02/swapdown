@@ -248,7 +248,11 @@ Nothing outside `src/understudy/jobs/` knows what an invoice is. A job is one fo
 | Rules that check an answer without knowing the right one | [`checker.py`](src/understudy/jobs/gst_invoice/checker.py) |
 | Optional: a generator of synthetic examples, and a rules-only baseline | [`generator.py`](src/understudy/jobs/gst_invoice/generator.py), [`regex_baseline.py`](src/understudy/jobs/gst_invoice/regex_baseline.py) |
 
-Then point `job` in `understudy.toml` at the folder. [`tests/jobs/test_base.py`](tests/jobs/test_base.py) runs a second job, sorting support tickets, through checking, scoring, curation and the router's checks. No model has been trained for a second job yet.
+Then point `job` in `understudy.toml` at the folder. To keep a job private, put its folder anywhere outside this repo and set `job_dir` to where it is.
+
+If rules cannot tell whether an answer is right, as with sentiment, set `second_teacher` too. `curate` then keeps only the answers both teachers agree on. A model on OpenRouter or another hosted service needs `api_key_env`, the name of its key in `.env`.
+
+[`tests/jobs/test_base.py`](tests/jobs/test_base.py) runs a second job, sorting support tickets, through checking, scoring, curation and the router's checks. No model has been trained for a second job yet.
 
 It fits jobs with a structured answer that rules can check. It does not fit open-ended writing. You also need an exam: real examples with answers a person has confirmed, which `understudy review` collects.
 
