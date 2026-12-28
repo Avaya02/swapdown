@@ -9,11 +9,12 @@ from pathlib import Path
 from rich.console import Console
 
 from understudy.config import TrainingSettings, load_config
-from understudy.schemas import ChatExample
+from understudy.schemas import ChatExample, TrainingLog
 from understudy.traces import read_jsonl
 
 console = Console()
 SEED = 3407
+LOG_FILE = "training.json"
 
 
 def to_texts(examples: list[ChatExample], tokenizer: object) -> list[str]:
@@ -25,8 +26,28 @@ def to_texts(examples: list[ChatExample], tokenizer: object) -> list[str]:
     return texts
 
 
+def save_log(
+    settings: TrainingSettings, sizes: tuple[int, int], points: list[dict], seconds: float
+) -> Path:
+    """Save the training curve, the settings and the cost next to the trained model."""
+    log = TrainingLog(
+        base_model=settings.base_model,
+        train_examples=sizes[0],
+        validation_examples=sizes[1],
+        settings=settings.model_dump(mode="json"),
+        points=points,
+        minutes=seconds / 60,
+        cost_usd=seconds / 3600 * settings.gpu_usd_per_hour,
+    )
+    path = settings.output_dir / LOG_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(log.model_dump_json(indent=2), encoding="utf-8")
+    return path
+
+
 def train(settings: TrainingSettings, curated_dir: Path) -> Path:
     """Train the LoRA adapter, export a GGUF, and return the output folder."""
+    started = time.perf_counter()
     # Unsloth must be imported before transformers and trl so its speed-ups apply.
     from unsloth import FastLanguageModel  # noqa: I001
     from unsloth.chat_templates import train_on_responses_only
@@ -97,6 +118,9 @@ def train(settings: TrainingSettings, curated_dir: Path) -> Path:
         response_part="<|im_start|>assistant\n",
     )
     trainer.train()
+    # Saved before the export, so a failed export does not lose the curve.
+    sizes = (len(train_examples), len(validation_examples))
+    save_log(settings, sizes, trainer.state.log_history, time.perf_counter() - started)
 
     model.save_pretrained(str(settings.output_dir / "lora"))
     tokenizer.save_pretrained(str(settings.output_dir / "lora"))

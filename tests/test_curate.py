@@ -1,8 +1,9 @@
+import json
 from pathlib import Path
 
 import pytest
 
-from understudy.config import load_config
+from understudy.config import ModelSettings, load_config
 from understudy.curate import CurateError, curate
 from understudy.jobs.gst_invoice.generator import generate_invoices
 from understudy.jobs.gst_invoice.job import JOB
@@ -10,6 +11,7 @@ from understudy.jobs.gst_invoice.layouts import LAYOUTS
 from understudy.schemas import CheckedTrace, CheckResult, Trace
 
 CONFIG = load_config(Path(__file__).parent.parent / "understudy.toml")
+HELDOUT = CONFIG.pipeline.heldout_layouts
 
 
 def make_checked(count: int, passed: bool = True, model: str = "qwen-9b") -> list[CheckedTrace]:
@@ -81,3 +83,24 @@ def test_eval_set_invoices_never_reach_training() -> None:
     trained_ids = {example.metadata["invoice_id"] for example in train + validation}
     assert summary.reserved == 1
     assert checked_traces[0].trace.metadata["invoice_id"] not in trained_ids
+
+
+def test_only_answers_both_teachers_agree_on_are_kept() -> None:
+    checked = make_checked(4)
+    checked = [row for row in checked if row.trace.metadata["layout_id"] not in HELDOUT]
+    same, different, missing = checked[:3]
+    other = json.loads(different.trace.output) | {"invoice_number": "SOMETHING-ELSE"}
+    second = {same.trace.input: same.trace.output, different.trace.input: json.dumps(other)}
+    train, validation, summary = curate(
+        JOB, [same, different, missing], CONFIG, "qwen-9b", second_answers=second
+    )
+    assert (len(train + validation), summary.disagreed) == (1, 2)
+
+
+def test_gemini_is_refused_as_the_second_teacher_too() -> None:
+    gemini = ModelSettings(provider="openai_compat", model_id="google/gemini-4-flash")
+    pipeline = CONFIG.pipeline.model_copy(update={"second_teacher": "other"})
+    models = {**CONFIG.models, "other": gemini}
+    config = CONFIG.model_copy(update={"pipeline": pipeline, "models": models})
+    with pytest.raises(CurateError, match="never be training data"):
+        curate(JOB, make_checked(4), config, "qwen-9b")

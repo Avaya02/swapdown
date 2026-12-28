@@ -155,9 +155,15 @@ def curate_command(model: str = "") -> None:
     checked_traces = read_jsonl(checked_path(config, model_name), CheckedTrace)
     if not checked_traces:
         stop(f"No checked traces for {model_name}.", "Run: understudy check")
+    second_answers = load_second_answers(config)
     try:
         train, validation, summary = curate(
-            load_job(config.job), checked_traces, config, model_name, reserved_texts(config)
+            load_job(config.job),
+            checked_traces,
+            config,
+            model_name,
+            reserved_texts(config),
+            second_answers=second_answers,
         )
     except CurateError as error:
         stop(str(error))
@@ -168,11 +174,25 @@ def curate_command(model: str = "") -> None:
     layouts = ", ".join(f"{layout_id} {per_layout[layout_id]}" for layout_id in sorted(per_layout))
     console.print(
         f"Read {summary.read} checked traces. Dropped {summary.failed_checks} that failed checks, "
-        f"{summary.duplicates} duplicates, {summary.heldout_dropped} from held-out layouts and "
+        f"{summary.duplicates} duplicates, {summary.disagreed} the two teachers disagreed on, "
+        f"{summary.heldout_dropped} from held-out layouts and "
         f"{summary.reserved} that belong to eval sets. Wrote {summary.train} train and "
         f"{summary.validation} validation examples to {folder} "
         f"in {time.perf_counter() - started:.1f}s, cost $0. Train by layout: {layouts}."
     )
+
+
+def load_second_answers(config: Config) -> dict[str, str] | None:
+    """The second teacher's answer to each input, or None when the settings name no second one."""
+    name = config.pipeline.second_teacher
+    if not name:
+        return None
+    traces = read_jsonl(traces_path(config, name), Trace)
+    if not traces:
+        stop(
+            f"No answers from the second teacher, {name}.", f"Run: understudy teach --model {name}"
+        )
+    return {trace.input: trace.output for trace in traces}
 
 
 def train_command() -> None:

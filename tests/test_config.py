@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from understudy.config import ConfigError, get_secret, load_config
+from understudy.jobs.base import load_job
 
 REPO_CONFIG_PATH = Path(__file__).parent.parent / "understudy.toml"
 SECRET_NAME = "UNDERSTUDY_TEST_SECRET"
@@ -87,3 +88,12 @@ def test_mining_embeds_locally_and_names_with_the_teacher() -> None:
     assert config.mining.embedding_url.startswith("http://localhost:11434")
     assert config.mining.namer == ""
     assert config.mining.max_clusters >= 2
+
+
+def test_a_job_can_live_in_a_private_folder(tmp_path: Path) -> None:
+    package = tmp_path / "jobs" / "private_toy_job"
+    package.mkdir(parents=True)
+    write_file(package, "job.py", 'JOB = "the private job"')
+    settings = f'job = "private_toy_job"\njob_dir = "{tmp_path / "jobs"}"\n[models]\n'
+    config = load_config(write_file(tmp_path, "understudy.toml", settings))
+    assert load_job(config.job) == "the private job"

@@ -21,12 +21,14 @@ class OpenAICompatClient:
         settings: ModelSettings,
         http_client: httpx.Client | None = None,
         async_http_client: httpx.AsyncClient | None = None,
+        api_key: str = "",
     ) -> None:
         if settings.base_url is None:
             raise ModelError(f"Model '{name}' needs a base_url in understudy.toml.")
         self.name = name
         self.settings = settings
         self.url = f"{settings.base_url}/chat/completions"
+        self.headers = {"authorization": f"Bearer {api_key}"} if api_key else {}
         # Tests pass in clients with a fake transport, so no real server is needed.
         self.http_client = http_client or httpx.Client(timeout=settings.timeout_seconds)
         self.async_http_client = async_http_client
@@ -44,6 +46,7 @@ class OpenAICompatClient:
             "presence_penalty": 0,
             # Qwen3.5 thinks by default: on Ollama it spent 75 s and 4,000 tokens to say "hi".
             "reasoning_effort": "none",
+            **self.settings.extra_body,
         }
 
     def complete(self, system_prompt: str, user_prompt: str) -> ModelResponse:
@@ -51,7 +54,9 @@ class OpenAICompatClient:
         started = time.perf_counter()
         try:
             response = self.http_client.post(
-                self.url, json=self.build_payload(system_prompt, user_prompt)
+                self.url,
+                json=self.build_payload(system_prompt, user_prompt),
+                headers=self.headers,
             )
             response.raise_for_status()
         except httpx.HTTPError as error:
@@ -63,7 +68,9 @@ class OpenAICompatClient:
         started = time.perf_counter()
         try:
             response = await self.get_async_client().post(
-                self.url, json=self.build_payload(system_prompt, user_prompt)
+                self.url,
+                json=self.build_payload(system_prompt, user_prompt),
+                headers=self.headers,
             )
             response.raise_for_status()
         except httpx.HTTPError as error:
@@ -74,7 +81,9 @@ class OpenAICompatClient:
         """Yield the reply piece by piece. Leaving early closes the call, so the model stops."""
         payload = {**self.build_payload(system_prompt, user_prompt), "stream": True}
         try:
-            async with self.get_async_client().stream("POST", self.url, json=payload) as response:
+            async with self.get_async_client().stream(
+                "POST", self.url, json=payload, headers=self.headers
+            ) as response:
                 response.raise_for_status()
                 async for line in response.aiter_lines():
                     chunk = read_chunk(line) or {}
@@ -123,6 +132,9 @@ def parse_chat_response(
     if not text:
         raise ModelError("The model returned no text. It may have run out of tokens.")
     cost_usd = estimate_cost(settings, input_tokens, output_tokens)
+    # OpenRouter reports what the call really cost, whichever company served it.
+    if isinstance(body["usage"].get("cost"), int | float):
+        cost_usd = float(body["usage"]["cost"])
     # The Understudy router adds a block saying what it did, including the call's real cost.
     routing = body.get("understudy")
     if isinstance(routing, dict) and "cost_usd" in routing:

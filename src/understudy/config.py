@@ -1,10 +1,11 @@
 """Load settings from understudy.toml and secrets from .env."""
 
 import os
+import sys
 import tomllib
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -28,6 +29,10 @@ class ModelSettings(BaseModel):
     label: str = ""
     model_id: str
     base_url: str | None = None
+    # The .env variable that holds this model's API key. Empty for a local model.
+    api_key_env: str = ""
+    # Extra request fields only this server understands, such as OpenRouter's provider rules.
+    extra_body: dict[str, Any] = Field(default_factory=dict)
     # How long to wait for one answer. A small server with no GPU needs minutes, not seconds.
     timeout_seconds: float = Field(default=120.0, gt=0)
     input_usd_per_million: float = 0.0
@@ -42,6 +47,8 @@ class PipelineSettings(BaseModel):
     data_dir: Path = Path("data")
     runs_dir: Path = Path("runs")
     teacher: str = "qwen-9b"
+    # A second model that labels the same inputs. Only answers both agree on are trained on.
+    second_teacher: str = ""
     heldout_layouts: list[str] = Field(default_factory=list)
     workers: int = Field(default=1, ge=1)
     eval_count: int = Field(default=150, ge=1)
@@ -137,6 +144,8 @@ class Config(BaseModel):
 
     # The package that holds the job: its answer shape, prompt, rules and examples.
     job: str = "understudy.jobs.gst_invoice"
+    # The folder that holds a private job's package, so company code never enters this repo.
+    job_dir: Path | None = None
     models: dict[str, ModelSettings]
     pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
     training: TrainingSettings = Field(default_factory=TrainingSettings)
@@ -161,9 +170,19 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
     with path.open("rb") as config_file:
         raw_config = tomllib.load(config_file)
     try:
-        return Config.model_validate(raw_config)
+        config = Config.model_validate(raw_config)
     except ValidationError as error:
         raise ConfigError(f"{path} is invalid:\n{error}") from error
+    if config.job_dir:
+        add_to_import_path(config.job_dir)
+    return config
+
+
+def add_to_import_path(folder: Path) -> None:
+    """Let Python import a job from a folder outside this package."""
+    location = str(folder.resolve())
+    if location not in sys.path:
+        sys.path.append(location)
 
 
 def get_secret(name: str, env_path: Path = DEFAULT_ENV_PATH) -> str:

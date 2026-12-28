@@ -8,9 +8,11 @@ import { Models } from "./Models";
 import { Overview } from "./Overview";
 import { Command, Empty } from "./parts";
 import { Traces } from "./Traces";
+import { Training } from "./Training";
 
 const TABS = [
   { id: "overview", name: "Overview", view: Overview },
+  { id: "training", name: "Training", view: null },
   { id: "traces", name: "Traces", view: Traces },
   { id: "failures", name: "Failures", view: Failures },
   { id: "models", name: "Models", view: Models },
@@ -39,8 +41,8 @@ export function Console() {
     <>
       <h1 className="text-[34px] leading-tight font-medium tracking-[-0.025em] sm:text-[40px]">Console</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-pretty text-text/60">
-        What the loop has done: the agent runs it read, the failures it found, and each model it trained. Read-only, and
-        every invoice is synthetic.
+        What the loop has done: the agent runs it read, the failures it found, and each model it trained. Every invoice
+        is synthetic. The Training tab is a second job, on real data.
         {state.status === "ready" && ` Saved ${shortDate(state.data.created_at)}.`}
       </p>
       <nav aria-label="Console" className="mt-8 flex gap-6 overflow-x-auto border-b border-white/10 sm:gap-8">
@@ -58,14 +60,16 @@ export function Console() {
         ))}
       </nav>
       <div className="mt-10">
-        {state.status === "loading" && <Loading />}
-        {state.status === "error" && <Empty>{state.message}</Empty>}
-        {state.status === "empty" && (
+        {/* The training run ships with the site, so it shows even when the API is offline. */}
+        {open.id === "training" && <Training />}
+        {open.id !== "training" && state.status === "loading" && <Loading />}
+        {open.id !== "training" && state.status === "error" && <Empty>{state.message}</Empty>}
+        {open.id !== "training" && state.status === "empty" && (
           <Empty>
             Nothing saved yet. Run <Command>understudy demo-export</Command> to fill this page.
           </Empty>
         )}
-        {state.status === "ready" && <View data={state.data} />}
+        {View && state.status === "ready" && <View data={state.data} />}
       </div>
     </>
   );
