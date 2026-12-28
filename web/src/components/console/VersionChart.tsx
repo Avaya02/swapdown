@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { pct } from "@/lib/api";
 import { modelName, setName, studentVersion, type ConsoleData, type ModelRow } from "@/lib/console";
+import { useWidth } from "@/lib/useWidth";
 import { Status } from "./parts";
 
 const HEIGHT = 300;
@@ -15,19 +16,6 @@ const SERIES = [
 ];
 
 const y = (share: number) => EDGE.top + ((1 - share) / (1 - FLOOR)) * (HEIGHT - EDGE.top - EDGE.bottom);
-
-// The chart is drawn at its real width, so its text never shrinks on a phone.
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(720);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(entry.contentRect.width, 280)));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 export function VersionChart({ data }: { data: ConsoleData }) {
   const [open, setOpen] = useState<number | null>(null);

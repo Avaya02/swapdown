@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { CopyPrompt } from "@/components/CopyPrompt";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { CheckIcon, FallbackIcon, StudentIcon } from "@/components/Icons";
+import { RealJob } from "@/components/RealJob";
 import { Results } from "@/components/Results";
 import { ScanResult } from "@/components/ScanResult";
 import { REPO_URL, SiteHeader } from "@/components/SiteHeader";
@@ -96,6 +97,7 @@ export default function Home() {
             How it scores against the big model
           </h2>
           <Results />
+          <RealJob />
         </section>
 
         <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
