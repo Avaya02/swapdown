@@ -19,7 +19,9 @@ v1 does one job: turn the text of an Indian GST invoice into JSON.
 
 **v2** builds the loop around a real agent, the way a team would use the kit. An example accounts-payable agent, written with LangGraph, sends its model calls through the router. Every agent step is traced with OpenTelemetry. Swapdown reads those traces, finds where answers fail, turns each failure pattern into an eval set, trains a better student on fresh teacher answers, and moves traffic only when the evals prove it is safe.
 
-Not in scope: PDFs or images, logins or accounts, billing, more UI than the landing page and the console, a second distilled job, Kubernetes or microservices. The agent is an example client of the kit, not a product. The kit itself works for any job with a structured answer: everything about GST invoices lives in `jobs/gst_invoice/`, and a second job is another folder like it.
+**v4** makes it a hosted service, by invitation. A team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on that job, and gives one of three answers: switch now, train one, or stay. If the answer is to train, it trains the model and keeps testing it. The kit stays open source, so a team can still run it on its own servers.
+
+Not in scope: PDFs or images, open sign-up, billing, Kubernetes or microservices. The agent is an example client of the kit, not a product. The kit itself works for any job with a structured answer: everything about GST invoices lives in `jobs/gst_invoice/`, and the second job, reading public contracts, will be another folder like it.
 
 ## Working with Avaya
 
@@ -27,10 +29,10 @@ Avaya is a full-stack engineer (TypeScript, React, Node, Postgres) learning Pyth
 
 - Before creating a file, say in 2 or 3 lines what it does and why it exists.
 - After writing it, name the 1 or 2 Python ideas it uses, in plain words.
-- At the start of a step, ask for every approval it needs in one message: dependencies, spend over $1, anything outside the milestone. Then build the whole step without check-ins, and stop for anything the approvals did not cover.
+- At the start of a step, ask for every approval it needs in one message: dependencies, any spend with its estimated cost, anything outside the milestone. Then build the whole step without check-ins, and stop for anything the approvals did not cover.
 - Work only on the current milestone. List other work worth doing at the end and leave it alone. Stop at the step's done-when check and let Avaya run it.
 - Ask before adding a dependency, a new top-level folder, or anything outside the milestone.
-- Propose a commit message after each step. Avaya commits.
+- Commit finished, checked work on the working branch. Ask before every push or merge: this repo is public, and `main` goes live.
 
 ## Models
 
@@ -209,13 +211,15 @@ Professional, but readable by someone in their first month of Python.
 ## Cost rules
 
 - Cache model answers by input hash, so a re-run never pays twice.
-- Before any run estimated over $1, print the estimate and ask to confirm.
+- Any spend needs Avaya's yes first, with an estimated cost. GPU and API credit count as spend.
+- The commands themselves print an estimate and ask to confirm before any run estimated over $1.
 - The training script prints the run's cost at the end and reminds Avaya to terminate the pod.
 - Every report card records its run's cost.
 
 ## Rules
 
 - Every invoice is synthetic. Say so in the README and on the demo page.
+- The contracts are real and public: CUAD v1 by The Atticus Project, CC BY 4.0. Credit it wherever they appear.
 - No EvidentlyAEO code, data, prompts or schema anywhere in this repo.
 - The report card is the only source of numbers for the README, posts and resume. Report losses as plainly as wins.
 - An invoice in any eval set is never trained on. `eval_sets.py` enforces it for `teach` and `curate`.
@@ -258,9 +262,9 @@ The 1,000-request replay ran on 2026-12-22 in shadow mode: no errors, 98.5% of a
 
 LangGraph and OpenTelemetry were approved on 2026-12-20. scikit-learn and Ollama's qwen3-embedding:0.6b were approved for step 3 on 2026-12-21.
 
-### v3: someone else's calls, then freeze
+### v3: someone else's calls
 
-Agreed on 2026-12-25. After step 3 the project gets no more features, and Avaya learns the code.
+Agreed on 2026-12-25. The project was meant to stop here. On 2026-12-29 v4 replaced that plan.
 
 | Step | Build | Done when |
 | --- | --- | --- |
@@ -268,11 +272,36 @@ Agreed on 2026-12-25. After step 3 the project gets no more features, and Avaya 
 | 2. Scan | `swapdown scan` ranks an agent's steps by cost and by how easily a small model could take them; the example agent gets more model steps | `scan` names the step worth replacing, with its cost |
 | 3. UI, UX and speed | Results on the home page, fields shown as they are written, a paste box, a console that explains itself | Avaya is happy to show it |
 
-v3 status (2026-12-25): step 1 is built. The path from a log to a scored student has run on synthetic invoices standing in for a company's log. No student has been trained on real calls yet: that needs a GPU run, about $1. Step 2 is built (2026-12-26): the agent now also files approved invoices under a category and writes the reviewer a note, and `scan` picks invoice reading as the step to replace. Step 3 is built (2026-12-26): the home page shows the results and the scan, a live run fills in field by field, visitors can paste an invoice, and the console explains the safety switch and merges failure groups that are one problem. It goes live once merged to `main` and redeployed in Coolify. The project is then frozen.
+v3 status (2026-12-25): step 1 is built. The path from a log to a scored student has run on synthetic invoices standing in for a company's log. Training on real answers followed on 2026-12-28, in a private folder outside this repo; the result is in the console's Training tab. Step 2 is built (2026-12-26): the agent now also files approved invoices under a category and writes the reviewer a note, and `scan` picks invoice reading as the step to replace. Step 3 is built (2026-12-26): the home page shows the results and the scan, a live run fills in field by field, visitors can paste an invoice, and the console explains the safety switch and merges failure groups that are one problem. It is live.
+
+### v4: the hosted app
+
+Agreed on 2026-12-29. The engine works but only as commands. v4 builds the product around it.
+
+| Step | Build | Done when |
+| --- | --- | --- |
+| 1. Compare | A second job, `jobs/contracts/`: read a public contract, fill in its key terms, and quote the text behind each one. `swapdown compare`: run several cheap models and one big model on the same exam | One table shows quality, cost per 1,000 and speed for each model, and one verdict: switch now, train one, or stay |
+| 2. App | Login, a workspace per customer with its own key, an address that receives copies of calls, and pages for calls, jobs, review, compare and train | An invited person signs in, sends calls and sees which job is worth moving. Tests prove one workspace can't read another's data |
+| 3. Public demo | A read-only workspace filled with the contracts | Anyone can open it without an account |
+| 4. First customer | One invited team | Their calls arrive, and one of their jobs has an exam and a verdict |
+
+Step 1 is approved up to the point where it costs money. The paid runs, and step 2's database, login and hosting, each need their own yes.
+
+The exam is locked before any model runs on it. The rule behind the verdict goes into `swapdown.toml` before the first paid run, like the go-live bar.
+
+Customers' data:
+
+- Each customer has their own workspace, login and key. No query runs without a workspace.
+- We receive a copy of each call and never sit between a customer's app and its model. If our server is down, their app keeps working.
+- Personal details are removed before anything is saved, for customers who want that.
+- Calls are deleted after a set time, or when the customer asks.
+- Comparing models sends a customer's calls to those models' providers, so the customer approves the list first.
+- A customer's calls are used only for that customer's model. Training answers come from an open model, never from the answers in the calls.
+- A short data agreement is signed before the first call arrives.
 
 ## Demo page
 
-Two pages in `web/`, with no logins. The landing page has no invoices and one score; everything else is in the console (`/console`), which is read-only.
+Two public pages in `web/`, with no login. The hosted app adds its own pages behind one. The landing page has no invoices and one score; everything else is in the console (`/console`), which is read-only.
 
 The landing page, in order:
 
