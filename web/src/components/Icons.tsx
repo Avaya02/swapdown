@@ -25,33 +25,6 @@ export function GitHubIcon({ className = "size-5" }: IconProps) {
   );
 }
 
-export function StudentIcon({ className = "size-7" }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" {...stroke} />
-      <path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5" {...stroke} />
-    </svg>
-  );
-}
-
-export function CheckIcon({ className = "size-7" }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M12 3 4.5 6v5.5c0 4.4 3.1 8 7.5 9.5 4.4-1.5 7.5-5.1 7.5-9.5V6L12 3Z" {...stroke} />
-      <path d="m8.8 12 2.2 2.2 4.4-4.6" {...stroke} />
-    </svg>
-  );
-}
-
-export function FallbackIcon({ className = "size-7" }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M4 7h11a5 5 0 0 1 0 10H8" {...stroke} />
-      <path d="m7 4-3 3 3 3M11 14l-3 3 3 3" {...stroke} />
-    </svg>
-  );
-}
-
 export function ArrowIcon({ className = "size-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" className={className} aria-hidden>
@@ -64,6 +37,30 @@ export function BackArrowIcon({ className = "size-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" className={className} aria-hidden>
       <path d="M12.5 4.5 7 10l5.5 5.5" {...stroke} />
+    </svg>
+  );
+}
+
+export function TickIcon({ className = "size-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={`shrink-0 ${className}`} aria-hidden>
+      <path d="m4.5 10.5 3.6 3.6 7.4-8" {...stroke} strokeWidth={1.75} />
+    </svg>
+  );
+}
+
+export function CrossIcon({ className = "size-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={`shrink-0 ${className}`} aria-hidden>
+      <path d="m5.5 5.5 9 9m0-9-9 9" {...stroke} strokeWidth={1.75} />
+    </svg>
+  );
+}
+
+export function MissedIcon({ className = "size-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={`shrink-0 ${className}`} aria-hidden>
+      <circle cx="10" cy="10" r="5.75" {...stroke} strokeDasharray="2.6 2.6" />
     </svg>
   );
 }

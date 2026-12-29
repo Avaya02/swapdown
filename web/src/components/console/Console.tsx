@@ -9,10 +9,12 @@ import { Overview } from "./Overview";
 import { Command, Empty } from "./parts";
 import { Traces } from "./Traces";
 import { Training } from "./Training";
+import { TryIt } from "../TryIt";
 
 const TABS = [
   { id: "overview", name: "Overview", view: Overview },
   { id: "training", name: "Training", view: null },
+  { id: "try", name: "Try it", view: null },
   { id: "traces", name: "Traces", view: Traces },
   { id: "failures", name: "Failures", view: Failures },
   { id: "models", name: "Models", view: Models },
@@ -62,9 +64,10 @@ export function Console() {
       <div className="mt-10">
         {/* The training run ships with the site, so it shows even when the API is offline. */}
         {open.id === "training" && <Training />}
-        {open.id !== "training" && state.status === "loading" && <Loading />}
-        {open.id !== "training" && state.status === "error" && <Empty>{state.message}</Empty>}
-        {open.id !== "training" && state.status === "empty" && (
+        {open.id === "try" && <TryIt />}
+        {open.view && state.status === "loading" && <Loading />}
+        {open.view && state.status === "error" && <Empty>{state.message}</Empty>}
+        {open.view && state.status === "empty" && (
           <Empty>
             Nothing saved yet. Run <Command>swapdown demo-export</Command> to fill this page.
           </Empty>

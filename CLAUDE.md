@@ -272,12 +272,17 @@ v3 status (2026-12-25): step 1 is built. The path from a log to a scored student
 
 ## Demo page
 
-Two pages in `web/`, with no logins. The console (`/console`) is read-only and shows the overview, agent traces, failure groups and models from one snapshot, `demo-data/demo/console.json`. The landing page:
+Two pages in `web/`, with no logins. The landing page has no invoices and one score; everything else is in the console (`/console`), which is read-only.
 
-- **Try it:** pick a sample invoice or paste one. Samples show the student's saved answer at once, and can be run live, field by field. The last sample is one the student gets wrong.
-- **Scan:** what `swapdown scan` found in the example agent's calls, and a button that copies `web/public/setup-prompt.txt`: the prompt that sets the scan up in someone else's agent.
-- **Report card:** headline numbers and per-field accuracy from the latest run, as charts.
-- **Router:** shadow agreement and fallback rate from the last replay.
+The landing page, in order:
+
+- **Hero**, then the **before and after panel:** one made-up AI answer, read by the 4B model before and after training. The findings are its real output, saved in `web/src/lib/swapExample.ts`. The score under it (54.0% to 86.8%, big model 87.1%) comes from `training-run.json`.
+- **How a job changes hands:** find, train, test, switch, each with its command.
+- **When an answer fails:** a diagram of the router.
+- **A new version has to earn its place:** what the gate decided about each student.
+- **Start:** the setup prompt, `web/public/setup-prompt.txt`, with a button that copies it.
+
+The console shows the overview (with the scan), the training run on real data, the live try-it for invoices, agent traces, failure groups and models. Most of it comes from one snapshot, `demo-data/demo/console.json`.
 
 API: `GET /api/report/latest`, `POST /api/try`, `POST /api/try/stream`, `GET /api/router/stats`, `GET /api/scan`, `GET /api/console`. Pasted text runs only the student and the checker, never Gemini, so the public page can't spend credits. Rate-limit `/api/try` per IP.
 
