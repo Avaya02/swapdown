@@ -1,5 +1,6 @@
 import { pct } from "@/lib/api";
 import { modelName, shortDate, type ConsoleData } from "@/lib/console";
+import { ScanResult } from "../ScanResult";
 import { Command, Empty, Facts, Section, Status } from "./parts";
 import { VersionChart } from "./VersionChart";
 
@@ -38,6 +39,13 @@ export function Overview({ data }: { data: ConsoleData }) {
       </Section>
 
       {replay && <Cost data={data} rejected={replay.fallback_rate} />}
+
+      <Section
+        title="Which step to replace first"
+        note="A scan of the example agent's calls: what each step costs, and whether rules could catch a small model's mistakes there."
+      >
+        <ScanResult />
+      </Section>
     </>
   );
 }

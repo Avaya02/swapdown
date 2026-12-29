@@ -4,40 +4,46 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopyPrompt } from "@/components/CopyPrompt";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
-import { CheckIcon, FallbackIcon, StudentIcon } from "@/components/Icons";
-import { RealJob } from "@/components/RealJob";
-import { Results } from "@/components/Results";
-import { ScanResult } from "@/components/ScanResult";
+import { RouteDiagram } from "@/components/RouteDiagram";
 import { REPO_URL, SiteHeader } from "@/components/SiteHeader";
-import { TryIt } from "@/components/TryIt";
+import { SwapDemo } from "@/components/SwapDemo";
 import { PROMPT_FILE } from "@/lib/setupPrompt";
-
-const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
-  {
-    icon: <StudentIcon />,
-    title: "Learns one job",
-    text: "A 9B teacher answers thousands of examples. Only answers that pass the checker become training data for a 2B student.",
-  },
-  {
-    icon: <CheckIcon />,
-    title: "Checked on every call",
-    text: "Rules test what can be tested without an answer key: GSTIN check digits, the tax arithmetic, and that every value is on the page.",
-  },
-  {
-    icon: <FallbackIcon />,
-    title: "The big model as a safety net",
-    text: "When the checker rejects the student's answer, the router asks the big model instead. The caller never sees the difference.",
-  },
-];
 
 // Read once, when the site is built. The same file is served at /setup-prompt.txt.
 const SETUP_PROMPT = readFileSync(join(process.cwd(), "public", PROMPT_FILE), "utf8");
 
-const LOOP = [
-  { title: "Find", text: "Rejected answers are grouped by what went wrong. Half of each group is locked away as a test." },
-  { title: "Retrain", text: "The teacher answers the other half, and a new student trains on what passes the checker." },
-  { title: "Gate", text: "The new student must beat the old one on every test ever made, or it is turned away." },
-  { title: "Propose", text: "A pull request shows the scores. Merging it is what puts the new student in charge." },
+// The file has a line break every 100 characters. The preview wraps by itself, so it joins those lines.
+const PROMPT_PREVIEW = SETUP_PROMPT.replace(/(?<=^- .{70,})\n {2}(?=\S)/gm, " ").replace(/(?<=^.{80,})\n(?=[^\s-])/gm, " ");
+
+const STEPS = [
+  {
+    title: "Find",
+    text: "Log your app's model calls and scan them. You see which step costs the most, and whether a small model could do it.",
+    command: "swapdown scan",
+  },
+  {
+    title: "Train",
+    text: "An open teacher model answers your real inputs. Only the answers that pass your checks become training data.",
+    command: "swapdown train",
+  },
+  {
+    title: "Test",
+    text: "The small model sits an exam it has never seen, next to the big one. You set the score it has to reach.",
+    command: "swapdown eval",
+  },
+  {
+    title: "Switch",
+    text: "It starts by answering in the background, where nobody sees it. Then it takes a share of the traffic, and then all of it.",
+    command: "swapdown serve",
+  },
+];
+
+// The first job's four students, as the gate judged them.
+const VERSIONS = [
+  { name: "Version 1", story: "The first one we trained.", outcome: "Starting point" },
+  { name: "Version 2", story: "Fixed old mistakes, but did worse on the main exam.", outcome: "Turned away" },
+  { name: "Version 3", story: "Beat version 1 on every test.", outcome: "Took over" },
+  { name: "Version 4", story: "Learned something new, but an old mistake came back.", outcome: "Turned away" },
 ];
 
 export default function Home() {
@@ -46,113 +52,117 @@ export default function Home() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="relative mx-2 flex min-h-[calc(100svh-5.5rem)] items-center justify-center overflow-hidden rounded-[28px] px-6 py-24 sm:mx-3">
+        <section className="relative mx-2 overflow-hidden rounded-[28px] px-6 pt-20 pb-72 sm:mx-3 sm:pt-24 sm:pb-80">
           <HeroBackdrop />
-          <div className="relative mx-auto max-w-3xl text-center">
+          <div className="relative mx-auto max-w-4xl text-center">
             <h1 className="text-[44px] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-white sm:text-[76px]">
-              Small models that take over one job
+              Swap the big model for a small one
             </h1>
-            <p className="mx-auto mt-7 max-w-xl text-[17px] leading-7 text-pretty text-white/75 sm:text-[19px]">
-              Swapdown trains a 2B model to do one narrow task your big model does today, and checks every answer
-              before it ships.
+            <p className="mx-auto mt-6 max-w-xl text-[17px] leading-7 text-pretty text-white/80 sm:text-[19px] sm:leading-8">
+              Swapdown trains a small open model to do one job your app pays a big model for, and proves it can before
+              anything switches.
             </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <CopyPrompt prompt={SETUP_PROMPT} look="solid" />
               <a
-                href="#try"
-                className="inline-block rounded-full bg-white px-7 py-3.5 text-[16px] font-medium text-black transition-opacity hover:opacity-85"
+                href="#how"
+                className="rounded-full border border-white/30 px-7 py-3.5 text-[16px] font-medium text-white transition-colors hover:border-white/60"
               >
-                Try it live
+                How it works
               </a>
-              <CopyPrompt prompt={SETUP_PROMPT} look="outline" />
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 pt-28 sm:px-8">
-          <div className="grid border-y border-white/10 md:grid-cols-3 md:divide-x md:divide-white/10">
-            {FEATURES.map((feature) => (
-              <div key={feature.title} className="border-b border-white/10 px-1 py-10 last:border-b-0 md:border-b-0 md:px-10">
-                <span className="text-text/85">{feature.icon}</span>
-                <h2 className="mt-7 text-[21px] font-medium tracking-tight">{feature.title}</h2>
-                <p className="mt-3 text-[16px] leading-7 text-text/55">{feature.text}</p>
-              </div>
-            ))}
-          </div>
+        <section aria-label="An example" className="relative mx-auto -mt-52 max-w-6xl px-4 sm:-mt-56 sm:px-8">
+          <SwapDemo />
         </section>
 
-        <section id="try" className="mx-auto max-w-6xl scroll-mt-6 px-5 pt-32 sm:px-8">
-          <h2 className="text-[34px] leading-tight font-medium tracking-[-0.025em] sm:text-[44px]">
-            Watch it read an invoice
-          </h2>
-          <p className="mt-4 max-w-xl text-[17px] leading-7 text-text/55">
-            The first job: turning the text of an Indian GST invoice into JSON. Every invoice here is synthetic.
-          </p>
-          <div className="mt-10">
-            <TryIt />
-          </div>
-        </section>
-
-        <section id="results" className="mx-auto max-w-6xl scroll-mt-6 px-5 pt-32 sm:px-8">
-          <h2 className="text-[34px] leading-tight font-medium tracking-[-0.025em] text-balance sm:text-[44px]">
-            How it scores against the big model
-          </h2>
-          <Results />
-          <RealJob />
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
-          <div className="grid gap-12 md:grid-cols-2 md:gap-16">
-            <div>
-              <h2 className="text-[34px] leading-tight font-medium tracking-[-0.025em] text-balance sm:text-[44px]">
-                Find the step worth replacing
-              </h2>
-              <p className="mt-4 max-w-md text-[17px] leading-7 text-pretty text-text/60">
-                An agent calls the big model for many small jobs. A scan of its calls shows what each one costs, and
-                whether rules could catch a small model&apos;s mistakes there.
-              </p>
-              <p className="mt-8 max-w-md text-[17px] leading-7 text-pretty text-text/60">
-                To scan your own agent, paste the setup prompt into Claude Code, Cursor or Codex. It logs your model
-                calls to a file on your machine and runs the scan there.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <CopyPrompt prompt={SETUP_PROMPT} look="solid" />
-                <a
-                  href={PROMPT_FILE}
-                  className="text-[15px] text-text/70 underline decoration-white/25 underline-offset-4 transition-colors hover:text-text"
-                >
-                  Read it first
-                </a>
-              </div>
-            </div>
-            <ScanResult />
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 pt-32 sm:px-8">
-          <div className="grid gap-12 md:grid-cols-2 md:gap-16">
-            <div>
-              <h2 className="text-[34px] leading-tight font-medium tracking-[-0.025em] text-balance sm:text-[44px]">
-                Every mistake becomes a test
-              </h2>
-              <p className="mt-4 max-w-md text-[17px] leading-7 text-pretty text-text/55">
-                One command turns the answers the checker rejected into a better model. A person still makes the final
-                call.
-              </p>
-              <Link
-                href="/console"
-                className="mt-8 inline-block rounded-full border border-white/15 px-6 py-3 text-[15px] font-medium transition-colors hover:border-white/35"
+        <Section id="how" title="How a job changes hands">
+          <ol className="mt-12 border-t border-white/10">
+            {STEPS.map((step) => (
+              <li
+                key={step.title}
+                className="grid gap-x-12 gap-y-3 border-b border-white/10 py-8 md:grid-cols-[14rem_1fr_auto] md:items-baseline"
               >
-                Open the console
-              </Link>
-            </div>
-            <ol className="divide-y divide-white/10 border-y border-white/10">
-              {LOOP.map((step) => (
-                <li key={step.title} className="py-5">
-                  <h3 className="text-[17px] font-medium">{step.title}</h3>
-                  <p className="mt-1.5 text-[16px] leading-7 text-pretty text-text/55">{step.text}</p>
+                <h3 className="text-[26px] leading-8 font-medium tracking-[-0.02em]">{step.title}</h3>
+                <p className="max-w-xl text-[17px] leading-7 text-pretty text-text/65">{step.text}</p>
+                <code className="font-mono text-[14px] text-text/65 md:min-w-[9rem] md:text-right">{step.command}</code>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        <Section
+          title="When an answer fails, the big model steps in"
+          text="Your app only changes the address it calls. If too many recent answers fail, the small model is switched off, and only a person can turn it back on."
+        >
+          <div className="mt-14">
+            <RouteDiagram />
+          </div>
+        </Section>
+
+        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pt-32 sm:px-8 sm:pt-44 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <SectionTitle>A new version has to earn its place</SectionTitle>
+            <p className="mt-5 max-w-md text-[17px] leading-7 text-pretty text-text/65">
+              Mistakes become tests. A retrained model must beat the current one on every test so far, or it never goes
+              live. This happened on our first job, which runs on synthetic data.
+            </p>
+            <Link
+              href="/console#models"
+              className="mt-8 inline-block rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium transition-colors hover:border-white/45"
+            >
+              See every decision
+            </Link>
+          </div>
+          <ol className="border-t border-white/10">
+            {VERSIONS.map((version) => {
+              const tookOver = version.outcome === "Took over";
+              return (
+                <li key={version.name} className="flex items-center justify-between gap-6 border-b border-white/10 py-5">
+                  <div>
+                    <h3 className={`text-[17px] font-medium ${tookOver ? "text-text" : "text-text/75"}`}>{version.name}</h3>
+                    <p className="mt-1 text-[16px] leading-6 text-pretty text-text/60">{version.story}</p>
+                  </div>
+                  <p
+                    className={`shrink-0 text-[15px] whitespace-nowrap ${
+                      tookOver ? "rounded-full bg-text px-4 py-1.5 font-medium text-bg" : "text-text/60"
+                    }`}
+                  >
+                    {version.outcome}
+                  </p>
                 </li>
-              ))}
-            </ol>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section id="start" className="mx-auto max-w-6xl scroll-mt-8 px-4 pt-32 sm:px-8 sm:pt-44">
+          <div className="grid overflow-hidden rounded-[28px] border border-white/10 bg-panel lg:grid-cols-[1fr_1.15fr]">
+            <div className="p-7 sm:p-12">
+              <SectionTitle>Start with the calls you already make</SectionTitle>
+              <p className="mt-5 max-w-md text-[17px] leading-7 text-pretty text-text/65">
+                Paste this prompt into Claude Code, Cursor or Codex, in your own project. It adds a small logger, runs
+                the scan and tells you which step to replace first.
+              </p>
+              <p className="mt-4 max-w-md text-[17px] leading-7 text-pretty text-text/65">
+                The log stays on your machine, and nothing is committed for you.
+              </p>
+              <div className="mt-9">
+                <CopyPrompt prompt={SETUP_PROMPT} look="solid" />
+              </div>
+            </div>
+            <div className="relative border-t border-white/10 bg-bg/60 lg:border-t-0 lg:border-l">
+              <pre
+                tabIndex={0}
+                aria-label="The setup prompt"
+                className="h-[22rem] overflow-y-auto p-7 font-mono text-[13px] leading-6 whitespace-pre-wrap text-text/70 sm:p-10 lg:absolute lg:inset-0 lg:h-auto"
+              >
+                {PROMPT_PREVIEW}
+              </pre>
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#131312] to-transparent" />
+            </div>
           </div>
         </section>
       </main>
@@ -160,19 +170,37 @@ export default function Home() {
       <footer className="mt-32 overflow-hidden">
         <p
           aria-hidden
-          className="-mb-[0.22em] text-center text-[19vw] leading-none font-semibold tracking-[-0.06em] text-white/[0.05] select-none"
+          className="-mb-[0.22em] text-center text-[19vw] leading-none font-semibold tracking-[-0.04em] text-white/[0.05] select-none"
         >
           Swapdown
         </p>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-[14px] text-text/45 sm:flex-row sm:justify-between sm:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-[14px] text-text/60 sm:flex-row sm:justify-between sm:px-8">
             <p>Open source, Apache-2.0.</p>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-text">
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-text">
               Source on GitHub
             </a>
           </div>
         </div>
       </footer>
     </div>
+  );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-[34px] leading-[1.1] font-medium tracking-[-0.025em] text-balance sm:text-[46px]">{children}</h2>
+  );
+}
+
+function Section({ id, title, text, children }: { id?: string; title: string; text?: string; children: ReactNode }) {
+  return (
+    <section id={id} className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-32 sm:px-8 sm:pt-44">
+      <div className="max-w-2xl">
+        <SectionTitle>{title}</SectionTitle>
+        {text && <p className="mt-5 max-w-xl text-[17px] leading-7 text-pretty text-text/65">{text}</p>}
+      </div>
+      {children}
+    </section>
   );
 }

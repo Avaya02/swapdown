@@ -26,14 +26,12 @@ export function SiteHeader() {
         >
           <GitHubIcon />
         </a>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          href="/#start"
           className="hidden rounded-full bg-text px-5 py-2.5 text-[15px] font-medium text-bg transition-opacity hover:opacity-85 sm:block"
         >
           Get started
-        </a>
+        </Link>
       </nav>
     </header>
   );
