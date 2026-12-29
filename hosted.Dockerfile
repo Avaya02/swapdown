@@ -18,7 +18,8 @@ RUN .venv/bin/python -c "import tomllib; from gliner import GLiNER; \
 
 COPY src ./src
 RUN uv sync --locked --no-dev --group names
-RUN useradd --create-home swapdown && chown -R swapdown /app/models
+# It owns none of these files, so the running app can't change its own code or model.
+RUN useradd --create-home swapdown
 USER swapdown
 
 # Two threads: more than that slows the other apps on the same server, and this one too.
