@@ -2,6 +2,7 @@ import pytest
 
 from swapdown.hosted.accounts import (
     AccountError,
+    change_password,
     find_account,
     invite,
     key_info,
@@ -56,6 +57,28 @@ def test_inviting_again_changes_the_password_and_ends_old_sessions(database: Dat
         assert find_account(connection, token) is None
         assert log_in(connection, "asha@team.com", old, 14) is None
         assert log_in(connection, "asha@team.com", new, 14)
+
+
+def test_a_new_password_signs_out_every_other_browser(database: Database) -> None:
+    with database.accounts.connection() as connection:
+        old = invite(connection, "asha@team.com", "Team")
+        here = log_in(connection, "asha@team.com", old, 14)
+        elsewhere = log_in(connection, "asha@team.com", old, 14)
+        assert change_password(connection, "asha@team.com", old, "a better password", here)
+        assert find_account(connection, here)
+        assert find_account(connection, elsewhere) is None
+        assert log_in(connection, "asha@team.com", old, 14) is None
+        assert log_in(connection, "asha@team.com", "a better password", 14)
+
+
+def test_a_wrong_current_password_changes_nothing(database: Database) -> None:
+    with database.accounts.connection() as connection:
+        old = invite(connection, "asha@team.com", "Team")
+        here = log_in(connection, "asha@team.com", old, 14)
+        elsewhere = log_in(connection, "asha@team.com", old, 14)
+        assert not change_password(connection, "asha@team.com", "guess", "a better password", here)
+        assert find_account(connection, elsewhere)
+        assert log_in(connection, "asha@team.com", old, 14)
 
 
 def test_an_email_cannot_be_moved_to_another_workspace(database: Database) -> None:

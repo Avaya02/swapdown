@@ -2,7 +2,7 @@
 
 import { pointsText, type ResultRow } from "@/lib/app";
 import { useWidth } from "@/lib/useWidth";
-import { Empty, Status } from "../console/parts";
+import { Empty, Status } from "../results/parts";
 
 const ROW = 60;
 const AXIS = 32;

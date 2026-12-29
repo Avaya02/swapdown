@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { pct } from "@/lib/api";
+import { pct } from "@/lib/format";
 import { NOT_MEASURED, speedText, type ResultRow } from "@/lib/app";
 
 /** Every number behind the verdict. A gap says "not measured", never zero. */

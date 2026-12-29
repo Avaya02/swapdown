@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { pct } from "@/lib/api";
+import { pct } from "@/lib/format";
 import { countText, NOT_MEASURED, useApp, type TrainingRun } from "@/lib/app";
-import { shortDate } from "@/lib/console";
-import { LearningCurve } from "../console/LearningCurve";
-import { Empty, Facts, Section } from "../console/parts";
+import { shortDate } from "@/lib/format";
+import { LearningCurve } from "../results/LearningCurve";
+import { Empty, Facts, Section } from "../results/parts";
 import { Loaded, PageTitle } from "./parts";
 import { useJob } from "./Shell";
 

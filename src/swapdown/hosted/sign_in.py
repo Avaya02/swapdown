@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from swapdown.hosted import accounts
-from swapdown.hosted.schemas import Account, ConnectInfo, LoginRequest, NewKey
+from swapdown.hosted.schemas import Account, ConnectInfo, LoginRequest, NewKey, PasswordChange
 from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State, visitor
 
 routes = APIRouter(prefix="/app-api")
@@ -45,6 +45,22 @@ def logout(request: Request, response: Response, state: State) -> None:
 def me(account: SignedIn) -> Account:
     """Who is signed in."""
     return account
+
+
+@routes.post("/password", status_code=204)
+def change_password(
+    body: PasswordChange, request: Request, account: SignedIn, state: State
+) -> None:
+    """Change your own password. This browser stays signed in, and every other one is signed out."""
+    if not state.email_limiter.allow(account.email):
+        raise HTTPException(429, "Too many tries. Wait a minute, then try again.")
+    token = request.cookies.get(SESSION_COOKIE, "")
+    with state.database.accounts.connection() as connection:
+        is_changed = accounts.change_password(
+            connection, account.email, body.current, body.new, token
+        )
+    if not is_changed:
+        raise HTTPException(400, "That is not your current password.")
 
 
 @routes.get("/connect")

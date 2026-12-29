@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { shortDate } from "@/lib/console";
+import { shortDate } from "@/lib/format";
 import {
   callApp,
   costText,
@@ -13,7 +13,7 @@ import {
   type CallDetail,
   type CallPage,
 } from "@/lib/app";
-import { Empty, Facts, Text } from "../console/parts";
+import { Empty, Facts, Text } from "../results/parts";
 import { DeleteButton, FIELD, ListAndDetail, Loaded, PageTitle, Pager, QUIET_BUTTON, RowList } from "./parts";
 
 export function Calls() {

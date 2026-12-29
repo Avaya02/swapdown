@@ -1,12 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopyPrompt } from "@/components/CopyPrompt";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { RealResult } from "@/components/RealResult";
 import { RouteDiagram } from "@/components/RouteDiagram";
 import { REPO_URL, SiteHeader } from "@/components/SiteHeader";
-import { SwapDemo } from "@/components/SwapDemo";
 import { PROMPT_FILE } from "@/lib/setupPrompt";
 
 // Read once, when the site is built. The same file is served at /setup-prompt.txt.
@@ -38,14 +37,6 @@ const STEPS = [
   },
 ];
 
-// The first job's four students, as the gate judged them.
-const VERSIONS = [
-  { name: "Version 1", story: "The first one we trained.", outcome: "Starting point" },
-  { name: "Version 2", story: "Fixed old mistakes, but did worse on the main exam.", outcome: "Turned away" },
-  { name: "Version 3", story: "Beat version 1 on every test.", outcome: "Took over" },
-  { name: "Version 4", story: "Learned something new, but an old mistake came back.", outcome: "Turned away" },
-];
-
 export default function Home() {
   return (
     <div className="flex min-h-full flex-col">
@@ -74,8 +65,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-label="An example" className="relative mx-auto -mt-52 max-w-6xl px-4 sm:-mt-56 sm:px-8">
-          <SwapDemo />
+        <section aria-label="A result on real data" className="relative mx-auto -mt-52 max-w-6xl px-4 sm:-mt-56 sm:px-8">
+          <RealResult />
         </section>
 
         <Section id="how" title="How a job changes hands">
@@ -101,42 +92,6 @@ export default function Home() {
             <RouteDiagram />
           </div>
         </Section>
-
-        <section className="mx-auto grid max-w-6xl gap-x-20 gap-y-12 px-5 pt-32 sm:px-8 sm:pt-44 lg:grid-cols-[1fr_1.15fr]">
-          <div>
-            <SectionTitle>A new version has to earn its place</SectionTitle>
-            <p className="mt-5 max-w-md text-[17px] leading-7 text-pretty text-text/65">
-              Mistakes become tests. A retrained model must beat the current one on every test so far, or it never goes
-              live. This happened on our first job, which runs on synthetic data.
-            </p>
-            <Link
-              href="/console#models"
-              className="mt-8 inline-block rounded-full border border-white/20 px-6 py-3 text-[15px] font-medium transition-colors hover:border-white/45"
-            >
-              See every decision
-            </Link>
-          </div>
-          <ol className="border-t border-white/10">
-            {VERSIONS.map((version) => {
-              const tookOver = version.outcome === "Took over";
-              return (
-                <li key={version.name} className="flex items-center justify-between gap-6 border-b border-white/10 py-5">
-                  <div>
-                    <h3 className={`text-[17px] font-medium ${tookOver ? "text-text" : "text-text/75"}`}>{version.name}</h3>
-                    <p className="mt-1 text-[16px] leading-6 text-pretty text-text/60">{version.story}</p>
-                  </div>
-                  <p
-                    className={`shrink-0 text-[15px] whitespace-nowrap ${
-                      tookOver ? "rounded-full bg-text px-4 py-1.5 font-medium text-bg" : "text-text/60"
-                    }`}
-                  >
-                    {version.outcome}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
 
         <section id="start" className="mx-auto max-w-6xl scroll-mt-8 px-4 pt-32 sm:px-8 sm:pt-44">
           <div className="grid overflow-hidden rounded-[28px] border border-white/10 bg-panel lg:grid-cols-[1fr_1.15fr]">

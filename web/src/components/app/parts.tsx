@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { countText } from "@/lib/app";
-import type { ApiState } from "@/lib/useApi";
-import { Empty } from "../console/parts";
+import { countText, type ApiState } from "@/lib/app";
+import { Empty } from "../results/parts";
 
+// 16px, because an iPhone zooms in on a field with smaller text.
 export const FIELD =
-  "rounded-xl border border-white/15 bg-panel px-4 py-2.5 text-[15px] text-text placeholder:text-text/45 focus-visible:outline-offset-0";
+  "rounded-xl border border-white/15 bg-panel px-4 py-2.5 text-[16px] text-text placeholder:text-text/45 focus-visible:outline-offset-0";
 export const BUTTON =
   "rounded-full bg-text px-5 py-2.5 text-[15px] font-medium text-bg transition-opacity hover:opacity-85 disabled:opacity-50";
 export const QUIET_BUTTON =
