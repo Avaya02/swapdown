@@ -16,7 +16,7 @@ Next.js App Router, TypeScript and Tailwind. Two public pages with no login: the
 
 ## The hosted app's pages
 
-- They exist only when `SWAPDOWN_APP_API_URL` is set. The public site leaves it out, so `/app` is a 404 there.
-- The browser calls `/app-api/...` on this same site and Next.js passes it on, so the login cookie needs no cross-site rules. Use `useApp` and `callApp` from `src/lib/app.ts`.
+- They exist only when `SWAPDOWN_APP_API_URL` is set. Without it, `/app` is a 404. On Vercel it goes with `SWAPDOWN_PROXY_SECRET`, and both must be set before the build.
+- The browser calls `/app-api/...` on this same site and `src/proxy.ts` passes it on, so the login cookie needs no cross-site rules. Use `useApp` and `callApp` from `src/lib/app.ts`.
 - `null` in a measurement shows as "not measured", never as zero.
 - Run them with `npx next dev -H localhost`: without `-H`, everyone on the same Wi-Fi can open the login page.
