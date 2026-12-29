@@ -166,7 +166,20 @@ rejected answer had already been replaced by the big model's."""
 # Where customers send copies of their calls.
 receive_url = "http://localhost:8100/v1/calls"
 session_days = 14
+# Tries each minute: for one email, and from one visitor.
 logins_per_minute = 5
+logins_per_visitor = 10
+# What one key may send. Finding names takes our server about 0.8 seconds per KB, so these are low.
+max_call_kb = 100
+calls_per_minute = 60
+calls_per_day = 5000
+megabytes_per_day = 20
+# Received calls are deleted after this many days.
+keep_days = 30
+# Finds people's names before a call is saved. Free, Apache-2.0, runs on our own server.
+name_model = "urchade/gliner_small-v2.1"
+name_model_revision = "4e091416cf7c3481db542c2a3d26156916f3a47f"
+name_threshold = 0.8
 # A cheaper model may trail today's model by at most this much, even at the bad end of its likely
 # range. The exam must also hold at least min_exam_size cases. Set on 2026-12-29, after the first
 # job's results were in, so it has not yet judged a result nobody had seen.

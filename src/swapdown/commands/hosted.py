@@ -1,5 +1,6 @@
 """Commands for the hosted app: app runs its server, invite lets someone in."""
 
+import threading
 from typing import Annotated
 
 import typer
@@ -7,10 +8,13 @@ import uvicorn
 from psycopg import OperationalError
 
 from swapdown.commands.shared import console, stop
-from swapdown.config import ConfigError, get_secret, load_config
+from swapdown.config import Config, ConfigError, get_secret, load_config
 from swapdown.hosted.accounts import AccountError, invite
 from swapdown.hosted.app import create_app
+from swapdown.hosted.clean import FindNames
 from swapdown.hosted.database import Database, migrate
+from swapdown.hosted.deletion import keep_deleting
+from swapdown.hosted.names import load_name_finder
 
 DATABASE_HINT = "Is Postgres running? Make the database with: createdb swapdown_app"
 
@@ -28,14 +32,48 @@ def open_database() -> Database:
     return Database(url)
 
 
-def app_command(port: int = 8100) -> None:
-    """Start the hosted app's server, on this computer only."""
-    config = load_config()
-    database = open_database()
-    console.print(f"Serving the app's API on http://localhost:{port}. Its pages are in web/.")
+def open_name_finder(config: Config) -> FindNames:
+    """Load the model that finds people's names, or stop: calls are never saved without it."""
+    hosted = config.hosted
     try:
-        uvicorn.run(create_app(config, database), host="127.0.0.1", port=port)
+        return load_name_finder(
+            hosted.name_model, hosted.name_model_revision, hosted.name_threshold
+        )
+    except ImportError:
+        stop("The name finder is not installed.", "Run: uv sync --group names")
+
+
+def app_command(
+    port: int = 8100,
+    public_address: Annotated[
+        str, typer.Option(help="Its https address on the internet. Without it: this computer only")
+    ] = "",
+) -> None:
+    """Start the hosted app's server."""
+    config = load_config()
+    proxy_secret = ""
+    if public_address:
+        config.hosted.receive_url = f"{public_address.rstrip('/')}/v1/calls"
+        try:
+            proxy_secret = get_secret("SWAPDOWN_PROXY_SECRET")
+        except ConfigError as error:
+            stop(str(error))
+    find_names = open_name_finder(config)
+    database = open_database()
+    stopped = threading.Event()
+    deleting = (database, config.hosted.keep_days, stopped)
+    threading.Thread(target=keep_deleting, args=deleting, daemon=True).start()
+    console.print(f"Serving the app's API on {public_address or f'http://localhost:{port}'}.")
+    try:
+        uvicorn.run(
+            create_app(config, database, find_names, proxy_secret),
+            host="0.0.0.0" if public_address else "127.0.0.1",
+            port=port,
+            # Addresses hold what people searched for in their calls, so they are not logged.
+            access_log=not public_address,
+        )
     finally:
+        stopped.set()
         database.close()
 
 

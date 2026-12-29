@@ -107,12 +107,13 @@ export type CaseDetail = {
 export type ConnectInfo = {
   address: string;
   key: { last_four: string; created_at: string; last_used_at: string | null } | null;
+  keep_days: number;
 };
 
 const LOGIN_PAGE = "/app/login";
 
 /** Call the app's API on this same site, so the login cookie goes along by itself. */
-export async function callApp<T>(path: string, method: "GET" | "POST" = "GET", body?: unknown): Promise<T> {
+export async function callApp<T>(path: string, method: "GET" | "POST" | "DELETE" = "GET", body?: unknown): Promise<T> {
   const response = await fetch(`/app-api${path}`, {
     method,
     headers: body === undefined ? undefined : { "content-type": "application/json" },
@@ -127,8 +128,8 @@ export async function callApp<T>(path: string, method: "GET" | "POST" = "GET", b
   return (response.status === 204 ? null : await response.json()) as T;
 }
 
-/** Load one address, and again whenever it changes. A 404 becomes "empty". Null loads nothing yet. */
-export function useApp<T>(path: string | null): ApiState<T> {
+/** Load one address, again whenever it or the version changes. A 404 becomes "empty". Null loads nothing yet. */
+export function useApp<T>(path: string | null, version = 0): ApiState<T> {
   const [loaded, setLoaded] = useState<{ path: string; state: ApiState<T> } | null>(null);
 
   useEffect(() => {
@@ -146,7 +147,7 @@ export function useApp<T>(path: string | null): ApiState<T> {
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, version]);
 
   return loaded?.path === path ? loaded.state : { status: "loading" };
 }

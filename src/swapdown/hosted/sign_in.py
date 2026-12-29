@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 from swapdown.hosted import accounts
 from swapdown.hosted.schemas import Account, ConnectInfo, LoginRequest, NewKey
-from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State
+from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State, visitor
 
 routes = APIRouter(prefix="/app-api")
 SECONDS_PER_DAY = 86_400
@@ -13,7 +13,8 @@ SECONDS_PER_DAY = 86_400
 @routes.post("/login", status_code=204)
 def login(body: LoginRequest, request: Request, response: Response, state: State) -> None:
     """Check the password and set the session cookie."""
-    if not state.login_limiter.allow(body.email.strip().lower()):
+    is_visitor_ok = state.visitor_limiter.allow(visitor(request))
+    if not is_visitor_ok or not state.email_limiter.allow(body.email.strip().lower()):
         raise HTTPException(429, "Too many tries. Wait a minute, then try again.")
     days = state.config.hosted.session_days
     with state.database.accounts.connection() as connection:
@@ -27,7 +28,8 @@ def login(body: LoginRequest, request: Request, response: Response, state: State
         # Page scripts can't read it, and other sites can't make the browser send it.
         httponly=True,
         samesite="strict",
-        secure=request.url.scheme == "https",
+        # This server sits behind two proxies and sees plain http, so it can't ask the request.
+        secure=bool(state.proxy_secret),
     )
 
 
@@ -50,7 +52,8 @@ def connect(account: SignedIn, state: State) -> ConnectInfo:
     """Where to send calls, and what may be shown about the key."""
     with state.database.accounts.connection() as connection:
         key = accounts.key_info(connection, account.workspace_id)
-    return ConnectInfo(address=state.config.hosted.receive_url, key=key)
+    hosted = state.config.hosted
+    return ConnectInfo(address=hosted.receive_url, key=key, keep_days=hosted.keep_days)
 
 
 @routes.post("/key")

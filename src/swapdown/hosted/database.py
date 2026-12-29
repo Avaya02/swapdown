@@ -39,11 +39,13 @@ class Database:
 
     def __init__(self, url: str) -> None:
         rows_as_dicts = {"row_factory": dict_row}
+        # The check replaces connections that died when Postgres restarted.
+        size = {"min_size": 1, "max_size": 5, "check": ConnectionPool.check_connection}
         self.accounts: ConnectionPool[Connection[DictRow]] = ConnectionPool(
-            url, kwargs=rows_as_dicts, min_size=1, open=True
+            url, kwargs=rows_as_dicts, open=True, **size
         )
         self.workspaces: ConnectionPool[Connection[DictRow]] = ConnectionPool(
-            url, kwargs=rows_as_dicts, configure=become_workspace_role, min_size=1, open=True
+            url, kwargs=rows_as_dicts, configure=become_workspace_role, open=True, **size
         )
 
     def close(self) -> None:

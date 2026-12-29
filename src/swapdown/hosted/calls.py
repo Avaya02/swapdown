@@ -45,16 +45,17 @@ def save_calls(
     """Save calls and return how many were new. A trace_id already here is left as it was."""
     rows = []
     for call in calls:
-        fields = call.model_dump() | {"metadata": Json(call.metadata)}
+        size = len(call.model_dump_json().encode("utf-8"))
+        fields = call.model_dump() | {"metadata": Json(call.metadata), "size_bytes": size}
         rows.append(fields | {"source": source, "job_id": job_id})
     with connection.cursor() as cursor:
         cursor.executemany(
             """
             INSERT INTO calls (source, job_id, trace_id, called_at, model, input, output,
-                latency_ms, input_tokens, output_tokens, cost_usd, metadata)
+                latency_ms, input_tokens, output_tokens, cost_usd, metadata, size_bytes)
             VALUES (%(source)s, %(job_id)s, %(trace_id)s, %(called_at)s, %(model)s, %(input)s,
                 %(output)s, %(latency_ms)s, %(input_tokens)s, %(output_tokens)s, %(cost_usd)s,
-                %(metadata)s)
+                %(metadata)s, %(size_bytes)s)
             ON CONFLICT DO NOTHING
             """,
             rows,

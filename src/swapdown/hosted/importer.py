@@ -7,6 +7,7 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Json
 
 from swapdown.hosted.calls import save_calls
+from swapdown.hosted.clean import FindNames, clean
 from swapdown.hosted.exam_schemas import JobImport, NewExam, NewResult, NewRun
 from swapdown.hosted.schemas import Split
 from swapdown.schemas import ChatExample
@@ -16,8 +17,9 @@ class ImportProblem(Exception):
     """Raised when a job can't be imported. Nothing is saved then."""
 
 
-def import_job(connection: Connection[DictRow], data: JobImport) -> UUID:
-    """Save a job with its calls, training examples, runs and exam. Returns the job's id."""
+def import_job(connection: Connection[DictRow], data: JobImport, find_names: FindNames) -> UUID:
+    """Save a job with its calls, examples, runs and exam, cleaned first. Returns the job's id."""
+    data = clean(data, find_names)
     job = connection.execute(
         "INSERT INTO jobs (name, description) VALUES (%s, %s) ON CONFLICT DO NOTHING RETURNING id",
         [data.name, data.description],

@@ -1,24 +1,43 @@
 """The hosted app's server. It is separate from the public router and the only one with customers'
 data."""
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from swapdown.config import Config
 from swapdown.hosted import pages, receive, sign_in
+from swapdown.hosted.clean import FindNames
 from swapdown.hosted.database import Database
-from swapdown.hosted.state import HostedState
+from swapdown.hosted.limits import BodyLimit
+from swapdown.hosted.state import HostedState, State, from_our_pages
 from swapdown.router.demo import RateLimiter
 
 
-def create_app(config: Config, database: Database) -> FastAPI:
-    """Build the server for one database."""
-    app = FastAPI(title="Swapdown app", version="0.1.0")
+def create_app(
+    config: Config, database: Database, find_names: FindNames, proxy_secret: str = ""
+) -> FastAPI:
+    """Build the server for one database. On the internet it needs a proxy_secret."""
+    # No docs pages: this server has nothing to show a visitor.
+    app = FastAPI(title="Swapdown app", version="0.1.0", openapi_url=None)
+    limits = config.hosted
     app.state.hosted = HostedState(
         config=config,
         database=database,
-        login_limiter=RateLimiter(config.hosted.logins_per_minute),
+        find_names=find_names,
+        proxy_secret=proxy_secret,
+        email_limiter=RateLimiter(limits.logins_per_minute),
+        visitor_limiter=RateLimiter(limits.logins_per_visitor),
+        call_limiter=RateLimiter(limits.calls_per_minute),
     )
-    app.include_router(sign_in.routes)
-    app.include_router(pages.routes)
+    app.add_middleware(BodyLimit, max_bytes=limits.max_call_kb * 1000)
+    app.add_api_route("/health", health)
+    app.include_router(sign_in.routes, dependencies=[Depends(from_our_pages)])
+    app.include_router(pages.routes, dependencies=[Depends(from_our_pages)])
     app.include_router(receive.routes)
     return app
+
+
+def health(state: State) -> dict[str, str]:
+    """Says ok when the server and its database answer."""
+    with state.database.accounts.connection(timeout=3) as connection:
+        connection.execute("SELECT 1")
+    return {"status": "ok"}

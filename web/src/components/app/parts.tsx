@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 import { countText } from "@/lib/app";
 import type { ApiState } from "@/lib/useApi";
 import { Empty } from "../console/parts";
@@ -87,6 +89,33 @@ export function Pager({ page, total, onPage }: { page: number; total: number; on
       <button type="button" className={QUIET_BUTTON} disabled={last === total} onClick={() => onPage(page + 1)}>
         Next
       </button>
+    </div>
+  );
+}
+
+type DeleteButtonProps = { label: string; question: string; onDelete: () => Promise<void> };
+
+/** Asks first, and says so when deleting fails. */
+export function DeleteButton({ label, question, onDelete }: DeleteButtonProps) {
+  const [isBusy, setIsBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  async function remove() {
+    if (!window.confirm(question)) return;
+    setIsBusy(true);
+    setProblem("");
+    await onDelete().catch((error: Error) => setProblem(error.message));
+    setIsBusy(false);
+  }
+
+  return (
+    <div className="mt-8">
+      <button type="button" className={QUIET_BUTTON} disabled={isBusy} onClick={remove}>
+        {label}
+      </button>
+      <p role="alert" className="mt-3 text-[15px] text-amber-400">
+        {problem}
+      </p>
     </div>
   );
 }

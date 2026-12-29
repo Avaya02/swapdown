@@ -2,23 +2,24 @@
 
 from fastapi.testclient import TestClient
 
-from swapdown.config import Config
+from swapdown.config import Config, HostedSettings
 from swapdown.hosted.accounts import invite
 from swapdown.hosted.app import create_app
 from swapdown.hosted.database import Database
 
-from .samples import add_job, add_workspace, make_job
+from .samples import add_job, add_workspace, find_asha, make_job
 
 
-def make_client(database: Database) -> TestClient:
-    return TestClient(create_app(Config(models={}), database))
+def make_client(database: Database, proxy_secret: str = "", **limits: int) -> TestClient:
+    config = Config(models={}, hosted=HostedSettings(**limits))
+    return TestClient(create_app(config, database, find_asha, proxy_secret))
 
 
-def sign_in(database: Database, name: str) -> TestClient:
+def sign_in(database: Database, name: str, **limits: int) -> TestClient:
     """A browser signed in as you@<name>."""
     with database.accounts.connection() as connection:
         password = invite(connection, f"you@{name}", name)
-    client = make_client(database)
+    client = make_client(database, **limits)
     body = {"email": f"you@{name}", "password": password}
     assert client.post("/app-api/login", json=body).status_code == 204
     return client

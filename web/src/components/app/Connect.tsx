@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { callApp, useApp, type ConnectInfo } from "@/lib/app";
+import { callApp, countText, useApp, type ConnectInfo } from "@/lib/app";
 import { shortDate } from "@/lib/console";
 import { Facts, Section, Text } from "../console/parts";
-import { BUTTON, Loaded, PageTitle } from "./parts";
+import { BUTTON, DeleteButton, Loaded, PageTitle } from "./parts";
 
 export function Connect() {
   const state = useApp<ConnectInfo>("/connect");
@@ -65,6 +65,12 @@ function Key({ info }: { info: ConnectInfo }) {
         </p>
       </Section>
       <Section
+        title="What we keep"
+        note={`Before a call is saved, our own server removes emails, phone, card and bank numbers, Aadhaar, PAN, API keys, passwords and people's full names. It can miss some, so leave out what you can. Calls sent with your key are deleted after ${info.keep_days} days. Backups hold them for up to a week longer.`}
+      >
+        <DeletePart />
+      </Section>
+      <Section
         title="Send a call"
         note='"step" is the name of the job; calls with the same step are kept together. Leave out anything you did not measure. Sending the same trace_id twice saves it once.'
       >
@@ -73,6 +79,20 @@ function Key({ info }: { info: ConnectInfo }) {
           <Text title="From TypeScript" text={typescriptExample(info.address)} />
         </div>
       </Section>
+    </>
+  );
+}
+
+function DeletePart() {
+  const [deleted, setDeleted] = useState<number | null>(null);
+  return (
+    <>
+      <DeleteButton
+        label="Delete every call sent with your key"
+        question="Delete every call sent with your key? They can't be brought back. Imported calls stay."
+        onDelete={async () => setDeleted((await callApp<{ deleted: number }>("/calls", "DELETE")).deleted)}
+      />
+      {deleted !== null && <p className="text-[15px] text-text/60">Deleted {countText(deleted)} calls.</p>}
     </>
   );
 }

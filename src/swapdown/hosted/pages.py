@@ -5,10 +5,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 
-from swapdown.hosted import calls, comparison, jobs
+from swapdown.hosted import calls, comparison, deletion, jobs
 from swapdown.hosted.database import enter_workspace
 from swapdown.hosted.exam_schemas import CaseDetail, CaseSummary, Comparison, RunDetail
-from swapdown.hosted.schemas import CallDetail, CallPage, ExamplePage, JobSummary, Split
+from swapdown.hosted.schemas import (
+    CallDetail,
+    CallPage,
+    DeletedCalls,
+    ExamplePage,
+    JobSummary,
+    Split,
+)
 from swapdown.hosted.state import SignedIn, State
 from swapdown.schemas import ChatExample
 
@@ -43,6 +50,24 @@ def read_call(call_id: UUID, account: SignedIn, state: State) -> CallDetail:
     if call is None:
         raise HTTPException(404, "No such call.")
     return call
+
+
+@routes.delete("/calls/{call_id}", status_code=204)
+def delete_call(call_id: UUID, account: SignedIn, state: State) -> None:
+    """Delete one call that was sent with the key."""
+    with state.database.workspaces.connection() as connection:
+        enter_workspace(connection, account.workspace_id)
+        is_deleted = deletion.delete_call(connection, call_id)
+    if not is_deleted:
+        raise HTTPException(404, "No such received call.")
+
+
+@routes.delete("/calls")
+def delete_received_calls(account: SignedIn, state: State) -> DeletedCalls:
+    """Delete every call that was sent with the key. Imported calls stay."""
+    with state.database.workspaces.connection() as connection:
+        enter_workspace(connection, account.workspace_id)
+        return DeletedCalls(deleted=deletion.delete_received(connection))
 
 
 @routes.get("/jobs/{job_id}/examples")

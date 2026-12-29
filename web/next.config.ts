@@ -1,13 +1,17 @@
 import type { NextConfig } from "next";
 
-// The hosted app's server. Unset on the public site, where /app does not exist.
-const appApiUrl = process.env.SWAPDOWN_APP_API_URL;
+// The app shows customers' data, so no other site may put its pages in a frame.
+const appHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
 
 const nextConfig: NextConfig = {
-  // The browser only talks to this site, so the login cookie needs no cross-site rules.
-  rewrites() {
-    return appApiUrl ? [{ source: "/app-api/:path*", destination: `${appApiUrl}/app-api/:path*` }] : [];
-  },
+  headers: () => [
+    { source: "/app/:path*", headers: appHeaders },
+    { source: "/app-api/:path*", headers: appHeaders },
+  ],
   // Bottom left is where the app has its sign-out button.
   devIndicators: { position: "bottom-right" },
   cacheComponents: true,

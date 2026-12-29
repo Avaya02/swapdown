@@ -79,6 +79,11 @@ def make_job(name: str = "Ticket sorting") -> JobImport:
     )
 
 
+def find_asha(text: str) -> set[str]:
+    """Stands in for the model that finds people's names."""
+    return {"Asha Rao"} if "Asha Rao" in text else set()
+
+
 def add_workspace(database: Database, name: str) -> UUID:
     """A new workspace with one person in it: you@<name>."""
     with database.accounts.connection() as connection:
@@ -90,4 +95,4 @@ def add_workspace(database: Database, name: str) -> UUID:
 def add_job(database: Database, workspace_id: UUID, job: JobImport) -> UUID:
     with database.workspaces.connection() as connection:
         enter_workspace(connection, workspace_id)
-        return import_job(connection, job)
+        return import_job(connection, job, find_asha)

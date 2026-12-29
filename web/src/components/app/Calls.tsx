@@ -2,16 +2,28 @@
 
 import { useState, type FormEvent } from "react";
 import { shortDate } from "@/lib/console";
-import { costText, countText, NOT_MEASURED, speedText, tidyJson, useApp, type CallDetail, type CallPage } from "@/lib/app";
+import {
+  callApp,
+  costText,
+  countText,
+  NOT_MEASURED,
+  speedText,
+  tidyJson,
+  useApp,
+  type CallDetail,
+  type CallPage,
+} from "@/lib/app";
 import { Empty, Facts, Text } from "../console/parts";
-import { FIELD, ListAndDetail, Loaded, PageTitle, Pager, QUIET_BUTTON, RowList } from "./parts";
+import { DeleteButton, FIELD, ListAndDetail, Loaded, PageTitle, Pager, QUIET_BUTTON, RowList } from "./parts";
 
 export function Calls() {
   const [filter, setFilter] = useState({ model: "", search: "", page: 0 });
+  // Changes after a delete, so the lists load again.
+  const [version, setVersion] = useState(0);
   const query = new URLSearchParams({ model: filter.model, search: filter.search, page: String(filter.page) });
-  const state = useApp<CallPage>(`/calls?${query}`);
+  const state = useApp<CallPage>(`/calls?${query}`, version);
   // Kept while the next page loads, so the filter does not lose its choices.
-  const all = useApp<CallPage>("/calls");
+  const all = useApp<CallPage>("/calls", version);
   const models = all.status === "ready" ? all.data.models : [];
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -23,7 +35,8 @@ export function Calls() {
   return (
     <>
       <PageTitle title="Calls">
-        Copies of the model calls this workspace holds, newest first. Nothing here runs a model.
+        Copies of the model calls this workspace holds, newest first. Personal details were removed before they were
+        saved.
       </PageTitle>
       <div className="mb-6 flex flex-wrap gap-3">
         <form onSubmit={search} role="search" className="flex w-full min-w-0 gap-3 sm:w-auto sm:flex-1">
@@ -47,13 +60,26 @@ export function Calls() {
         </select>
       </div>
       <Loaded state={state} empty="No calls yet.">
-        {(page) => <CallList key={query.toString()} page={page} pageNumber={filter.page} onPage={(next) => setFilter({ ...filter, page: next })} />}
+        {(page) => (
+          <CallList
+            key={`${query}, ${version}`}
+            page={page}
+            pageNumber={filter.page}
+            onPage={(next) => setFilter({ ...filter, page: next })}
+            onDeleted={() => {
+              setFilter({ ...filter, page: 0 });
+              setVersion(version + 1);
+            }}
+          />
+        )}
       </Loaded>
     </>
   );
 }
 
-function CallList({ page, pageNumber, onPage }: { page: CallPage; pageNumber: number; onPage: (page: number) => void }) {
+type CallListProps = { page: CallPage; pageNumber: number; onPage: (page: number) => void; onDeleted: () => void };
+
+function CallList({ page, pageNumber, onPage, onDeleted }: CallListProps) {
   const [openId, setOpenId] = useState(page.calls[0]?.id);
   if (!openId) {
     return (
@@ -73,12 +99,12 @@ function CallList({ page, pageNumber, onPage }: { page: CallPage; pageNumber: nu
         </>
       }
     >
-      <OpenCall id={openId} />
+      <OpenCall id={openId} onDeleted={onDeleted} />
     </ListAndDetail>
   );
 }
 
-function OpenCall({ id }: { id: string }) {
+function OpenCall({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   const state = useApp<CallDetail>(`/calls/${id}`);
   return (
     <Loaded state={state} empty="This call is gone.">
@@ -100,6 +126,16 @@ function OpenCall({ id }: { id: string }) {
             <Text title="What the model read" text={tidyJson(call.input)} />
             <Text title="What it answered" text={tidyJson(call.output)} />
           </div>
+          {call.source === "received" && (
+            <DeleteButton
+              label="Delete this call"
+              question="Delete this call? It can't be brought back."
+              onDelete={async () => {
+                await callApp(`/calls/${id}`, "DELETE");
+                onDeleted();
+              }}
+            />
+          )}
         </article>
       )}
     </Loaded>

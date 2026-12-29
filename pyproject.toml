@@ -44,3 +44,20 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+# Finds people's names for the hosted app. Large, so only its server installs it.
+names = [
+    "gliner>=0.2.27",
+    "protobuf>=5",
+    "sentencepiece>=0.2",
+    "tiktoken>=0.7",
+    "torch>=2.6",
+]
+
+[tool.uv.sources]
+# Without this, Linux gets the graphics card version, which is several times larger.
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

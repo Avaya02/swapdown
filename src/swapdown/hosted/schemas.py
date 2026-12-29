@@ -39,6 +39,8 @@ class ConnectInfo(StrictModel):
 
     address: str
     key: KeyInfo | None
+    # Calls sent with the key are deleted after this many days.
+    keep_days: int
 
 
 class NewKey(StrictModel):
@@ -65,6 +67,12 @@ class NewCall(Measured):
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     metadata: dict[str, str] = Field(default_factory=dict)
+
+
+class DeletedCalls(StrictModel):
+    """How many calls were just deleted."""
+
+    deleted: int
 
 
 class SavedCall(StrictModel):
