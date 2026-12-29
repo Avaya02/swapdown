@@ -12,6 +12,7 @@ from swapdown.commands.data import (
     train_command,
 )
 from swapdown.commands.demo import demo_export
+from swapdown.commands.hosted import app_command, invite_command
 from swapdown.commands.improve import improve_command
 from swapdown.commands.mining import mine_command
 from swapdown.commands.router import replay_command, serve
@@ -29,6 +30,7 @@ DATA = "1. Make training data, then train"
 SCORING = "2. Judge a model"
 SERVING = "3. Serve traffic"
 LOOP = "4. Learn from real traffic"
+HOSTED = "5. The hosted app"
 
 app.command("generate", rich_help_panel=DATA)(generate_command)
 app.command("teach", rich_help_panel=DATA)(teach_command)
@@ -52,3 +54,6 @@ app.command("agent", rich_help_panel=LOOP)(agent_command)
 app.command("ingest", rich_help_panel=LOOP)(ingest_command)
 app.command("mine", rich_help_panel=LOOP)(mine_command)
 app.command("improve", rich_help_panel=LOOP)(improve_command)
+
+app.command("app", rich_help_panel=HOSTED)(app_command)
+app.command("invite", rich_help_panel=HOSTED)(invite_command)

@@ -137,6 +137,18 @@ class MiningSettings(BaseModel):
     max_clusters: int = Field(default=8, ge=2)
 
 
+class HostedSettings(BaseModel):
+    """The hosted app: how long a login lasts, and when a cheaper model is close enough."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_days: int = Field(default=14, ge=1)
+    # Wrong passwords allowed per email each minute.
+    logins_per_minute: int = Field(default=5, ge=1)
+    # The most a cheaper model's score may trail today's model, even at the bad end of its range.
+    max_score_drop: float = Field(default=0.05, ge=0, le=1)
+
+
 class Config(BaseModel):
     """Everything in swapdown.toml."""
 
@@ -154,6 +166,7 @@ class Config(BaseModel):
     demo: DemoSettings = Field(default_factory=DemoSettings)
     agent: AgentSettings = Field(default_factory=AgentSettings)
     mining: MiningSettings = Field(default_factory=MiningSettings)
+    hosted: HostedSettings = Field(default_factory=HostedSettings)
 
     def get_model(self, name: str) -> ModelSettings:
         """Return the model with this short name, or raise a clear error."""

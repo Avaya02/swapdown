@@ -1,0 +1,59 @@
+"""Routes for signing in and out, and for the workspace's key."""
+
+from fastapi import APIRouter, HTTPException, Request, Response
+
+from swapdown.hosted import accounts
+from swapdown.hosted.schemas import Account, KeyInfo, LoginRequest, NewKey
+from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State
+
+routes = APIRouter(prefix="/app-api")
+SECONDS_PER_DAY = 86_400
+
+
+@routes.post("/login", status_code=204)
+def login(body: LoginRequest, request: Request, response: Response, state: State) -> None:
+    """Check the password and set the session cookie."""
+    if not state.login_limiter.allow(body.email.strip().lower()):
+        raise HTTPException(429, "Too many tries. Wait a minute, then try again.")
+    days = state.config.hosted.session_days
+    with state.database.accounts.connection() as connection:
+        token = accounts.log_in(connection, body.email, body.password, days)
+    if token is None:
+        raise HTTPException(401, "Wrong email or password.")
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=days * SECONDS_PER_DAY,
+        # Page scripts can't read it, and other sites can't make the browser send it.
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https",
+    )
+
+
+@routes.post("/logout", status_code=204)
+def logout(request: Request, response: Response, state: State) -> None:
+    """End this session."""
+    with state.database.accounts.connection() as connection:
+        accounts.log_out(connection, request.cookies.get(SESSION_COOKIE, ""))
+    response.delete_cookie(SESSION_COOKIE)
+
+
+@routes.get("/me")
+def me(account: SignedIn) -> Account:
+    """Who is signed in."""
+    return account
+
+
+@routes.get("/key")
+def read_key(account: SignedIn, state: State) -> KeyInfo | None:
+    """The workspace's key without the key, or null when it has none."""
+    with state.database.accounts.connection() as connection:
+        return accounts.key_info(connection, account.workspace_id)
+
+
+@routes.post("/key")
+def replace_key(account: SignedIn, state: State) -> NewKey:
+    """Make a new key and show it once. The old one stops working."""
+    with state.database.accounts.connection() as connection:
+        return accounts.make_key(connection, account.workspace_id)

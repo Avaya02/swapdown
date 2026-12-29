@@ -160,3 +160,12 @@ compare_models = ["qwen-2b", "gemini"]
 alert_note = """This was a test. The example agent was sent 80 wholesale-discount invoices, a style \
 the student had never seen, to find out whether the switch would catch it. It did, and every \
 rejected answer had already been replaced by the big model's."""
+
+[hosted]
+# The app for invited teams: swapdown app. Its database address is DATABASE_URL in .env.
+session_days = 14
+logins_per_minute = 5
+# A cheaper model may trail today's model by at most this much, even at the bad end of its likely
+# range. The exam must also hold at least min_exam_size cases. Set on 2026-12-29, after the first
+# job's results were in, so it has not yet judged a result nobody had seen.
+max_score_drop = 0.05
