@@ -27,7 +27,7 @@ Training once is easy. The product is the upkeep: tests made from real calls, fa
 ## Operating Context
 
 - The kit: log calls, find the job (`scan`), label with an open teacher model, check, train, test, serve through a router, retrain when it fails.
-- The public site: a landing page and a read-only console, fed by the demo API listed in CLAUDE.md.
+- The public site: a landing page and a read-only console, fed by the demo API.
 - The hosted app will receive copies of a customer's calls. It never sits between their app and their model.
 
 ## Capabilities and Constraints
