@@ -4,7 +4,7 @@ from uuid import UUID
 
 from psycopg import Connection
 from psycopg.rows import DictRow
-from psycopg.types.json import Jsonb
+from psycopg.types.json import Json
 
 from swapdown.hosted.calls import save_calls
 from swapdown.hosted.schemas import JobImport, NewExam, NewResult, NewRun, Split
@@ -45,7 +45,7 @@ def save_examples(
     """Save training examples in their original order."""
     rows = []
     for position, example in enumerate(examples):
-        messages = Jsonb([message.model_dump() for message in example.messages])
+        messages = Json([message.model_dump() for message in example.messages])
         rows.append([job_id, split, position, messages])
     with connection.cursor() as cursor:
         cursor.executemany(
@@ -58,8 +58,8 @@ def save_examples(
 def save_run(connection: Connection[DictRow], job_id: UUID, run: NewRun) -> UUID:
     """Save one training run."""
     fields = run.model_dump()
-    fields["settings"] = Jsonb(run.settings)
-    fields["points"] = Jsonb(run.points)
+    fields["settings"] = Json(run.settings)
+    fields["points"] = Json(run.points)
     return insert(connection, "training_runs", fields | {"job_id": job_id})
 
 
@@ -70,7 +70,7 @@ def save_exam(
     fields = {
         "job_id": job_id,
         "description": exam.description,
-        "limits": Jsonb(exam.limits),
+        "limits": Json(exam.limits),
         "locked_at": exam.locked_at,
     }
     exam_id = insert(connection, "exams", fields)
@@ -78,7 +78,7 @@ def save_exam(
     for position, case in enumerate(exam.cases):
         row = {"exam_id": exam_id, "position": position, "input": case.input}
         case_ids.append(
-            insert(connection, "exam_cases", row | {"answer_key": Jsonb(case.answer_key)})
+            insert(connection, "exam_cases", row | {"answer_key": Json(case.answer_key)})
         )
     for result in exam.results:
         if len(result.answers) != len(case_ids):
@@ -98,7 +98,7 @@ def save_result(
 ) -> None:
     """Save one model's score, then its answer to every case."""
     fields = result.model_dump(exclude={"run", "answers"})
-    fields["measures"] = Jsonb(result.measures)
+    fields["measures"] = Json(result.measures)
     links = {"exam_id": exam_id, "training_run_id": run_id}
     result_id = insert(connection, "exam_results", fields | links)
     rows = []

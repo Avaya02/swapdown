@@ -17,7 +17,6 @@ from swapdown.hosted.schemas import (
 from swapdown.schemas import ChatExample
 
 PAGE_SIZE = 50
-PREVIEW_CHARACTERS = 160
 
 
 def list_jobs(connection: Connection[DictRow]) -> list[JobSummary]:
@@ -49,11 +48,11 @@ def list_examples(
     ).fetchone()
     rows = connection.execute(
         """
-        SELECT id, position, left(messages -> -2 ->> 'content', %s) AS preview
+        SELECT id, position, preview(messages -> -2 ->> 'content') AS preview
         FROM training_examples WHERE job_id = %s AND split = %s
         ORDER BY position LIMIT %s OFFSET %s
         """,
-        [PREVIEW_CHARACTERS, job_id, split, PAGE_SIZE, page * PAGE_SIZE],
+        [job_id, split, PAGE_SIZE, page * PAGE_SIZE],
     )
     examples = [ExampleSummary.model_validate(row) for row in rows]
     return ExamplePage(total=total["examples"], examples=examples)

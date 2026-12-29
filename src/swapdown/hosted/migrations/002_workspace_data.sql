@@ -4,6 +4,11 @@
 CREATE FUNCTION current_workspace() RETURNS uuid LANGUAGE sql STABLE
 AS $$ SELECT current_setting('app.workspace_id')::uuid $$;
 
+-- One line for a list: how a text starts and ends, because long prompts often start the same.
+CREATE FUNCTION preview(whole text) RETURNS text LANGUAGE sql IMMUTABLE
+AS $$ SELECT CASE WHEN length(whole) <= 170 THEN whole
+    ELSE left(whole, 60) || ' … ' || right(whole, 100) END $$;
+
 CREATE TABLE jobs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     workspace_id uuid NOT NULL DEFAULT current_workspace() REFERENCES workspaces ON DELETE CASCADE,
@@ -16,6 +21,7 @@ CREATE TABLE jobs (
 
 -- Every link below includes workspace_id, so a row can't point into another workspace.
 -- An empty measurement means "not measured", never zero.
+-- json, not jsonb, because jsonb would change the order of an answer's fields.
 CREATE TABLE calls (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     workspace_id uuid NOT NULL DEFAULT current_workspace() REFERENCES workspaces ON DELETE CASCADE,
@@ -30,7 +36,7 @@ CREATE TABLE calls (
     input_tokens integer CHECK (input_tokens >= 0),
     output_tokens integer CHECK (output_tokens >= 0),
     cost_usd double precision CHECK (cost_usd >= 0),
-    metadata jsonb NOT NULL DEFAULT '{}',
+    metadata json NOT NULL DEFAULT '{}',
     UNIQUE (workspace_id, trace_id),
     FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id) ON DELETE CASCADE
 );
@@ -42,7 +48,7 @@ CREATE TABLE training_examples (
     job_id uuid NOT NULL,
     split text NOT NULL CHECK (split IN ('train', 'validation')),
     position integer NOT NULL,
-    messages jsonb NOT NULL,
+    messages json NOT NULL,
     UNIQUE (workspace_id, job_id, split, position),
     FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id) ON DELETE CASCADE
 );
@@ -56,8 +62,8 @@ CREATE TABLE training_runs (
     base_model text NOT NULL,
     train_examples integer NOT NULL,
     validation_examples integer NOT NULL,
-    settings jsonb NOT NULL,
-    points jsonb NOT NULL,
+    settings json NOT NULL,
+    points json NOT NULL,
     minutes double precision NOT NULL,
     cost_usd double precision NOT NULL,
     -- The whole rented GPU session: training, plus the exam before and after it.
@@ -73,7 +79,7 @@ CREATE TABLE exams (
     workspace_id uuid NOT NULL DEFAULT current_workspace() REFERENCES workspaces ON DELETE CASCADE,
     job_id uuid NOT NULL,
     description text NOT NULL,
-    limits jsonb NOT NULL,
+    limits json NOT NULL,
     locked_at timestamptz NOT NULL,
     UNIQUE (workspace_id, job_id, locked_at),
     UNIQUE (workspace_id, id),
@@ -86,7 +92,7 @@ CREATE TABLE exam_cases (
     exam_id uuid NOT NULL,
     position integer NOT NULL,
     input text NOT NULL,
-    answer_key jsonb NOT NULL,
+    answer_key json NOT NULL,
     UNIQUE (workspace_id, exam_id, position),
     UNIQUE (workspace_id, id),
     FOREIGN KEY (workspace_id, exam_id) REFERENCES exams (workspace_id, id) ON DELETE CASCADE
@@ -105,7 +111,7 @@ CREATE TABLE exam_results (
     high double precision NOT NULL,
     gap_low double precision,
     gap_high double precision,
-    measures jsonb NOT NULL,
+    measures json NOT NULL,
     input_usd_per_million double precision,
     output_usd_per_million double precision,
     note text NOT NULL DEFAULT '',

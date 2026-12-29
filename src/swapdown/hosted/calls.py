@@ -4,14 +4,13 @@ from uuid import UUID
 
 from psycopg import Connection
 from psycopg.rows import DictRow
-from psycopg.types.json import Jsonb
+from psycopg.types.json import Json
 
 from swapdown.calls import LogRow
 from swapdown.hosted.schemas import CallDetail, CallPage, CallSummary, ModelCount, NewCall
 from swapdown.messages import readable_messages, tool_names
 
 PAGE_SIZE = 50
-PREVIEW_CHARACTERS = 160
 MEASUREMENTS = ["latency_ms", "input_tokens", "output_tokens", "cost_usd"]
 
 
@@ -46,7 +45,7 @@ def save_calls(
     """Save calls and return how many were new. A trace_id already here is left as it was."""
     rows = []
     for call in calls:
-        fields = call.model_dump() | {"metadata": Jsonb(call.metadata)}
+        fields = call.model_dump() | {"metadata": Json(call.metadata)}
         rows.append(fields | {"source": source, "job_id": job_id})
     with connection.cursor() as cursor:
         cursor.executemany(
@@ -84,7 +83,7 @@ def list_calls(connection: Connection[DictRow], model: str, search: str, page: i
     rows = connection.execute(
         f"""
         SELECT calls.id, calls.called_at, calls.source, calls.model, jobs.name AS job_name,
-            left(calls.input, {PREVIEW_CHARACTERS}) AS preview
+            preview(calls.input) AS preview
         {matching}
         ORDER BY calls.called_at DESC, calls.id LIMIT %(size)s OFFSET %(skip)s
         """,

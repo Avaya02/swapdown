@@ -25,6 +25,19 @@ def test_an_imported_job_comes_back_whole(database: Database) -> None:
     assert run.session_minutes is None
 
 
+def test_a_long_text_is_listed_by_its_start_and_end(database: Database) -> None:
+    job = make_job()
+    job.exam.cases[0].input = "Same start " * 20 + "but this end"
+    workspace_id = add_workspace(database, "team")
+    job_id = add_job(database, workspace_id, job)
+    with database.workspaces.connection() as connection:
+        enter_workspace(connection, workspace_id)
+        exam_id = load_comparison(connection, job_id, 0.05, 100).exam_id
+        preview = list_cases(connection, exam_id)[0].preview
+    assert preview.startswith("Same start") and preview.endswith("but this end")
+    assert len(preview) < 170
+
+
 def test_the_comparison_averages_what_was_measured(database: Database) -> None:
     job = make_job()
     for answer in job.exam.results[2].answers:

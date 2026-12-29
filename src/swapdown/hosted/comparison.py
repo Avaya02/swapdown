@@ -15,8 +15,6 @@ from swapdown.hosted.schemas import (
 )
 from swapdown.hosted.verdict import close_enough, decide
 
-PREVIEW_CHARACTERS = 160
-
 
 def load_comparison(
     connection: Connection[DictRow], job_id: UUID, max_drop: float, min_cases: int
@@ -67,10 +65,10 @@ def list_cases(connection: Connection[DictRow], exam_id: UUID) -> list[CaseSumma
     """Every question on an exam, in order."""
     rows = connection.execute(
         """
-        SELECT id, position, left(input, %s) AS preview
+        SELECT id, position, preview(input) AS preview
         FROM exam_cases WHERE exam_id = %s ORDER BY position
         """,
-        [PREVIEW_CHARACTERS, exam_id],
+        [exam_id],
     )
     return [CaseSummary.model_validate(row) for row in rows]
 
