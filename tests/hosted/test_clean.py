@@ -1,5 +1,7 @@
 """No personal detail reaches the database, whichever door it came through."""
 
+from swapdown.calls import LogRow
+from swapdown.hosted.calls import read_log_row
 from swapdown.hosted.clean import clean, clean_call
 from swapdown.hosted.database import Database
 from swapdown.hosted.schemas import NewCall
@@ -34,6 +36,13 @@ def test_a_received_call_is_cleaned_in_every_field(database: Database) -> None:
     saved = everything_saved(database)
     assert not [detail for detail in DETAILS if detail in saved]
     assert "[email]" in saved and "[name]" in saved
+
+
+def test_a_name_with_accents_inside_a_json_answer_can_be_found() -> None:
+    row = LogRow.model_validate({"input": "Who?", "output": {"who": "José Núñez"}})
+    seen = set()
+    clean_call(read_log_row(row), lambda text: seen.add(text) or set())
+    assert '{"who": "José Núñez"}' in seen
 
 
 def test_an_imported_job_is_cleaned_too(database: Database) -> None:
