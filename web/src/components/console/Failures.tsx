@@ -10,7 +10,7 @@ export function Failures({ data }: { data: ConsoleData }) {
   if (data.failures.length === 0) {
     return (
       <Empty>
-        No failure groups yet. Run <Command>understudy mine</Command> after checking a model&apos;s answers.
+        No failure groups yet. Run <Command>swapdown mine</Command> after checking a model&apos;s answers.
       </Empty>
     );
   }

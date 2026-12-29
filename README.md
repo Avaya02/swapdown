@@ -1,14 +1,14 @@
-# Understudy
+# Swapdown
 
 **Train a small model to take over one job from a big one, prove it is good enough, and switch traffic over safely.**
 
-**[Live demo](https://understudy.avayasharma.com)** · [Console](https://understudy.avayasharma.com/console) · [Model](https://huggingface.co/Avaya03/understudy-gst-invoice-2b)
+**[Live demo](https://swapdown.avayasharma.com)** · [Console](https://swapdown.avayasharma.com/console) · [Model](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b)
 
-![The demo: the small model reads an invoice, then the console shows each student version, its failures and the gate's decisions](web/public/demo.gif)
+![The home page, then the console: the training result on real data, the failure groups and each student version](web/public/demo.gif)
 
-Your agent pays a big model for one narrow job, thousands of times a day. Understudy is an open-source Python kit that trains a 2B model to do that job instead. It checks every answer, falls back to the big model when a check fails, and turns each failure into a test the next version must pass.
+Your agent pays a big model for one narrow job, thousands of times a day. Swapdown is an open-source Python kit that trains a 2B model to do that job instead. It checks every answer, falls back to the big model when a check fails, and turns each failure into a test the next version must pass.
 
-The example job turns the text of an Indian GST invoice into JSON. [The trained model is on Hugging Face](https://huggingface.co/Avaya03/understudy-gst-invoice-2b).
+The example job turns the text of an Indian GST invoice into JSON. [The trained model is on Hugging Face](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b).
 
 ## Headline results
 
@@ -38,7 +38,7 @@ It took three tries:
 To test the loop, the agent was sent 80 invoices in a style the student had never seen: wholesale discounts, with a list price, a discount and a net price on every line. The style was picked because a quick probe of four new styles showed the student failing on it.
 
 1. **The router caught it.** The student passed only 2 of its first 20 checks. The safety switch turned it off, and Gemini answered the other 60. Every rejected answer had already been replaced by Gemini's.
-2. **`understudy improve` learned from it.** It turned 35 of the 66 failed invoices into tests, had the teacher answer the rest of the traffic, and trained `student-v4` on what passed the checker: 23 minutes on a rented GPU, about $0.77.
+2. **`swapdown improve` learned from it.** It turned 35 of the 66 failed invoices into tests, had the teacher answer the rest of the traffic, and trained `student-v4` on what passed the checker: 23 minutes on a rented GPU, about $0.77.
 3. **The gate turned it away.**
 
 | Invoices fully right | Student v3 | Student v4 |
@@ -85,7 +85,7 @@ flowchart LR
 An example accounts-payable agent, built with LangGraph, sends its model calls through the router and records every step with OpenTelemetry. One command then closes the loop:
 
 ```bash
-uv run understudy improve
+uv run swapdown improve
 ```
 
 1. **Find.** Run the current student on the agent's invoices, group the answers the checker rejects, and have the teacher name each group. Half of each group becomes a new test. The other half may be learned from.
@@ -93,7 +93,7 @@ uv run understudy improve
 3. **Judge.** The new student must beat the current one on the exam and on every test ever made, and clear the go-live bar on today's exam and every frozen past exam.
 4. **Propose.** If it passes, open a pull request with the scores. Nothing changes until a person merges it.
 
-If your connection drops during training, the GPU run still finishes. `understudy improve --start-at collect` picks up its results without paying again.
+If your connection drops during training, the GPU run still finishes. `swapdown improve --start-at collect` picks up its results without paying again.
 
 Training data comes only from the Apache-2.0 teacher. Gemini's outputs are never used for training: its API terms bar using it to build competing models.
 
@@ -102,11 +102,11 @@ Training data comes only from the Apache-2.0 teacher. Gemini's outputs are never
 You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
 
 ```bash
-git clone https://github.com/Avaya02/understudy && cd understudy && uv sync
+git clone https://github.com/Avaya02/swapdown && cd swapdown && uv sync
 ollama pull qwen3.5:9b-q4_K_M
-uv run understudy generate --count 200
-uv run understudy teach --limit 50
-uv run understudy check
+uv run swapdown generate --count 200
+uv run swapdown teach --limit 50
+uv run swapdown check
 ```
 
 `check` prints how many of the teacher's answers the checker accepted, and how many were actually right.
@@ -115,26 +115,26 @@ The rest of the pipeline:
 
 | Command | What it does |
 | --- | --- |
-| `understudy curate` | Builds train and validation sets from checked teacher answers |
-| `understudy train` | LoRA training; GPU only (`scripts/modal_run.py`) |
-| `understudy eval --model student` | Scores a model on held-out layouts |
-| `understudy report` | Prints the report card and the go-live verdict |
-| `understudy serve --mode shadow` | Starts the router and the demo API on port 8000 |
-| `understudy replay --requests 1000` | Sends fresh invoices through the router and records agreement and fallback |
-| `understudy import my-logs.jsonl` | Adds calls from your own logs |
-| `understudy scan` | Ranks an agent's steps by cost and by whether a small model could take them over |
-| `understudy review --count 100` | A person confirms or corrects real answers, which become the exam |
-| `understudy agent --count 20` | Runs the example agent on fresh invoices, through the router |
-| `understudy ingest` | Turns the agent's OpenTelemetry spans into traces |
-| `understudy mine` | Finds and names failure clusters, and saves each as an eval set |
-| `understudy eval --model student --set all` | Scores a model on every saved eval set |
-| `understudy freeze-exam exam-v1` | Keeps today's exam as an eval set before the held-out layouts change |
-| `understudy gate --candidate student-v2` | Decides whether a new student may replace the current one |
-| `understudy improve` | The whole loop: find failures, retrain on Modal, judge, open a pull request |
-| `understudy serve --clear-alert` | Lets the student answer again after the safety switch turned it off |
-| `understudy demo-export` | Saves the demo's samples, the console's data and the server settings for deploying |
+| `swapdown curate` | Builds train and validation sets from checked teacher answers |
+| `swapdown train` | LoRA training; GPU only (`scripts/modal_run.py`) |
+| `swapdown eval --model student` | Scores a model on held-out layouts |
+| `swapdown report` | Prints the report card and the go-live verdict |
+| `swapdown serve --mode shadow` | Starts the router and the demo API on port 8000 |
+| `swapdown replay --requests 1000` | Sends fresh invoices through the router and records agreement and fallback |
+| `swapdown import my-logs.jsonl` | Adds calls from your own logs |
+| `swapdown scan` | Ranks an agent's steps by cost and by whether a small model could take them over |
+| `swapdown review --count 100` | A person confirms or corrects real answers, which become the exam |
+| `swapdown agent --count 20` | Runs the example agent on fresh invoices, through the router |
+| `swapdown ingest` | Turns the agent's OpenTelemetry spans into traces |
+| `swapdown mine` | Finds and names failure clusters, and saves each as an eval set |
+| `swapdown eval --model student --set all` | Scores a model on every saved eval set |
+| `swapdown freeze-exam exam-v1` | Keeps today's exam as an eval set before the held-out layouts change |
+| `swapdown gate --candidate student-v2` | Decides whether a new student may replace the current one |
+| `swapdown improve` | The whole loop: find failures, retrain on Modal, judge, open a pull request |
+| `swapdown serve --clear-alert` | Lets the student answer again after the safety switch turned it off |
+| `swapdown demo-export` | Saves the demo's samples, the console's data and the server settings for deploying |
 
-Models, paths, thresholds and the go-live bar live in `understudy.toml`. Secrets go in `.env` (copy `.env.example`); only `GEMINI_API_KEY` is needed, and only for the Gemini rows.
+Models, paths, thresholds and the go-live bar live in `swapdown.toml`. Secrets go in `.env` (copy `.env.example`); only `GEMINI_API_KEY` is needed, and only for the Gemini rows.
 
 ### Point an agent at the router
 
@@ -145,7 +145,7 @@ from openai import OpenAI
 
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="unused")
 reply = client.chat.completions.create(
-    model="understudy",
+    model="swapdown",
     messages=[
         {"role": "user", "content": "Extract the fields from this invoice:\n\n" + invoice_text}
     ],
@@ -156,12 +156,12 @@ Send your whole agent through it, not only the step you want to replace:
 
 | The call | What the router does |
 | --- | --- |
-| The trained step: one question with the job's exact prompt, no tools | Routes it by mode, checks the answer, and adds an `understudy` object to the reply: who answered, whether it fell back, which fields failed, and the cost |
+| The trained step: one question with the job's exact prompt, no tools | Routes it by mode, checks the answer, and adds an `swapdown` object to the reply: who answered, whether it fell back, which fields failed, and the cost |
 | Anything else: other prompts, tools, images, longer conversations | Passes it to the big model unchanged, apart from the model name, and passes the reply back. The student never sees it, and it never counts towards the safety switch |
 
 Both can be streamed. The trained step's answer arrives in one piece, because the checker must see all of it before it is served.
 
-Every live question and answer is saved to `data/calls.jsonl`, so you can learn from it later. Set `save_calls = false` in `understudy.toml` if your calls hold personal data you may not keep.
+Every live question and answer is saved to `data/calls.jsonl`, so you can learn from it later. Set `save_calls = false` in `swapdown.toml` if your calls hold personal data you may not keep.
 
 If your big model is Gemini, note that it ends a streamed tool call with `finish_reason: "stop"`, not `"tool_calls"`. The router does not change that.
 
@@ -170,7 +170,7 @@ If your big model is Gemini, note that it ends a streamed tool call with `finish
 Send your agent's calls through the router, or import its log, then ask which step to start with:
 
 ```bash
-uv run understudy scan
+uv run swapdown scan
 ```
 
 `scan` groups the calls into steps by the name in your log, or else by their instructions, adds up what each one costs, and gives a verdict:
@@ -196,14 +196,14 @@ To import a whole agent's log, give each line the `messages` it sent, in the Ope
 Real calls have no answer key, so a person confirms a small sample, and that sample becomes the exam.
 
 ```bash
-uv run understudy import my-logs.jsonl       # or collect calls with: understudy serve
-uv run understudy review --count 100         # confirm or correct answers: your exam
-uv run understudy teach --source calls       # the teacher answers the rest
-uv run understudy check && uv run understudy curate
-uv run understudy eval --model student --set real/reviewed
+uv run swapdown import my-logs.jsonl       # or collect calls with: swapdown serve
+uv run swapdown review --count 100         # confirm or correct answers: your exam
+uv run swapdown teach --source calls       # the teacher answers the rest
+uv run swapdown check && uv run swapdown curate
+uv run swapdown eval --model student --set real/reviewed
 ```
 
-`curate` writes the training set for `understudy train`. No confirmed call is ever trained on, and no call that was trained on is ever offered for review.
+`curate` writes the training set for `swapdown train`. No confirmed call is ever trained on, and no call that was trained on is ever offered for review.
 
 A log of one step is JSONL, one call per line. Only `input` is required. `output` may be text or JSON, and unknown keys are ignored:
 
@@ -211,9 +211,9 @@ A log of one step is JSONL, one call per line. Only `input` is required. `output
 {"input": "TAX INVOICE\nInvoice No.: INV/2026-27/0042\n…", "output": {"invoice_number": "INV/2026-27/0042"}, "model": "your-big-model"}
 ```
 
-Later, `understudy improve --source calls` finds what the student gets wrong on real calls. `understudy review --failed` then has a person confirm up to half of those as tests, and the rest are left to learn from.
+Later, `swapdown improve --source calls` finds what the student gets wrong on real calls. `swapdown review --failed` then has a person confirm up to half of those as tests, and the rest are left to learn from.
 
-- **No generator for your job?** Set `exam_set = "real/reviewed"` in `understudy.toml`, and the confirmed calls become the exam for `eval`, `report` and `gate`.
+- **No generator for your job?** Set `exam_set = "real/reviewed"` in `swapdown.toml`, and the confirmed calls become the exam for `eval`, `report` and `gate`.
 - **Confirm at least 100.** The go-live bar refuses a smaller exam (`min_exam_size`): a perfect score on six calls proves nothing.
 - **Try not to skip the hard ones.** Skipping makes every score look better than it is.
 - **Reviewers start from the logged answer**, so a mistake they miss counts as right.
@@ -235,26 +235,26 @@ Internally every call is kept in one format, a trace, which is also what `teach`
 }
 ```
 
-**Before training on another provider's outputs, check its terms.** Several, including Gemini's, forbid using outputs to build competing models. Understudy trains only on the teacher's answers, never on the ones in your logs.
+**Before training on another provider's outputs, check its terms.** Several, including Gemini's, forbid using outputs to build competing models. Swapdown trains only on the teacher's answers, never on the ones in your logs.
 
 ## Add your own job
 
-Nothing outside `src/understudy/jobs/` knows what an invoice is. A job is one folder that fills in one `Job` object:
+Nothing outside `src/swapdown/jobs/` knows what an invoice is. A job is one folder that fills in one `Job` object:
 
 | You write | In the example job |
 | --- | --- |
-| The answer's shape, as a Pydantic model | [`schema.py`](src/understudy/jobs/gst_invoice/schema.py) |
-| The prompt | [`prompt.py`](src/understudy/jobs/gst_invoice/prompt.py) |
-| Rules that check an answer without knowing the right one | [`checker.py`](src/understudy/jobs/gst_invoice/checker.py) |
-| Optional: a generator of synthetic examples, and a rules-only baseline | [`generator.py`](src/understudy/jobs/gst_invoice/generator.py), [`regex_baseline.py`](src/understudy/jobs/gst_invoice/regex_baseline.py) |
+| The answer's shape, as a Pydantic model | [`schema.py`](src/swapdown/jobs/gst_invoice/schema.py) |
+| The prompt | [`prompt.py`](src/swapdown/jobs/gst_invoice/prompt.py) |
+| Rules that check an answer without knowing the right one | [`checker.py`](src/swapdown/jobs/gst_invoice/checker.py) |
+| Optional: a generator of synthetic examples, and a rules-only baseline | [`generator.py`](src/swapdown/jobs/gst_invoice/generator.py), [`regex_baseline.py`](src/swapdown/jobs/gst_invoice/regex_baseline.py) |
 
-Then point `job` in `understudy.toml` at the folder. To keep a job private, put its folder anywhere outside this repo and set `job_dir` to where it is.
+Then point `job` in `swapdown.toml` at the folder. To keep a job private, put its folder anywhere outside this repo and set `job_dir` to where it is.
 
 If rules cannot tell whether an answer is right, as with sentiment, set `second_teacher` too. `curate` then keeps only the answers both teachers agree on. A model on OpenRouter or another hosted service needs `api_key_env`, the name of its key in `.env`.
 
 [`tests/jobs/test_base.py`](tests/jobs/test_base.py) runs a second job, sorting support tickets, through checking, scoring, curation and the router's checks. A private second job, brand sentiment on real AI answers, has since been trained; the console's Training tab shows its results and limits.
 
-It fits jobs with a structured answer that rules can check. It does not fit open-ended writing. You also need an exam: real examples with answers a person has confirmed, which `understudy review` collects.
+It fits jobs with a structured answer that rules can check. It does not fit open-ended writing. You also need an exam: real examples with answers a person has confirmed, which `swapdown review` collects.
 
 ## Full report card
 
@@ -289,7 +289,7 @@ Accuracy by field:
 
 Gemini's one miss was a single reply that was not valid JSON (a trailing comma), so every field of that invoice counts as wrong. Every model is held to the same rule.
 
-Go-live bar for student v3, from `understudy.toml`:
+Go-live bar for student v3, from `swapdown.toml`:
 
 | Check | Measured | Needs |
 | --- | ---: | ---: |
@@ -298,7 +298,7 @@ Go-live bar for student v3, from `understudy.toml`:
 | Checker pass rate, first exam | 99.3% | 75% |
 | Checker precision, first exam | 99.3% | 95% |
 
-`understudy serve --mode full` refuses to start until the latest report card says the student cleared the bar.
+`swapdown serve --mode full` refuses to start until the latest report card says the student cleared the bar.
 
 ## Limits and what is synthetic
 
@@ -318,10 +318,10 @@ Go-live bar for student v3, from `understudy.toml`:
 
 ## Deploy
 
-`understudy demo-export` writes everything the public demo serves to `demo-data/`, including its settings. The public server runs only the student, never the big model. The scan is included only when every saved call came from the example agent, so nothing from your own calls is published.
+`swapdown demo-export` writes everything the public demo serves to `demo-data/`, including its settings. The public server runs only the student, never the big model. The scan is included only when every saved call came from the example agent, so nothing from your own calls is published.
 
 - **API:** `docker-compose.yml` starts the API and Ollama, and downloads the student from Hugging Face the first time. In Coolify, create a Docker Compose resource from this repo and give the `api` service a domain on port 8000. It needs no GPU and about 4 GB of free memory.
-- **Web:** deploy `web/` to Vercel with `NEXT_PUBLIC_API_URL` set to the API's address, then add the page's address to `allowed_origins` in `understudy.toml` and run `understudy demo-export` again.
+- **Web:** deploy `web/` to Vercel with `NEXT_PUBLIC_API_URL` set to the API's address, then add the page's address to `allowed_origins` in `swapdown.toml` and run `swapdown demo-export` again.
 
 ## Credits
 

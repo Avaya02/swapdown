@@ -1,9 +1,9 @@
 from decimal import Decimal
 
-from understudy.evaluate import check_traces
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.schemas import Trace
+from swapdown.evaluate import check_traces
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.schemas import Trace
 
 ANSWER = generate_invoices(1, seed=2)[0].answer
 

@@ -32,7 +32,7 @@ export function Overview({ data }: { data: ConsoleData }) {
           />
         ) : (
           <Empty>
-            No replay yet. Run <Command>understudy replay</Command>.
+            No replay yet. Run <Command>swapdown replay</Command>.
           </Empty>
         )}
       </Section>
@@ -61,7 +61,7 @@ function OnHold({ data }: { data: ConsoleData }) {
           [
             "What happens next",
             <>
-              Only a person can turn it back on, with <Command>understudy serve --clear-alert</Command>.
+              Only a person can turn it back on, with <Command>swapdown serve --clear-alert</Command>.
             </>,
           ],
         ]}

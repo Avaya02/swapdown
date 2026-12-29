@@ -13,9 +13,9 @@ tags:
   - india
 ---
 
-# Understudy GST invoice 2B
+# Swapdown GST invoice 2B
 
-A small model that does one job: it turns the text of an Indian GST invoice into JSON. It is Qwen3.5-2B, fine-tuned with LoRA by [Understudy](https://github.com/Avaya02/understudy), an open-source kit that trains a small model to take over one narrow job from a big one.
+A small model that does one job: it turns the text of an Indian GST invoice into JSON. It is Qwen3.5-2B, fine-tuned with LoRA by [Swapdown](https://github.com/Avaya02/swapdown), an open-source kit that trains a small model to take over one narrow job from a big one.
 
 **Every invoice used to train and test it is synthetic.** It has not been tested on real invoices.
 
@@ -43,12 +43,12 @@ It was trained with one exact prompt, which is in `system_prompt.txt`. The user 
 With [Ollama](https://ollama.com), download this repo and run:
 
 ```bash
-ollama create understudy-student-v3 -f Modelfile
+ollama create swapdown-student-v3 -f Modelfile
 ```
 
 Then send the prompt above to Ollama's OpenAI-compatible API with `"reasoning_effort": "none"` and `"temperature": 0`.
 
-**Check its answers.** Understudy runs rules on every reply (GSTIN check character, tax arithmetic, every value printed on the page) and sends the ones that fail to a bigger model. Use the model without those checks at your own risk.
+**Check its answers.** Swapdown runs rules on every reply (GSTIN check character, tax arithmetic, every value printed on the page) and sends the ones that fail to a bigger model. Use the model without those checks at your own risk.
 
 ## Training
 

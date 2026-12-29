@@ -1,12 +1,12 @@
 from pathlib import Path
 
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.schema import Invoice
-from understudy.models.base import ModelError, ModelResponse
-from understudy.runner import run_model
-from understudy.schemas import Trace
-from understudy.traces import read_jsonl
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.schema import Invoice
+from swapdown.models.base import ModelError, ModelResponse
+from swapdown.runner import run_model
+from swapdown.schemas import Trace
+from swapdown.traces import read_jsonl
 
 
 class AnswerKeyClient:

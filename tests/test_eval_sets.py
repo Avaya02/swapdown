@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from understudy.config import Config, load_config
-from understudy.eval_sets import (
+from swapdown.config import Config, load_config
+from swapdown.eval_sets import (
     EvalSetError,
     eval_set_names,
     exam_invoices,
@@ -13,12 +13,12 @@ from understudy.eval_sets import (
     reserved_texts,
     training_invoices,
 )
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.layouts import LAYOUTS
-from understudy.paths import evals_dir, invoices_path
-from understudy.traces import write_jsonl
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.layouts import LAYOUTS
+from swapdown.paths import evals_dir, invoices_path
+from swapdown.traces import write_jsonl
 
-REPO_CONFIG = load_config(Path(__file__).parent.parent / "understudy.toml")
+REPO_CONFIG = load_config(Path(__file__).parent.parent / "swapdown.toml")
 INVOICES = generate_invoices(3 * len(LAYOUTS), seed=6)
 
 

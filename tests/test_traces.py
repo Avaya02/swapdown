@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from understudy.schemas import CheckResult
-from understudy.traces import append_jsonl, input_hash, read_jsonl, write_jsonl
+from swapdown.schemas import CheckResult
+from swapdown.traces import append_jsonl, input_hash, read_jsonl, write_jsonl
 
 
 def test_write_then_read_round_trip(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-// Shapes returned by the Python API (src/understudy/router/schemas.py and schemas.py).
+// Shapes returned by the Python API (src/swapdown/router/schemas.py and schemas.py).
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 

@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from understudy.answer_shape import is_copied
-from understudy.config import ModelSettings
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.scan import Fit, ScanReport, scan
-from understudy.schemas import Trace
+from swapdown.answer_shape import is_copied
+from swapdown.config import ModelSettings
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.scan import Fit, ScanReport, scan
+from swapdown.schemas import Trace
 
 BIG = ModelSettings(
     provider="openai_compat", model_id="b", input_usd_per_million=1, output_usd_per_million=2

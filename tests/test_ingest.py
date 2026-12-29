@@ -2,13 +2,13 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from understudy.agent.graph import PayablesAgent, build_graph, run_agent
-from understudy.agent.tracing import TracedClient, start_tracing
-from understudy.ingest import SpanRecord, ingest_spans
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelError, ModelResponse
-from understudy.traces import read_jsonl
+from swapdown.agent.graph import PayablesAgent, build_graph, run_agent
+from swapdown.agent.tracing import TracedClient, start_tracing
+from swapdown.ingest import SpanRecord, ingest_spans
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelError, ModelResponse
+from swapdown.traces import read_jsonl
 
 INVOICES = generate_invoices(2, seed=3)
 
@@ -34,7 +34,7 @@ def write_spans(path: Path, fail: bool = False) -> list[SpanRecord]:
     """Run the real agent with tracing on, the way the agent command does."""
     provider = start_tracing(path)
     tracer = provider.get_tracer("test")
-    client = TracedClient(FakeRouter(fail), tracer, "understudy-router", "openai")
+    client = TracedClient(FakeRouter(fail), tracer, "swapdown-router", "openai")
     agent = PayablesAgent(client, Decimal("1000000000"), date(2026, 12, 20), tracer=tracer)
     graph = build_graph(agent)
     for invoice in INVOICES:
@@ -65,7 +65,7 @@ def test_trace_keeps_who_answered_and_the_invoice_id(tmp_path: Path) -> None:
     traces, _ = ingest_spans(JOB, write_spans(tmp_path / "spans.jsonl"))
     assert traces[0].model == "student"
     assert traces[0].metadata["invoice_id"] == INVOICES[0].id
-    assert traces[0].metadata["requested_model"] == "understudy-router"
+    assert traces[0].metadata["requested_model"] == "swapdown-router"
     assert traces[0].metadata["source"] == "agent"
 
 

@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from understudy.config import Config, ModelSettings
-from understudy.console.build import build_console, load_console, save_console
-from understudy.evaluate import check_traces
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.paths import checked_path, evals_dir, invoices_path
-from understudy.schemas import FailureCluster, MiningReport, Trace
-from understudy.traces import write_jsonl
+from swapdown.config import Config, ModelSettings
+from swapdown.console.build import build_console, load_console, save_console
+from swapdown.evaluate import check_traces
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.paths import checked_path, evals_dir, invoices_path
+from swapdown.schemas import FailureCluster, MiningReport, Trace
+from swapdown.traces import write_jsonl
 
 INVOICE = generate_invoices(1, seed=3)[0]
 

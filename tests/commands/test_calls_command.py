@@ -7,18 +7,18 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from understudy.cli import app
-from understudy.commands import mining, shared
-from understudy.commands.calls import readable
-from understudy.config import Config, load_config
-from understudy.console.build import build_console
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.schema import Invoice
-from understudy.mining import MiningResult
-from understudy.models.base import ModelClient, ModelResponse
-from understudy.schemas import ChatExample
-from understudy.traces import read_jsonl
+from swapdown.cli import app
+from swapdown.commands import mining, shared
+from swapdown.commands.calls import readable
+from swapdown.config import Config, load_config
+from swapdown.console.build import build_console
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.schema import Invoice
+from swapdown.mining import MiningResult
+from swapdown.models.base import ModelClient, ModelResponse
+from swapdown.schemas import ChatExample
+from swapdown.traces import read_jsonl
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 INVOICES = generate_invoices(20, seed=9)
@@ -44,7 +44,7 @@ class FakeModel:
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A folder with only the settings and someone else's log: no generator, no answer keys."""
-    shutil.copy(REPO_ROOT / "understudy.toml", tmp_path)
+    shutil.copy(REPO_ROOT / "swapdown.toml", tmp_path)
     monkeypatch.chdir(tmp_path)
 
     def fake_client(config: Config, name: str) -> ModelClient:
@@ -66,7 +66,7 @@ def run(*arguments: str, keys: str = "", exit_code: int = 0) -> str:
 
 
 def use_reviewed_exam(project: Path) -> None:
-    path = project / "understudy.toml"
+    path = project / "swapdown.toml"
     text = path.read_text()
     path.write_text(text.replace('exam_set = ""', 'exam_set = "real/reviewed"'))
 
@@ -152,7 +152,7 @@ def test_improve_on_real_calls_waits_for_confirmed_failures(
     project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(mining, "mine_failures", lambda *arguments: MiningResult())
-    monkeypatch.setattr("understudy.commands.improve.train_on_modal", stop_here)
+    monkeypatch.setattr("swapdown.commands.improve.train_on_modal", stop_here)
     old_tests = Path("data/evals") / load_config().router.student / "01-old.jsonl"
     old_tests.parent.mkdir(parents=True)
     old_tests.write_text(INVOICES[0].model_dump_json() + "\n", encoding="utf-8")
@@ -204,7 +204,7 @@ def test_scan_finds_the_step_worth_replacing_in_a_whole_agents_log(project: Path
         )
     lines = [json.dumps(row) for row in rows]
     (project / "agent.jsonl").write_text("\n".join(lines), encoding="utf-8")
-    assert "Next: understudy scan" in run("import", "agent.jsonl")
+    assert "Next: swapdown scan" in run("import", "agent.jsonl")
     output = run("scan")
     assert 'Start with "Sort the ticket."' in output
     assert "24 calls had no cost" in output

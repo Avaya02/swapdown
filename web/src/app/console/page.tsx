@@ -3,8 +3,8 @@ import { Console } from "@/components/console/Console";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
-  title: "Console | Understudy",
-  description: "Every agent run, failure group, retrain and gate decision Understudy has recorded. Read-only.",
+  title: "Console | Swapdown",
+  description: "Every agent run, failure group, retrain and gate decision Swapdown has recorded. Read-only.",
 };
 
 export default function ConsolePage() {

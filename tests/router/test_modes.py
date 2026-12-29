@@ -2,11 +2,11 @@ import asyncio
 
 import pytest
 
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelError, ModelResponse
-from understudy.router.modes import Router, agreement, in_canary
-from understudy.router.schemas import Mode
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelError, ModelResponse
+from swapdown.router.modes import Router, agreement, in_canary
+from swapdown.router.schemas import Mode
 
 INVOICE = generate_invoices(1, seed=3)[0]
 GOOD_REPLY = INVOICE.answer.model_dump_json()

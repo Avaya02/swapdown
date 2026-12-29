@@ -1,14 +1,14 @@
 from datetime import date
 from decimal import Decimal
 
-from understudy.jobs.gst_invoice.checker import (
+from swapdown.jobs.gst_invoice.checker import (
     check_extraction,
     description_problems,
     numbers_in_text,
 )
-from understudy.jobs.gst_invoice.gstin import check_character
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.schema import Extraction, LineItem
+from swapdown.jobs.gst_invoice.gstin import check_character
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.schema import Extraction, LineItem
 
 TODAY = date(2026, 12, 12)
 SELLER = "27AAPFU0939F1ZV"

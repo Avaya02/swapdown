@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from understudy.pull_request import PullRequestError, open_pull_request, run
+from swapdown.pull_request import PullRequestError, open_pull_request, run
 
 
 def git(folder: Path, *arguments: str) -> str:

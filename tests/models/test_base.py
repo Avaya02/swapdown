@@ -2,8 +2,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from understudy.config import ModelSettings
-from understudy.models.base import ModelClient, ModelResponse, estimate_cost
+from swapdown.config import ModelSettings
+from swapdown.models.base import ModelClient, ModelResponse, estimate_cost
 
 GEMINI_SETTINGS = ModelSettings(
     provider="gemini",

@@ -66,7 +66,7 @@ export function Console() {
         {open.id !== "training" && state.status === "error" && <Empty>{state.message}</Empty>}
         {open.id !== "training" && state.status === "empty" && (
           <Empty>
-            Nothing saved yet. Run <Command>understudy demo-export</Command> to fill this page.
+            Nothing saved yet. Run <Command>swapdown demo-export</Command> to fill this page.
           </Empty>
         )}
         {View && state.status === "ready" && <View data={state.data} />}

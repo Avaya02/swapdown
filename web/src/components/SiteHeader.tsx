@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { GitHubIcon, LogoIcon } from "./Icons";
 
-export const REPO_URL = "https://github.com/Avaya02/understudy";
+export const REPO_URL = "https://github.com/Avaya02/swapdown";
 
 export function SiteHeader() {
   return (
     <header className="flex h-20 items-center justify-between px-5 sm:px-8">
       <Link href="/" className="flex items-center gap-3 text-text">
         <LogoIcon />
-        <span className="text-[19px] font-medium tracking-tight">Understudy</span>
+        <span className="text-[19px] font-medium tracking-tight">Swapdown</span>
       </Link>
       <nav className="flex items-center gap-3">
         <Link
@@ -21,7 +21,7 @@ export function SiteHeader() {
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          aria-label="Understudy on GitHub"
+          aria-label="Swapdown on GitHub"
           className="grid size-10 place-items-center rounded-full border border-white/10 text-text/80 transition-colors hover:border-white/25 hover:text-text"
         >
           <GitHubIcon />

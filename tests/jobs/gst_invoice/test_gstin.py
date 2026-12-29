@@ -1,7 +1,7 @@
 import random
 
-from understudy.jobs.gst_invoice.generator import make_gstin
-from understudy.jobs.gst_invoice.gstin import check_character, find_gstins, is_valid_gstin
+from swapdown.jobs.gst_invoice.generator import make_gstin
+from swapdown.jobs.gst_invoice.gstin import check_character, find_gstins, is_valid_gstin
 
 # Real GSTINs published as examples; their check characters are known to be right.
 PUBLISHED_GSTINS = ["27AAPFU0939F1ZV", "29AAGCB7383J1Z4"]

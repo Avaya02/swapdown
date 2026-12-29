@@ -4,13 +4,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from understudy.cli import app
-from understudy.commands.data import add_to_existing
-from understudy.config import load_config
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.schema import Invoice
-from understudy.schemas import ModelScore
-from understudy.traces import read_jsonl
+from swapdown.cli import app
+from swapdown.commands.data import add_to_existing
+from swapdown.config import load_config
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.schema import Invoice
+from swapdown.schemas import ModelScore
+from swapdown.traces import read_jsonl
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 runner = CliRunner()
@@ -19,7 +19,7 @@ runner = CliRunner()
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """An empty project folder with the real settings, so no test touches the real data/."""
-    shutil.copy(REPO_ROOT / "understudy.toml", tmp_path)
+    shutil.copy(REPO_ROOT / "swapdown.toml", tmp_path)
     monkeypatch.chdir(tmp_path)
     return tmp_path
 

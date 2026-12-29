@@ -2,8 +2,8 @@
 # Load the published student into Ollama, once. docker-compose.yml runs this on every deploy.
 # On your own machine: bash scripts/load_student.sh
 set -euo pipefail
-NAME="understudy-student-v3"
-SOURCE="hf.co/Avaya03/understudy-gst-invoice-2b:understudy-gst-invoice-2b-v3-q8_0.gguf"
+NAME="swapdown-student-v3"
+SOURCE="hf.co/Avaya03/swapdown-gst-invoice-2b:swapdown-gst-invoice-2b-v3-q8_0.gguf"
 
 until ollama list > /dev/null 2>&1; do sleep 2; done
 if ollama show "$NAME" > /dev/null 2>&1; then

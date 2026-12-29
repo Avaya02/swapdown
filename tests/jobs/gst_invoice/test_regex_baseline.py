@@ -1,7 +1,7 @@
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.regex_baseline import extract_with_rules
-from understudy.models.rules import RulesClient
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.regex_baseline import extract_with_rules
+from swapdown.models.rules import RulesClient
 
 
 def test_rules_read_the_classic_layout_fully() -> None:

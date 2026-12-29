@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.schema import Extraction, LineItem
-from understudy.models.base import ModelError
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.schema import Extraction, LineItem
+from swapdown.models.base import ModelError
 
 VALID_REPLY = """{
   "invoice_number": "INV-0001",

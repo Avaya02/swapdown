@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from understudy.config import TrainingSettings
-from understudy.schemas import TrainingLog
-from understudy.train.lora import save_log
+from swapdown.config import TrainingSettings
+from swapdown.schemas import TrainingLog
+from swapdown.train.lora import save_log
 
 
 def test_the_training_curve_is_saved_with_its_settings_and_cost(tmp_path: Path) -> None:

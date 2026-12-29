@@ -6,17 +6,17 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from understudy.agent.graph import (
+from swapdown.agent.graph import (
     AgentState,
     Decision,
     PayablesAgent,
     build_graph,
     run_agent,
 )
-from understudy.agent.tracing import TracedClient
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelError, ModelResponse
+from swapdown.agent.tracing import TracedClient
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelError, ModelResponse
 
 INVOICE = generate_invoices(1, seed=3)[0]
 GOOD_REPLY = INVOICE.answer.model_dump_json()
@@ -123,10 +123,10 @@ def test_each_invoice_is_one_span_tree_with_the_model_call_inside_extract() -> N
     steps = {"extract", "validate", "categorize", "approve"}
     assert set(spans) == {root.name, "chat fake-model", *steps}
     assert root.parent is None
-    assert root.attributes["understudy.invoice_id"] == INVOICE.id
-    assert root.attributes["understudy.decision"] == "approved"
+    assert root.attributes["swapdown.invoice_id"] == INVOICE.id
+    assert root.attributes["swapdown.decision"] == "approved"
     assert spans["extract"].parent.span_id == root.context.span_id
     chats = [span for span in exporter.get_finished_spans() if span.name == "chat fake-model"]
     parents = [chat.parent.span_id for chat in chats]
     assert parents == [spans[step].context.span_id for step in ["extract", "categorize"]]
-    assert spans["validate"].attributes["understudy.problems"] == ()
+    assert spans["validate"].attributes["swapdown.problems"] == ()

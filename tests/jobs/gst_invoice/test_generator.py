@@ -2,10 +2,10 @@ from collections import Counter
 from datetime import date
 from decimal import Decimal
 
-from understudy.jobs.gst_invoice.checker import check_extraction
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.layouts import LAYOUTS, indian
-from understudy.jobs.gst_invoice.new_formats import NEW_FORMATS
+from swapdown.jobs.gst_invoice.checker import check_extraction
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.layouts import LAYOUTS, indian
+from swapdown.jobs.gst_invoice.new_formats import NEW_FORMATS
 
 TODAY = date(2026, 12, 12)
 
