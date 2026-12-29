@@ -12,7 +12,7 @@ Developers who run LLM agents and pay a big hosted model for one narrow, repetit
 
 ## Product Purpose
 
-Understudy is an open-source Python kit. It trains a small model to do one narrow job an agent now pays a big model for, proves with tests that the small model is good enough, and switches traffic over safely. Version 1 does one job: turning the text of an Indian GST invoice into JSON. Success means the student clears the go-live bar and serves traffic at $0 per call, while wrong answers never reach users.
+Swapdown is an open-source Python kit. It trains a small model to do one narrow job an agent now pays a big model for, proves with tests that the small model is good enough, and switches traffic over safely. Version 1 does one job: turning the text of an Indian GST invoice into JSON. Success means the student clears the go-live bar and serves traffic at $0 per call, while wrong answers never reach users.
 
 ## Positioning
 
@@ -21,7 +21,7 @@ Small model, proven safe. A fine-tuned 2B model takes over one narrow job at $0 
 ## Operating Context
 
 - Pipeline: generate synthetic invoices, teach (Qwen3.5-9B labels them), check, curate, train (LoRA on Qwen3.5-2B, one rented GPU), evaluate, serve, demo.
-- Developers use it through the `understudy` CLI, the router's OpenAI-compatible `/v1/chat/completions` endpoint, and JSONL traces as the input format.
+- Developers use it through the `swapdown` CLI, the router's OpenAI-compatible `/v1/chat/completions` endpoint, and JSONL traces as the input format.
 - The demo page reads the demo API: `GET /api/samples`, `POST /api/try` (student and checker only, rate-limited), `GET /api/report/latest`, `GET /api/router/stats`.
 
 ## Capabilities and Constraints
@@ -35,7 +35,7 @@ Small model, proven safe. A fine-tuned 2B model takes over one narrow job at $0 
 
 ## Brand Commitments
 
-- Name: Understudy (a working name; rename everywhere if it changes).
+- Name: Swapdown.
 - License: Apache-2.0. Credit Agnost AI (YC S26) as the inspiration.
 - Voice: plain and factual. The report card is the only source of numbers, and losses are reported as plainly as wins.
 

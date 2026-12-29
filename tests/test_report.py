@@ -1,17 +1,17 @@
 from pathlib import Path
 
-from understudy.config import GoLiveSettings
-from understudy.evaluate import score_model
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.report import (
+from swapdown.config import GoLiveSettings
+from swapdown.evaluate import score_model
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.report import (
     build_report,
     cost_per_thousand,
     go_live_verdict,
     load_latest_report,
     save_report,
 )
-from understudy.schemas import ModelScore, Trace
+from swapdown.schemas import ModelScore, Trace
 
 
 def make_score(model: str, accuracy: float, cost: float = 0.0) -> ModelScore:

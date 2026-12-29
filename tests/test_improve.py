@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from understudy.config import Config, load_config
-from understudy.improve import (
+from swapdown.config import Config, load_config
+from swapdown.improve import (
     ImproveError,
     ImproveRun,
     add_candidate,
@@ -12,9 +12,9 @@ from understudy.improve import (
     promote,
     pull_request_body,
 )
-from understudy.schemas import FailureCluster, GateLine, GateVerdict, GoLiveCheck, GoLiveVerdict
+from swapdown.schemas import FailureCluster, GateLine, GateVerdict, GoLiveCheck, GoLiveVerdict
 
-REAL_TOML = Path("understudy.toml").read_text(encoding="utf-8")
+REAL_TOML = Path("swapdown.toml").read_text(encoding="utf-8")
 CONFIG = load_config()
 CURRENT = CONFIG.router.student
 
@@ -32,7 +32,7 @@ def test_next_student_skips_one_that_was_already_turned_away() -> None:
 def test_candidate_is_added_but_not_yet_live() -> None:
     config = Config.model_validate(tomllib.loads(add_candidate(REAL_TOML, CONFIG, "student-new")))
     added = config.models["student-new"]
-    assert added.model_id == "understudy-student-new"
+    assert added.model_id == "swapdown-student-new"
     assert added.timeout_seconds == config.models[CURRENT].timeout_seconds
     assert config.training.output_dir == Path("runs/student-new")
     assert config.router.student == CURRENT

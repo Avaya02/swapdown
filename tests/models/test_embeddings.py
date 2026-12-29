@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from understudy.models.base import ModelError
-from understudy.models.embeddings import BATCH_SIZE, EmbeddingClient
+from swapdown.models.base import ModelError
+from swapdown.models.embeddings import BATCH_SIZE, EmbeddingClient
 
 
 def fake_server(requests: list[dict]) -> httpx.Client:

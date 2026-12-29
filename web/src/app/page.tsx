@@ -53,7 +53,7 @@ export default function Home() {
               Small models that take over one job
             </h1>
             <p className="mx-auto mt-7 max-w-xl text-[17px] leading-7 text-pretty text-white/75 sm:text-[19px]">
-              Understudy trains a 2B model to do one narrow task your big model does today, and checks every answer
+              Swapdown trains a 2B model to do one narrow task your big model does today, and checks every answer
               before it ships.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -162,7 +162,7 @@ export default function Home() {
           aria-hidden
           className="-mb-[0.22em] text-center text-[19vw] leading-none font-semibold tracking-[-0.06em] text-white/[0.05] select-none"
         >
-          Understudy
+          Swapdown
         </p>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-[14px] text-text/45 sm:flex-row sm:justify-between sm:px-8">

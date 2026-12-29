@@ -6,9 +6,9 @@ const instrumentSans = Instrument_Sans({ variable: "--font-instrument", subsets:
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Understudy: small models that take over one job",
+  title: "Swapdown: small models that take over one job",
   description:
-    "Understudy trains a 2B model to do one narrow job a big model does today, proves it on cases it never saw, and checks every answer before it ships.",
+    "Swapdown trains a 2B model to do one narrow job a big model does today, proves it on cases it never saw, and checks every answer before it ships.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

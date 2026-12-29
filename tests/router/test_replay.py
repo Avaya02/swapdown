@@ -3,9 +3,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.router.replay import (
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.router.replay import (
     Outcome,
     ReplayError,
     load_latest_stats,
@@ -13,7 +13,7 @@ from understudy.router.replay import (
     send_one,
     summarize,
 )
-from understudy.router.schemas import Mode, RoutingInfo
+from swapdown.router.schemas import Mode, RoutingInfo
 
 INVOICE = generate_invoices(1, seed=6)[0]
 
@@ -56,7 +56,7 @@ def test_summarize_with_no_answers_raises() -> None:
 
 def test_send_one_scores_the_served_answer() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.headers["x-understudy-run"] == "r9"
+        assert request.headers["x-swapdown-run"] == "r9"
         body = {
             "id": "chatcmpl-1",
             "created": 0,
@@ -65,7 +65,7 @@ def test_send_one_scores_the_served_answer() -> None:
                 {"message": {"role": "assistant", "content": INVOICE.answer.model_dump_json()}}
             ],
             "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
-            "understudy": info("student", True).model_dump(mode="json"),
+            "swapdown": info("student", True).model_dump(mode="json"),
         }
         return httpx.Response(200, json=body)
 

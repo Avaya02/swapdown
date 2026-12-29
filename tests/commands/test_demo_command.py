@@ -1,13 +1,13 @@
 import json
 from pathlib import Path
 
-from understudy.agent.steps import CATEGORY_PROMPT
-from understudy.commands.demo import scan_is_public
-from understudy.config import Config, ModelSettings, PipelineSettings
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.paths import Source, calls_path, invoices_path
-from understudy.schemas import Trace
-from understudy.traces import append_jsonl, write_jsonl
+from swapdown.agent.steps import CATEGORY_PROMPT
+from swapdown.commands.demo import scan_is_public
+from swapdown.config import Config, ModelSettings, PipelineSettings
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.paths import Source, calls_path, invoices_path
+from swapdown.schemas import Trace
+from swapdown.traces import append_jsonl, write_jsonl
 
 INVOICE = generate_invoices(1, seed=7)[0]
 

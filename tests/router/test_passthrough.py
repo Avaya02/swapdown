@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from understudy.config import ConfigError, ModelSettings
-from understudy.router.passthrough import Passthrough
+from swapdown.config import ConfigError, ModelSettings
+from swapdown.router.passthrough import Passthrough
 
 SETTINGS = ModelSettings(provider="openai_compat", model_id="m", base_url="http://big/v1")
 

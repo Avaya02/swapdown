@@ -51,7 +51,7 @@ export function Models({ data }: { data: ConsoleData }) {
       >
         {data.gates.length === 0 ? (
           <Empty>
-            No student has been judged yet. Run <Command>understudy gate --candidate student-v2</Command>.
+            No student has been judged yet. Run <Command>swapdown gate --candidate student-v2</Command>.
           </Empty>
         ) : (
           <div className="space-y-12">

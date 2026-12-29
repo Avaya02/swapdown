@@ -1,13 +1,13 @@
 import asyncio
 from pathlib import Path
 
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelResponse
-from understudy.router.modes import Router
-from understudy.router.safety import Alert, AlertKind, SafetySwitch, load_switch
-from understudy.router.schemas import Mode
-from understudy.traces import read_jsonl
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelResponse
+from swapdown.router.modes import Router
+from swapdown.router.safety import Alert, AlertKind, SafetySwitch, load_switch
+from swapdown.router.schemas import Mode
+from swapdown.traces import read_jsonl
 
 INVOICE = generate_invoices(1, seed=6)[0]
 GOOD = INVOICE.answer.model_dump_json()

@@ -5,19 +5,19 @@ from pathlib import Path
 import httpx
 from fastapi.testclient import TestClient
 
-from understudy.config import Config, DemoSettings, ModelSettings, PipelineSettings
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelError, ModelResponse
-from understudy.report import build_report, save_report
-from understudy.router.app import create_app
-from understudy.router.demo import SAMPLES_FILE, build_samples
-from understudy.router.modes import Router
-from understudy.router.replay import save_stats
-from understudy.router.schemas import Mode, RouterStats
-from understudy.scan import SCAN_FILE, ScanReport
-from understudy.schemas import ModelScore, Trace
-from understudy.traces import write_jsonl
+from swapdown.config import Config, DemoSettings, ModelSettings, PipelineSettings
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelError, ModelResponse
+from swapdown.report import build_report, save_report
+from swapdown.router.app import create_app
+from swapdown.router.demo import SAMPLES_FILE, build_samples
+from swapdown.router.modes import Router
+from swapdown.router.replay import save_stats
+from swapdown.router.schemas import Mode, RouterStats
+from swapdown.scan import SCAN_FILE, ScanReport
+from swapdown.schemas import ModelScore, Trace
+from swapdown.traces import write_jsonl
 
 INVOICE = generate_invoices(1, seed=4)[0]
 GOOD_REPLY = INVOICE.answer.model_dump_json()

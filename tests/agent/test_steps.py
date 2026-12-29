@@ -1,4 +1,4 @@
-from understudy.agent.steps import (
+from swapdown.agent.steps import (
     CATEGORY_PROMPT,
     UNCATEGORISED,
     category_question,
@@ -6,7 +6,7 @@ from understudy.agent.steps import (
     read_category,
     read_note,
 )
-from understudy.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.generator import generate_invoices
 
 ANSWER = generate_invoices(1, seed=3)[0].answer
 

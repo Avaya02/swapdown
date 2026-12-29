@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from understudy.calls import (
+from swapdown.calls import (
     call_inputs,
     input_id,
     is_real_call,
@@ -10,9 +10,9 @@ from understudy.calls import (
     pick_for_review,
     read_logs,
 )
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.schemas import Trace
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.schemas import Trace
 
 
 def make_call(text: str, output: str = "{}", **metadata: str) -> Trace:

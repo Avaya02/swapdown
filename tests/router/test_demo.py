@@ -1,12 +1,12 @@
 import tomllib
 from pathlib import Path
 
-from understudy.config import Config
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelResponse
-from understudy.report import load_latest_report
-from understudy.router.demo import (
+from swapdown.config import Config
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelResponse
+from swapdown.report import load_latest_report
+from swapdown.router.demo import (
     RateLimiter,
     build_samples,
     known_failures,
@@ -15,9 +15,9 @@ from understudy.router.demo import (
     server_settings,
     write_snapshot,
 )
-from understudy.scan import SCAN_FILE
-from understudy.schemas import Report, Trace
-from understudy.traces import append_jsonl
+from swapdown.scan import SCAN_FILE
+from swapdown.schemas import Report, Trace
+from swapdown.traces import append_jsonl
 
 INVOICE = generate_invoices(1, seed=5)[0]
 GOOD_REPLY = INVOICE.answer.model_dump_json()
@@ -105,7 +105,7 @@ def test_snapshot_holds_samples_latest_report_and_latest_replay(tmp_path: Path) 
 
 
 def test_server_settings_point_at_the_snapshot_and_the_ollama_container() -> None:
-    real = Path("understudy.toml").read_text(encoding="utf-8")
+    real = Path("swapdown.toml").read_text(encoding="utf-8")
     config = Config.model_validate(tomllib.loads(server_settings(real, Path("demo-data"))))
     assert config.pipeline.runs_dir == Path("demo-data")
     assert config.get_model(config.router.student).base_url == "http://ollama:11434/v1"

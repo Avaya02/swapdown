@@ -1,11 +1,11 @@
-from understudy.agent.graph import PayablesAgent, build_graph, run_agent
-from understudy.agent.tracing import TRACER_NAME, TracedClient, start_tracing
-from understudy.console.runs import latest_runs
-from understudy.ingest import SpanRecord
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelResponse
-from understudy.traces import read_jsonl
+from swapdown.agent.graph import PayablesAgent, build_graph, run_agent
+from swapdown.agent.tracing import TRACER_NAME, TracedClient, start_tracing
+from swapdown.console.runs import latest_runs
+from swapdown.ingest import SpanRecord
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelResponse
+from swapdown.traces import read_jsonl
 
 INVOICE = generate_invoices(1, seed=3)[0]
 
@@ -21,7 +21,7 @@ def test_a_traced_run_can_be_rebuilt(tmp_path) -> None:
     path = tmp_path / "spans.jsonl"
     provider = start_tracing(path)
     tracer = provider.get_tracer(TRACER_NAME)
-    client = TracedClient(AnswerKeyClient(), tracer, "understudy-student", "openai")
+    client = TracedClient(AnswerKeyClient(), tracer, "swapdown-student", "openai")
     graph = build_graph(PayablesAgent(client, approval_limit=10**9, tracer=tracer))
     for invoice_id in ["a", "b"]:
         run_agent(graph, INVOICE.text, invoice_id, tracer)
@@ -36,7 +36,7 @@ def test_a_traced_run_can_be_rebuilt(tmp_path) -> None:
     ]
     assert "already paid" in runs[0].problems[0]
     names = [step.name for step in runs[1].steps]
-    chat = "chat understudy-student"
+    chat = "chat swapdown-student"
     assert names == ["extract", chat, "validate", "categorize", chat, "approve"]
     assert [step.is_model_call for step in runs[1].steps].count(True) == 2
     assert (runs[1].input_tokens, runs[1].output_tokens) == (20, 40)

@@ -2,7 +2,7 @@
 
 One-time login:  uvx modal setup
 First run:       uvx modal run --detach scripts/modal_run.py
-Retrain:         uv run understudy improve, which uploads data/, runs this and gets the results
+Retrain:         uv run swapdown improve, which uploads data/, runs this and gets the results
 
 The pod runs the code that is on your Mac, so nothing has to be pushed first.
 """
@@ -14,9 +14,9 @@ from pathlib import Path
 
 import modal
 
-REPO_URL = "https://github.com/Avaya02/understudy.git"
+REPO_URL = "https://github.com/Avaya02/swapdown.git"
 BRANCH = "speedrun"
-REPO_DIR = "/root/understudy"
+REPO_DIR = "/root/swapdown"
 RESULTS_DIR = "/results"
 MAC_CODE_DIR = "/mac"
 CODE = ["src", "scripts", "pyproject.toml", "uv.lock"]
@@ -66,8 +66,8 @@ if modal.is_local():
         else:
             image = image.add_local_file(local, remote)
 
-app = modal.App("understudy", image=image)
-results = modal.Volume.from_name("understudy-results", create_if_missing=True)
+app = modal.App("swapdown", image=image)
+results = modal.Volume.from_name("swapdown-results", create_if_missing=True)
 
 RESTORE_CACHE = f"if [ -d {RESULTS_DIR}/data ]; then rm -rf data && cp -r {RESULTS_DIR}/data .; fi"
 
@@ -115,7 +115,7 @@ def gpu_session(script: str, config: str) -> None:
     names = " ".join(CODE)
     shell(f"rm -rf {names} && cp -r {MAC_CODE_DIR}/. .")
     if config:
-        os.environ["UNDERSTUDY_CONFIG"] = config
+        os.environ["SWAPDOWN_CONFIG"] = config
     shell(RESTORE_CACHE)
     start_ollama()
     shell(GPU_CHECK)

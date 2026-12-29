@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 import typer
 
-from understudy.commands import improve
-from understudy.config import load_config
-from understudy.improve import ImproveRun
+from swapdown.commands import improve
+from swapdown.config import load_config
+from swapdown.improve import ImproveRun
 
 
 def test_collect_refuses_results_of_another_run(

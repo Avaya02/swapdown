@@ -10,14 +10,14 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src
-# demo-data/ holds everything the demo serves, and its settings: understudy demo-export writes both.
+# demo-data/ holds everything the demo serves, and its settings: swapdown demo-export writes both.
 COPY demo-data ./demo-data
 RUN uv sync --locked --no-dev
 
-ENV UNDERSTUDY_CONFIG=demo-data/understudy.toml
+ENV SWAPDOWN_CONFIG=demo-data/swapdown.toml
 EXPOSE 8000
-RUN useradd --create-home understudy && chown -R understudy /app
-USER understudy
+RUN useradd --create-home swapdown && chown -R swapdown /app
+USER swapdown
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 # --demo-only: the public server never calls the big model, so it cannot spend API credits.
-CMD ["uv", "run", "--no-sync", "understudy", "serve", "--demo-only", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uv", "run", "--no-sync", "swapdown", "serve", "--demo-only", "--host", "0.0.0.0", "--port", "8000"]

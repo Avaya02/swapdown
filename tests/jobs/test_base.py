@@ -6,15 +6,15 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-import understudy
-from understudy.config import Config, ConfigError
-from understudy.curate import curate
-from understudy.evaluate import check_traces, score_model
-from understudy.jobs.base import Job, load_job
-from understudy.router.modes import agreement, failed_fields
-from understudy.schemas import CheckResult, Example, Trace
+import swapdown
+from swapdown.config import Config, ConfigError
+from swapdown.curate import curate
+from swapdown.evaluate import check_traces, score_model
+from swapdown.jobs.base import Job, load_job
+from swapdown.router.modes import agreement, failed_fields
+from swapdown.schemas import CheckResult, Example, Trace
 
-SOURCE = Path(understudy.__file__).parent
+SOURCE = Path(swapdown.__file__).parent
 CATEGORIES = {"billing", "delivery", "other"}
 
 
@@ -96,7 +96,7 @@ def test_examples_read_back_with_the_jobs_answer_type() -> None:
 
 def test_unknown_job_says_so() -> None:
     with pytest.raises(ConfigError, match="No job found"):
-        load_job("understudy.jobs.nothing_here")
+        load_job("swapdown.jobs.nothing_here")
 
 
 def test_the_engine_never_imports_the_gst_job() -> None:
@@ -107,6 +107,6 @@ def test_the_engine_never_imports_the_gst_job() -> None:
         name = path.relative_to(SOURCE).as_posix()
         if name.startswith("jobs/gst_invoice/"):
             continue
-        if re.search(r"^from understudy\.jobs\.gst_invoice", path.read_text(), re.MULTILINE):
+        if re.search(r"^from swapdown\.jobs\.gst_invoice", path.read_text(), re.MULTILINE):
             importing.add(name)
     assert importing == allowed

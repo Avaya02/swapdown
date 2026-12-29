@@ -1,5 +1,5 @@
-from understudy.gate import ScorePair, gate_verdict, is_better
-from understudy.schemas import GoLiveVerdict, ModelScore
+from swapdown.gate import ScorePair, gate_verdict, is_better
+from swapdown.schemas import GoLiveVerdict, ModelScore
 
 CLEARED = GoLiveVerdict(model="new", checks=[], passed=True)
 NOT_CLEARED = GoLiveVerdict(model="new", checks=[], passed=False)

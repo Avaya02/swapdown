@@ -1,8 +1,8 @@
 import pytest
 
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.mining import (
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.mining import (
     choose_labels,
     eval_set,
     failed_field_counts,
@@ -13,8 +13,8 @@ from understudy.mining import (
     name_cluster,
     parse_cluster_name,
 )
-from understudy.models.base import ModelError, ModelResponse
-from understudy.schemas import CheckedTrace, CheckResult, Trace
+from swapdown.models.base import ModelError, ModelResponse
+from swapdown.schemas import CheckedTrace, CheckResult, Trace
 
 INVOICES = generate_invoices(6, seed=4)
 

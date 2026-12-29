@@ -4,9 +4,9 @@ import json
 import httpx
 import pytest
 
-from understudy.config import ModelSettings
-from understudy.models.base import ModelError
-from understudy.models.openai_compat import OpenAICompatClient
+from swapdown.config import ModelSettings
+from swapdown.models.base import ModelError
+from swapdown.models.openai_compat import OpenAICompatClient
 
 SETTINGS = ModelSettings(
     provider="openai_compat", model_id="qwen-test", base_url="http://localhost:11434/v1"
@@ -59,16 +59,16 @@ def test_returns_text_tokens_and_zero_cost_for_local_model() -> None:
 
 
 def test_reads_which_model_answered() -> None:
-    body = {**GOOD_BODY, "model": "understudy-student"}
+    body = {**GOOD_BODY, "model": "swapdown-student"}
 
     response = make_client(reply_with(200, body)).complete("s", "u")
 
-    assert response.answered_by == "understudy-student"
+    assert response.answered_by == "swapdown-student"
 
 
 def test_uses_the_cost_the_router_reports() -> None:
     # Through the router, the big model may have answered, so the local price of 0 is wrong.
-    body = {**GOOD_BODY, "model": "gemini", "understudy": {"cost_usd": 0.0012}}
+    body = {**GOOD_BODY, "model": "gemini", "swapdown": {"cost_usd": 0.0012}}
 
     response = make_client(reply_with(200, body)).complete("s", "u")
 
@@ -78,7 +78,7 @@ def test_uses_the_cost_the_router_reports() -> None:
 
 def test_reads_the_cost_of_a_call_the_router_passed_on() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=GOOD_BODY, headers={"x-understudy-cost-usd": "0.002"})
+        return httpx.Response(200, json=GOOD_BODY, headers={"x-swapdown-cost-usd": "0.002"})
 
     response = make_client(httpx.MockTransport(handler)).complete("system", "user")
     assert response.cost_usd == 0.002

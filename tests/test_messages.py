@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.messages import readable_messages, tool_names, trained_step
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.messages import readable_messages, tool_names, trained_step
 
 SYSTEM = {"role": "system", "content": JOB.system_prompt()}
 USER = {"role": "user", "content": JOB.user_prompt("INVOICE 1")}

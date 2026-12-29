@@ -1,5 +1,5 @@
-import understudy
+import swapdown
 
 
 def test_package_imports() -> None:
-    assert understudy.__doc__ is not None
+    assert swapdown.__doc__ is not None

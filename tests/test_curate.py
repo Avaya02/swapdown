@@ -3,14 +3,14 @@ from pathlib import Path
 
 import pytest
 
-from understudy.config import ModelSettings, load_config
-from understudy.curate import CurateError, curate
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.jobs.gst_invoice.layouts import LAYOUTS
-from understudy.schemas import CheckedTrace, CheckResult, Trace
+from swapdown.config import ModelSettings, load_config
+from swapdown.curate import CurateError, curate
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.jobs.gst_invoice.layouts import LAYOUTS
+from swapdown.schemas import CheckedTrace, CheckResult, Trace
 
-CONFIG = load_config(Path(__file__).parent.parent / "understudy.toml")
+CONFIG = load_config(Path(__file__).parent.parent / "swapdown.toml")
 HELDOUT = CONFIG.pipeline.heldout_layouts
 
 

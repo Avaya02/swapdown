@@ -5,18 +5,18 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from understudy.config import Config, ModelSettings, PipelineSettings, RouterSettings
-from understudy.jobs.gst_invoice.generator import generate_invoices
-from understudy.jobs.gst_invoice.job import JOB
-from understudy.models.base import ModelResponse
-from understudy.paths import calls_path
-from understudy.router.app import create_app
-from understudy.router.modes import Router
-from understudy.router.passthrough import Passthrough
-from understudy.router.safety import SafetySwitch
-from understudy.router.schemas import Mode, RoutingInfo
-from understudy.schemas import Trace
-from understudy.traces import read_jsonl
+from swapdown.config import Config, ModelSettings, PipelineSettings, RouterSettings
+from swapdown.jobs.gst_invoice.generator import generate_invoices
+from swapdown.jobs.gst_invoice.job import JOB
+from swapdown.models.base import ModelResponse
+from swapdown.paths import calls_path
+from swapdown.router.app import create_app
+from swapdown.router.modes import Router
+from swapdown.router.passthrough import Passthrough
+from swapdown.router.safety import SafetySwitch
+from swapdown.router.schemas import Mode, RoutingInfo
+from swapdown.schemas import Trace
+from swapdown.traces import read_jsonl
 
 INVOICE = generate_invoices(1, seed=4)[0]
 GOOD_REPLY = INVOICE.answer.model_dump_json()
@@ -79,7 +79,7 @@ class Setup:
 
     def post(self, body: dict, run_id: str = "live") -> httpx.Response:
         return self.client.post(
-            "/v1/chat/completions", json=body, headers={"x-understudy-run": run_id}
+            "/v1/chat/completions", json=body, headers={"x-swapdown-run": run_id}
         )
 
     def saved(self) -> list[Trace]:
@@ -90,7 +90,7 @@ def test_the_trained_step_is_answered_and_saved(tmp_path: Path) -> None:
     setup = Setup(tmp_path, completion({}))
     body = setup.post({"model": "any", "messages": [SYSTEM, USER]}).json()
     assert body["choices"][0]["message"]["content"] == GOOD_REPLY
-    assert body["understudy"]["served_by"] == "student"
+    assert body["swapdown"]["served_by"] == "student"
     [trace] = setup.saved()
     assert (trace.model, trace.input, trace.output) == ("student", INVOICE.text, GOOD_REPLY)
     assert trace.metadata == {"step": "trained"}
@@ -127,7 +127,7 @@ def test_other_steps_reach_the_big_model_unchanged(tmp_path: Path) -> None:
     assert (trace.input_tokens, trace.output_tokens) == (10, 10)
     assert trace.metadata["tools"] == "pay"
     assert trace.cost_usd == pytest.approx(30 / 1_000_000)
-    assert float(response.headers["x-understudy-cost-usd"]) == trace.cost_usd
+    assert float(response.headers["x-swapdown-cost-usd"]) == trace.cost_usd
 
 
 def test_other_steps_never_trip_the_safety_switch(tmp_path: Path) -> None:
@@ -153,7 +153,7 @@ def test_an_unreachable_big_model_is_a_502(tmp_path: Path) -> None:
     def refuse(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused")
 
-    passthrough = setup.client.app.state.understudy.passthrough
+    passthrough = setup.client.app.state.swapdown.passthrough
     passthrough.http_client = httpx.AsyncClient(transport=httpx.MockTransport(refuse))
     assert setup.post(OTHER).status_code == 502
 
@@ -196,4 +196,4 @@ def test_the_trained_step_can_be_streamed(tmp_path: Path) -> None:
     chunks = [json.loads(event.removeprefix("data: ")) for event in events[:-1]]
     assert chunks[0]["choices"][0]["delta"]["content"] == GOOD_REPLY
     assert chunks[1]["choices"][0]["finish_reason"] == "stop"
-    assert chunks[1]["understudy"]["served_by"] == "student"
+    assert chunks[1]["swapdown"]["served_by"] == "student"

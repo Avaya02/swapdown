@@ -7,8 +7,8 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from understudy.agent.tracing import TracedClient, messages_json, start_tracing
-from understudy.models.base import ModelError, ModelResponse
+from swapdown.agent.tracing import TracedClient, messages_json, start_tracing
+from swapdown.models.base import ModelError, ModelResponse
 
 
 class FakeClient:
@@ -26,7 +26,7 @@ def in_memory_tracer() -> tuple[TracedClient, InMemorySpanExporter]:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
-    client = TracedClient(FakeClient(), provider.get_tracer("test"), "understudy-router", "openai")
+    client = TracedClient(FakeClient(), provider.get_tracer("test"), "swapdown-router", "openai")
     return client, exporter
 
 
@@ -34,11 +34,11 @@ def test_each_call_is_one_chat_span_named_by_the_genai_conventions() -> None:
     client, exporter = in_memory_tracer()
     client.complete("system text", "user text")
     [span] = exporter.get_finished_spans()
-    assert span.name == "chat understudy-router"
+    assert span.name == "chat swapdown-router"
     assert span.kind == SpanKind.CLIENT
     assert span.attributes["gen_ai.operation.name"] == "chat"
     assert span.attributes["gen_ai.provider.name"] == "openai"
-    assert span.attributes["gen_ai.request.model"] == "understudy-router"
+    assert span.attributes["gen_ai.request.model"] == "swapdown-router"
 
 
 def test_span_records_who_answered_tokens_and_cost() -> None:
@@ -48,7 +48,7 @@ def test_span_records_who_answered_tokens_and_cost() -> None:
     assert span.attributes["gen_ai.response.model"] == "gemini"
     assert span.attributes["gen_ai.usage.input_tokens"] == 120
     assert span.attributes["gen_ai.usage.output_tokens"] == 40
-    assert span.attributes["understudy.cost_usd"] == pytest.approx(0.0012)
+    assert span.attributes["swapdown.cost_usd"] == pytest.approx(0.0012)
 
 
 def test_span_records_the_messages_as_json() -> None:
@@ -82,4 +82,4 @@ def test_start_tracing_appends_one_json_line_per_span(tmp_path: Path) -> None:
     provider.shutdown()
     lines = path.read_text().splitlines()
     assert [json.loads(line)["name"] for line in lines] == ["first", "second"]
-    assert json.loads(lines[0])["resource"]["attributes"]["service.name"] == "understudy-agent"
+    assert json.loads(lines[0])["resource"]["attributes"]["service.name"] == "swapdown-agent"

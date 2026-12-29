@@ -20,7 +20,7 @@ export function Traces({ data }: { data: ConsoleData }) {
   if (!run) {
     return (
       <Empty>
-        No agent runs yet. Start the router, then run <Command>understudy agent --count 20</Command>.
+        No agent runs yet. Start the router, then run <Command>swapdown agent --count 20</Command>.
       </Empty>
     );
   }

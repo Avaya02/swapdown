@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from understudy.config import ConfigError, get_secret, load_config
-from understudy.jobs.base import load_job
+from swapdown.config import ConfigError, get_secret, load_config
+from swapdown.jobs.base import load_job
 
-REPO_CONFIG_PATH = Path(__file__).parent.parent / "understudy.toml"
-SECRET_NAME = "UNDERSTUDY_TEST_SECRET"
+REPO_CONFIG_PATH = Path(__file__).parent.parent / "swapdown.toml"
+SECRET_NAME = "SWAPDOWN_TEST_SECRET"
 
 
 def write_file(folder: Path, name: str, content: str) -> Path:
@@ -33,7 +33,7 @@ def test_agent_calls_the_router_by_default() -> None:
 
 def test_approval_limit_must_be_positive(tmp_path: Path) -> None:
     content = '[models.x]\nprovider = "regex"\nmodel_id = "x"\n[agent]\napproval_limit = 0\n'
-    path = write_file(tmp_path, "understudy.toml", content)
+    path = write_file(tmp_path, "swapdown.toml", content)
     with pytest.raises(ConfigError, match="invalid"):
         load_config(path)
 
@@ -45,14 +45,14 @@ def test_missing_file_raises() -> None:
 
 def test_unknown_provider_raises(tmp_path: Path) -> None:
     content = '[models.bad]\nprovider = "openai"\nmodel_id = "x"\n'
-    path = write_file(tmp_path, "understudy.toml", content)
+    path = write_file(tmp_path, "swapdown.toml", content)
     with pytest.raises(ConfigError, match="invalid"):
         load_config(path)
 
 
 def test_misspelled_key_raises(tmp_path: Path) -> None:
     content = '[models.bad]\nprovider = "gemini"\nmodle_id = "x"\n'
-    path = write_file(tmp_path, "understudy.toml", content)
+    path = write_file(tmp_path, "swapdown.toml", content)
     with pytest.raises(ConfigError, match="invalid"):
         load_config(path)
 
@@ -95,5 +95,5 @@ def test_a_job_can_live_in_a_private_folder(tmp_path: Path) -> None:
     package.mkdir(parents=True)
     write_file(package, "job.py", 'JOB = "the private job"')
     settings = f'job = "private_toy_job"\njob_dir = "{tmp_path / "jobs"}"\n[models]\n'
-    config = load_config(write_file(tmp_path, "understudy.toml", settings))
+    config = load_config(write_file(tmp_path, "swapdown.toml", settings))
     assert load_job(config.job) == "the private job"

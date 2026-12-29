@@ -1,4 +1,4 @@
-// Shapes returned by GET /api/console (src/understudy/console/schemas.py), and how to name things.
+// Shapes returned by GET /api/console (src/swapdown/console/schemas.py), and how to name things.
 import { FIELD_NAMES, type GoLiveVerdict, type RouterStats } from "./api";
 
 export type SetScore = { invoices: number; fully_right: number; checker_pass: number };

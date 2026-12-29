@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import pytest
 from google.genai import errors
 
-from understudy.config import ModelSettings
-from understudy.models.base import ModelError
-from understudy.models.gemini import GeminiClient
+from swapdown.config import ModelSettings
+from swapdown.models.base import ModelError
+from swapdown.models.gemini import GeminiClient
 
 SETTINGS = ModelSettings(
     provider="gemini",
