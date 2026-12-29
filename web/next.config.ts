@@ -9,6 +9,7 @@ const appHeaders = [
 
 const nextConfig: NextConfig = {
   headers: () => [
+    { source: "/login", headers: appHeaders },
     { source: "/app/:path*", headers: appHeaders },
     { source: "/app-api/:path*", headers: appHeaders },
   ],

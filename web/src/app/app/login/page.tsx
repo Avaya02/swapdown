@@ -1,5 +1,6 @@
-import { Login } from "@/components/app/Login";
+import { redirect } from "next/navigation";
 
-export default function LoginPage() {
-  return <Login />;
+// The login page moved here from /app/login, which may still be in someone's bookmarks.
+export default function OldLoginPage() {
+  redirect("/login");
 }

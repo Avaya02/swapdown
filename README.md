@@ -2,15 +2,26 @@
 
 **Train a small model to take over one job from a big one, prove it is good enough, and switch traffic over safely.**
 
-**[Live demo](https://swapdown.avayasharma.com)** · [Console](https://swapdown.avayasharma.com/console) · [Model](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b)
+**[Website](https://swapdown.avayasharma.com)** · [Result on real data](https://swapdown.avayasharma.com/results) · [Example model](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b)
 
-![The home page, then the console: the training result on real data, the failure groups and each student version](web/public/demo.gif)
+Your agent pays a big model for one narrow job, thousands of times a day. Swapdown is an open-source Python kit that trains a small model to do that job instead. It checks every answer, falls back to the big model when a check fails, and turns each failure into a test the next version must pass.
 
-Your agent pays a big model for one narrow job, thousands of times a day. Swapdown is an open-source Python kit that trains a 2B model to do that job instead. It checks every answer, falls back to the big model when a check fails, and turns each failure into a test the next version must pass.
+The example job in this repo turns the text of a synthetic Indian GST invoice into JSON. [The trained model is on Hugging Face](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b).
 
-The example job turns the text of an Indian GST invoice into JSON. [The trained model is on Hugging Face](https://huggingface.co/Avaya03/swapdown-gst-invoice-2b).
+## Result on real data
 
-## Headline results
+A real product uses a big model to read what AI assistants say about a brand: what they praise, what they criticise, and the exact words. We trained a 4B open model on 1,376 examples from that product, and tested it on 173 cases it had never seen.
+
+| | Before training | After training |
+| --- | ---: | ---: |
+| Our 4B model | 54.0% | **86.8%** |
+| Our 2B model | 26.8% | 83.4% |
+| The big model in use today | | 87.1% |
+| The teacher, DeepSeek V4.1 Flash | | 88.9% |
+
+The score is the average of the praise and the criticism each model found and labelled correctly. The 4B model is level with the big one, not better: the true gap could be anywhere from 5.6 points behind to 4.8 points ahead. Claude wrote the answer key, and no person has checked all of it. The exam covers one brand and its competitors, with only 50 criticisms. We have not measured what the 4B model costs to run. The answers belong to a company, so only the numbers are public.
+
+## Results on the example job
 
 150 synthetic invoices in three layouts no model trained on (report card `20261223-031741`):
 
@@ -78,7 +89,7 @@ flowchart LR
 
    A student answer the checker rejects is never served; the big model answers instead.
    In canary and full mode a **safety switch** watches the student's last 20 answers. If fewer than 75% pass the checker, the big model takes over everything and an alert is logged. Only a person can turn the student back on.
-8. **Demo.** A landing page where you can watch the student read a sample or your own text, and a read-only console at `/console`.
+8. **Website.** A landing page, and the result on real data at `/results`. A hosted app for invited teams sits behind its login.
 
 ### Learning from real traffic
 
@@ -132,7 +143,7 @@ The rest of the pipeline:
 | `swapdown gate --candidate student-v2` | Decides whether a new student may replace the current one |
 | `swapdown improve` | The whole loop: find failures, retrain on Modal, judge, open a pull request |
 | `swapdown serve --clear-alert` | Lets the student answer again after the safety switch turned it off |
-| `swapdown demo-export` | Saves the demo's samples, the console's data and the server settings for deploying |
+| `swapdown demo-export` | Saves what the demo API serves: samples, past runs and the server settings |
 
 Models, paths, thresholds and the go-live bar live in `swapdown.toml`. Secrets go in `.env` (copy `.env.example`); only `GEMINI_API_KEY` is needed, and only for the Gemini rows.
 
@@ -252,7 +263,7 @@ Then point `job` in `swapdown.toml` at the folder. To keep a job private, put it
 
 If rules cannot tell whether an answer is right, as with sentiment, set `second_teacher` too. `curate` then keeps only the answers both teachers agree on. A model on OpenRouter or another hosted service needs `api_key_env`, the name of its key in `.env`.
 
-[`tests/jobs/test_base.py`](tests/jobs/test_base.py) runs a second job, sorting support tickets, through checking, scoring, curation and the router's checks. A private second job, brand sentiment on real AI answers, has since been trained; the console's Training tab shows its results and limits.
+[`tests/jobs/test_base.py`](tests/jobs/test_base.py) runs a second job, sorting support tickets, through checking, scoring, curation and the router's checks. A private second job, brand sentiment on real AI answers, has since been trained: see [the result on real data](#result-on-real-data).
 
 It fits jobs with a structured answer that rules can check. It does not fit open-ended writing. You also need an exam: real examples with answers a person has confirmed, which `swapdown review` collects.
 
@@ -318,10 +329,10 @@ Go-live bar for student v3, from `swapdown.toml`:
 
 ## Deploy
 
-`swapdown demo-export` writes everything the public demo serves to `demo-data/`, including its settings. The public server runs only the student, never the big model. The scan is included only when every saved call came from the example agent, so nothing from your own calls is published.
+`swapdown demo-export` writes everything the demo API serves to `demo-data/`, including its settings. The public server runs only the student, never the big model. The scan is included only when every saved call came from the example agent, so nothing from your own calls is published.
 
 - **API:** `docker-compose.yml` starts the API and Ollama, and downloads the student from Hugging Face the first time. In Coolify, create a Docker Compose resource from this repo and give the `api` service a domain on port 8000. It needs no GPU and about 4 GB of free memory.
-- **Web:** deploy `web/` to Vercel with `NEXT_PUBLIC_API_URL` set to the API's address, then add the page's address to `allowed_origins` in `swapdown.toml` and run `swapdown demo-export` again.
+- **Web:** deploy `web/` to Vercel. The public pages need no API and no settings.
 
 ## Credits
 

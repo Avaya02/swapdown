@@ -1,8 +1,8 @@
 "use client";
 
-import { shortDate } from "@/lib/console";
+import { shortDate } from "@/lib/format";
 import { useApp, type Comparison } from "@/lib/app";
-import { Empty, Section } from "../console/parts";
+import { Empty, Section } from "../results/parts";
 import { ExamAnswers } from "./ExamAnswers";
 import { GapChart } from "./GapChart";
 import { Loaded, PageTitle } from "./parts";

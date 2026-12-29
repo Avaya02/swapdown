@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { callApp, countText, useApp, type ConnectInfo } from "@/lib/app";
-import { shortDate } from "@/lib/console";
-import { Facts, Section, Text } from "../console/parts";
+import { shortDate } from "@/lib/format";
+import { Facts, Section, Text } from "../results/parts";
 import { BUTTON, DeleteButton, Loaded, PageTitle } from "./parts";
 
 export function Connect() {

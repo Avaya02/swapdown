@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ApiError, dollars, seconds } from "./api";
-import type { ApiState } from "./useApi";
+import { dollars, seconds } from "./format";
 
 // Shapes returned by the hosted app's API (src/swapdown/hosted/schemas.py and exam_schemas.py).
 // null in a measurement means nobody measured it, which is not zero.
@@ -110,7 +109,34 @@ export type ConnectInfo = {
   keep_days: number;
 };
 
-const LOGIN_PAGE = "/app/login";
+export type ApiState<T> =
+  | { status: "loading" }
+  | { status: "ready"; data: T }
+  | { status: "empty" }
+  | { status: "error"; message: string };
+
+class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+const LOGIN_PAGE = "/login";
+const FIRST_PAGE = "/app/calls";
+
+/** The page someone wanted before they had to log in. Only the app's own pages, so a link can't lead elsewhere. */
+export function pageAfterLogin(): string {
+  const wanted = new URLSearchParams(window.location.search).get("next") ?? "";
+  return /^\/app\/[a-z-]+$/.test(wanted) ? wanted : FIRST_PAGE;
+}
+
+function askToLogIn() {
+  const { pathname } = window.location;
+  if (pathname !== LOGIN_PAGE) window.location.replace(`${LOGIN_PAGE}?next=${pathname}`);
+}
 
 /** Call the app's API on this same site, so the login cookie goes along by itself. */
 export async function callApp<T>(path: string, method: "GET" | "POST" | "DELETE" = "GET", body?: unknown): Promise<T> {
@@ -119,7 +145,7 @@ export async function callApp<T>(path: string, method: "GET" | "POST" | "DELETE"
     headers: body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (response.status === 401 && window.location.pathname !== LOGIN_PAGE) window.location.pathname = LOGIN_PAGE;
+  if (response.status === 401) askToLogIn();
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     const message = typeof detail?.detail === "string" ? detail.detail : "The app's server did not answer. Is it running?";

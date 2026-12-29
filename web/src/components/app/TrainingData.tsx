@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { countText, tidyJson, useApp, type Example, type ExamplePage, type Job, type Split } from "@/lib/app";
-import { Empty, Text } from "../console/parts";
+import { Empty, Text } from "../results/parts";
 import { ListAndDetail, Loaded, PageTitle, Pager, RowList } from "./parts";
 import { useJob } from "./Shell";
 

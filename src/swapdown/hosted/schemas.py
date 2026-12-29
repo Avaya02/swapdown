@@ -26,6 +26,13 @@ class LoginRequest(StrictModel):
     password: str = Field(max_length=200)
 
 
+class PasswordChange(StrictModel):
+    """What the account page sends."""
+
+    current: str = Field(max_length=200)
+    new: str = Field(min_length=12, max_length=200)
+
+
 class KeyInfo(StrictModel):
     """A workspace's key, without the key."""
 

@@ -25,6 +25,25 @@ export function GitHubIcon({ className = "size-5" }: IconProps) {
   );
 }
 
+export function VisibleIcon({ className = "size-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden>
+      <path d="M2 10s2.9-5 8-5 8 5 8 5-2.9 5-8 5-8-5-8-5Z" {...stroke} />
+      <circle cx="10" cy="10" r="2.25" {...stroke} />
+    </svg>
+  );
+}
+
+export function HiddenIcon({ className = "size-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden>
+      <path d="M2 10s2.9-5 8-5 8 5 8 5-2.9 5-8 5-8-5-8-5Z" {...stroke} />
+      <circle cx="10" cy="10" r="2.25" {...stroke} />
+      <path d="m3.5 16.5 13-13" {...stroke} />
+    </svg>
+  );
+}
+
 export function ArrowIcon({ className = "size-4" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" className={className} aria-hidden>

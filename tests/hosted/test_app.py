@@ -58,6 +58,27 @@ def test_guessing_a_password_is_limited(database: Database) -> None:
     assert codes == [401] * 5 + [429]
 
 
+def test_a_password_is_changed_only_with_the_current_one(database: Database) -> None:
+    with database.accounts.connection() as connection:
+        old = invite(connection, "asha@team.com", "team")
+    client = make_client(database)
+    client.post("/app-api/login", json={"email": "asha@team.com", "password": old})
+    change = {"current": "guess", "new": "a better password"}
+    assert client.post("/app-api/password", json=change).status_code == 400
+    assert (
+        client.post("/app-api/password", json={"current": old, "new": "short"}).status_code == 422
+    )
+    assert client.post("/app-api/password", json=change | {"current": old}).status_code == 204
+    assert client.get("/app-api/me").status_code == 200
+
+
+def test_guessing_the_current_password_is_limited(database: Database) -> None:
+    client = sign_in(database, "team")
+    change = {"current": "guess", "new": "a better password"}
+    codes = [client.post("/app-api/password", json=change).status_code for _ in range(5)]
+    assert codes == [400] * 4 + [429]  # signing in was the first try
+
+
 def test_another_workspaces_ids_find_nothing(database: Database) -> None:
     owner = sign_in(database, "owner")
     workspace_id = owner.get("/app-api/me").json()["workspace_id"]

@@ -52,8 +52,8 @@ def invite(connection: Connection[DictRow], email: str, workspace_name: str) -> 
     return password
 
 
-def log_in(connection: Connection[DictRow], email: str, password: str, days: int) -> str | None:
-    """Check a password and return a new session token, or None when it is wrong."""
+def check_password(connection: Connection[DictRow], email: str, password: str) -> UUID | None:
+    """The user this email and password belong to, or None when either is wrong."""
     user = connection.execute(
         "SELECT id, password_hash FROM users WHERE email = %s", [email.strip().lower()]
     ).fetchone()
@@ -61,15 +61,38 @@ def log_in(connection: Connection[DictRow], email: str, password: str, days: int
         hasher.verify(user["password_hash"] if user else NOBODYS_HASH, password)
     except VerifyMismatchError:
         return None
-    if user is None:
+    return user["id"] if user else None
+
+
+def log_in(connection: Connection[DictRow], email: str, password: str, days: int) -> str | None:
+    """Check a password and return a new session token, or None when it is wrong."""
+    user_id = check_password(connection, email, password)
+    if user_id is None:
         return None
     token = secrets.token_urlsafe(32)
     connection.execute("DELETE FROM sessions WHERE expires_at < now()")
     connection.execute(
         "INSERT INTO sessions VALUES (%s, %s, now() + %s)",
-        [fingerprint(token), user["id"], timedelta(days=days)],
+        [fingerprint(token), user_id, timedelta(days=days)],
     )
     return token
+
+
+def change_password(
+    connection: Connection[DictRow], email: str, current: str, new: str, token: str
+) -> bool:
+    """Set a new password and sign out every other browser. False when the current one is wrong."""
+    user_id = check_password(connection, email, current)
+    if user_id is None:
+        return False
+    connection.execute(
+        "UPDATE users SET password_hash = %s WHERE id = %s", [hasher.hash(new), user_id]
+    )
+    connection.execute(
+        "DELETE FROM sessions WHERE user_id = %s AND token_hash <> %s",
+        [user_id, fingerprint(token)],
+    )
+    return True
 
 
 def find_account(connection: Connection[DictRow], token: str) -> Account | None:

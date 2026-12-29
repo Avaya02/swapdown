@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useState, type ReactNode } from "react";
 import { callApp, useApp, type Account, type Job } from "@/lib/app";
-import { Empty } from "../console/parts";
+import { Empty } from "../results/parts";
 import { LogoIcon } from "../Icons";
 import { FIELD } from "./parts";
 
@@ -50,9 +50,11 @@ export function Shell({ children }: { children: ReactNode }) {
         {jobs.data.length > 1 && job && <JobPicker jobs={jobs.data} job={job} onPick={setPickedId} />}
         <Menu />
         <div className="mt-4 flex items-center justify-between gap-3 text-[13px] text-text/60 lg:mt-auto lg:block">
-          <p className="truncate">{account.data.email}</p>
-          <button type="button" onClick={signOut} className="shrink-0 underline underline-offset-4 hover:text-text lg:mt-2">
-            Sign out
+          <Link href="/app/account" className="block truncate underline-offset-4 hover:text-text hover:underline">
+            {account.data.email}
+          </Link>
+          <button type="button" onClick={logOut} className="shrink-0 underline underline-offset-4 hover:text-text lg:mt-2">
+            Log out
           </button>
         </div>
       </aside>
@@ -66,10 +68,10 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-async function signOut() {
+async function logOut() {
   await callApp("/logout", "POST");
   // A full page load, so nothing of this workspace stays in memory.
-  window.location.pathname = "/app/login";
+  window.location.pathname = "/login";
 }
 
 function Menu() {

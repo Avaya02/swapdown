@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { costText, speedText, tidyJson, useApp, type CaseDetail, type CaseSummary } from "@/lib/app";
-import { Empty, Text } from "../console/parts";
+import { Empty, Text } from "../results/parts";
 import { ListAndDetail, Loaded, RowList } from "./parts";
 
 /** The exam, question by question. */
