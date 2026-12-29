@@ -5,15 +5,8 @@ from uuid import UUID
 from psycopg import Connection
 from psycopg.rows import DictRow
 
-from swapdown.hosted.schemas import (
-    ExamplePage,
-    ExampleSummary,
-    JobSummary,
-    Kind,
-    RunDetail,
-    Score,
-    Split,
-)
+from swapdown.hosted.exam_schemas import Kind, RunDetail, Score
+from swapdown.hosted.schemas import ExamplePage, ExampleSummary, JobSummary, Split
 from swapdown.schemas import ChatExample
 
 PAGE_SIZE = 50

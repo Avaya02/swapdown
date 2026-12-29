@@ -7,17 +7,8 @@ from fastapi import APIRouter, HTTPException, Query
 
 from swapdown.hosted import calls, comparison, jobs
 from swapdown.hosted.database import enter_workspace
-from swapdown.hosted.schemas import (
-    CallDetail,
-    CallPage,
-    CaseDetail,
-    CaseSummary,
-    Comparison,
-    ExamplePage,
-    JobSummary,
-    RunDetail,
-    Split,
-)
+from swapdown.hosted.exam_schemas import CaseDetail, CaseSummary, Comparison, RunDetail
+from swapdown.hosted.schemas import CallDetail, CallPage, ExamplePage, JobSummary, Split
 from swapdown.hosted.state import SignedIn, State
 from swapdown.schemas import ChatExample
 

@@ -7,7 +7,8 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Json
 
 from swapdown.hosted.calls import save_calls
-from swapdown.hosted.schemas import JobImport, NewExam, NewResult, NewRun, Split
+from swapdown.hosted.exam_schemas import JobImport, NewExam, NewResult, NewRun
+from swapdown.hosted.schemas import Split
 from swapdown.schemas import ChatExample
 
 

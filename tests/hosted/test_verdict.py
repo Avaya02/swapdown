@@ -1,4 +1,4 @@
-from swapdown.hosted.schemas import Choice, Kind, Score
+from swapdown.hosted.exam_schemas import Choice, Kind, Score
 from swapdown.hosted.verdict import close_enough, decide, is_cheaper
 
 

@@ -12,7 +12,7 @@ uv run ruff format && uv run ruff check && uv run pytest   # all three, before a
 cd web && npm run lint && npm run build          # after any change in web/
 uv run swapdown --help                           # every command, grouped by purpose
 createdb swapdown_test                           # once: without it the hosted app's tests are skipped
-uv run swapdown app                              # the hosted app's API; its pages: cd web && npm run dev
+uv run swapdown app                              # the hosted app's API; its pages: cd web && npx next dev -H localhost
 ```
 
 ## Working with Avaya
@@ -84,7 +84,7 @@ The kit outside `jobs/` never imports a job. Only the example agent may, because
 
 By invitation, a team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
 
-The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. For now the app runs only on Avaya's Mac.
+The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All five steps below are built and run only on Avaya's Mac.
 
 | Step | Build | Done when |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Later, each with its own yes: hosting, an outside team, and a public read-only d
 
 The app's code is `src/swapdown/hosted/` and `web/src/app/app/`. It is a separate server from the public router, which must never open the customers' database. The first customer's import script, data and login stay outside this repo.
 
-Customers' data:
+Customers' data (removing personal details, timed deletion and deletion on request are not built yet, and come before any outside customer):
 
 - Each customer has their own workspace, login and key. No query runs without a workspace.
 - We receive a copy of each call and never sit between a customer's app and its model, so our downtime is never theirs.

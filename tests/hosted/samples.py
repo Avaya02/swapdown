@@ -5,17 +5,17 @@ from uuid import UUID
 
 from swapdown.hosted.accounts import invite
 from swapdown.hosted.database import Database, enter_workspace
-from swapdown.hosted.importer import import_job
-from swapdown.hosted.schemas import (
+from swapdown.hosted.exam_schemas import (
     JobImport,
     Kind,
     NewAnswer,
-    NewCall,
     NewCase,
     NewExam,
     NewResult,
     NewRun,
 )
+from swapdown.hosted.importer import import_job
+from swapdown.hosted.schemas import NewCall
 from swapdown.schemas import ChatExample, ChatMessage
 
 LOCKED = datetime(2026, 1, 1, tzinfo=UTC)

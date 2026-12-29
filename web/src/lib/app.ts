@@ -1,0 +1,171 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ApiError, dollars, seconds } from "./api";
+import type { ApiState } from "./useApi";
+
+// Shapes returned by the hosted app's API (src/swapdown/hosted/schemas.py and exam_schemas.py).
+// null in a measurement means nobody measured it, which is not zero.
+
+export type Account = { email: string; workspace_id: string; workspace_name: string };
+
+export type Job = {
+  id: string;
+  name: string;
+  description: string;
+  calls: number;
+  train_examples: number;
+  validation_examples: number;
+  training_runs: number;
+  exam_cases: number;
+};
+
+export type CallSummary = {
+  id: string;
+  called_at: string;
+  source: "imported" | "received";
+  job_name: string | null;
+  model: string;
+  preview: string;
+};
+
+export type CallPage = { total: number; calls: CallSummary[]; models: { model: string; calls: number }[] };
+
+export type CallDetail = Omit<CallSummary, "preview"> & {
+  trace_id: string;
+  input: string;
+  output: string;
+  latency_ms: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cost_usd: number | null;
+  metadata: Record<string, string>;
+};
+
+export type Split = "train" | "validation";
+
+export type ExamplePage = { total: number; examples: { id: string; position: number; preview: string }[] };
+
+export type Example = { messages: { role: "system" | "user" | "assistant"; content: string }[] };
+
+export type Score = {
+  label: string;
+  kind: "current" | "ready_made" | "trained";
+  score: number;
+  low: number;
+  high: number;
+  gap_low: number | null;
+  gap_high: number | null;
+  measures: Record<string, number>;
+  input_usd_per_million: number | null;
+  output_usd_per_million: number | null;
+  note: string;
+};
+
+export type TrainingRun = {
+  name: string;
+  created_at: string;
+  base_model: string;
+  train_examples: number;
+  validation_examples: number;
+  settings: Record<string, string | number>;
+  points: Record<string, number>[];
+  minutes: number;
+  cost_usd: number;
+  session_minutes: number | null;
+  session_cost_usd: number | null;
+  before: Score | null;
+  after: Score | null;
+};
+
+export type ResultRow = Score & {
+  before_training: boolean;
+  mean_latency_ms: number | null;
+  cost_per_thousand: number | null;
+  close_enough: boolean | null;
+};
+
+export type Comparison = {
+  exam_id: string;
+  description: string;
+  limits: string[];
+  locked_at: string;
+  cases: number;
+  max_score_drop: number;
+  verdict: { choice: "switch now" | "train one" | "stay" | "not enough evidence"; label: string | null; reason: string };
+  results: ResultRow[];
+};
+
+export type CaseSummary = { id: string; position: number; preview: string };
+
+export type CaseDetail = {
+  input: string;
+  answer_key: unknown;
+  answers: { label: string; output: string; latency_ms: number | null; cost_usd: number | null }[];
+};
+
+export type ConnectInfo = {
+  address: string;
+  key: { last_four: string; created_at: string; last_used_at: string | null } | null;
+};
+
+const LOGIN_PAGE = "/app/login";
+
+/** Call the app's API on this same site, so the login cookie goes along by itself. */
+export async function callApp<T>(path: string, method: "GET" | "POST" = "GET", body?: unknown): Promise<T> {
+  const response = await fetch(`/app-api${path}`, {
+    method,
+    headers: body === undefined ? undefined : { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (response.status === 401 && window.location.pathname !== LOGIN_PAGE) window.location.pathname = LOGIN_PAGE;
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    const message = typeof detail?.detail === "string" ? detail.detail : "The app's server did not answer. Is it running?";
+    throw new ApiError(message, response.status);
+  }
+  return (response.status === 204 ? null : await response.json()) as T;
+}
+
+/** Load one address, and again whenever it changes. A 404 becomes "empty". Null loads nothing yet. */
+export function useApp<T>(path: string | null): ApiState<T> {
+  const [loaded, setLoaded] = useState<{ path: string; state: ApiState<T> } | null>(null);
+
+  useEffect(() => {
+    if (path === null) return;
+    let cancelled = false;
+    const finish = (state: ApiState<T>) => {
+      if (!cancelled) setLoaded({ path, state });
+    };
+    callApp<T>(path)
+      .then((data) => finish({ status: "ready", data }))
+      .catch((error: Error) => {
+        const isMissing = error instanceof ApiError && error.status === 404;
+        finish(isMissing ? { status: "empty" } : { status: "error", message: error.message });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  return loaded?.path === path ? loaded.state : { status: "loading" };
+}
+
+export const NOT_MEASURED = "not measured";
+
+export const speedText = (ms: number | null) => (ms === null ? NOT_MEASURED : seconds(ms));
+
+export const costText = (usd: number | null) => (usd === null ? NOT_MEASURED : dollars(usd));
+
+export const countText = (count: number) => count.toLocaleString("en-IN");
+
+export const pointsText = (share: number) => `${share > 0 ? "+" : ""}${(share * 100).toFixed(1)}`;
+
+/** Indent an answer that is JSON. Anything else is shown exactly as the model wrote it. */
+export function tidyJson(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    return text;
+  }
+}

@@ -10,7 +10,7 @@ web
 
 Developers who run LLM agents and pay a big hosted model for one narrow, repetitive job. They want to know whether something cheaper can do that job as well, and how to switch without breaking production. They are the only audience of the public pages.
 
-The hosted app (v4, not built yet) is for the same people, invited and signed in, working with their own calls.
+The hosted app (v4, running only on Avaya's Mac so far) is for the same people, invited and signed in, working with their own calls.
 
 ## Product Purpose
 

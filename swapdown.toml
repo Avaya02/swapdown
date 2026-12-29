@@ -163,6 +163,8 @@ rejected answer had already been replaced by the big model's."""
 
 [hosted]
 # The app for invited teams: swapdown app. Its database address is DATABASE_URL in .env.
+# Where customers send copies of their calls.
+receive_url = "http://localhost:8100/v1/calls"
 session_days = 14
 logins_per_minute = 5
 # A cheaper model may trail today's model by at most this much, even at the bad end of its likely

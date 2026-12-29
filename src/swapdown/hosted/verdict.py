@@ -1,6 +1,6 @@
 """The answer for one job: switch now, train one, or stay. It reads saved scores only."""
 
-from swapdown.hosted.schemas import Choice, Kind, Score, Verdict
+from swapdown.hosted.exam_schemas import Choice, Kind, Score, Verdict
 
 
 def close_enough(result: Score, max_drop: float) -> bool:

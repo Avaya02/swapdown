@@ -5,7 +5,7 @@ from uuid import UUID
 from psycopg import Connection
 from psycopg.rows import DictRow
 
-from swapdown.hosted.schemas import (
+from swapdown.hosted.exam_schemas import (
     CaseAnswer,
     CaseDetail,
     CaseSummary,

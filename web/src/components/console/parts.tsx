@@ -46,3 +46,14 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Command({ children }: { children: string }) {
   return <code className="font-mono text-[13px] text-text/85">{children}</code>;
 }
+
+export function Text({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="text-[15px] font-medium">{title}</h3>
+      <pre tabIndex={0} className="mt-3 max-h-96 overflow-auto rounded-xl bg-black/40 p-4 font-mono text-[12px] leading-5 whitespace-pre-wrap text-text/75">
+        {text}
+      </pre>
+    </div>
+  );
+}

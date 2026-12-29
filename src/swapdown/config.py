@@ -142,6 +142,8 @@ class HostedSettings(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    # Where customers send copies of their calls, as the Connect page shows it.
+    receive_url: str = "http://localhost:8100/v1/calls"
     session_days: int = Field(default=14, ge=1)
     # Wrong passwords allowed per email each minute.
     logins_per_minute: int = Field(default=5, ge=1)

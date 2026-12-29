@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from swapdown.hosted import accounts
-from swapdown.hosted.schemas import Account, KeyInfo, LoginRequest, NewKey
+from swapdown.hosted.schemas import Account, ConnectInfo, LoginRequest, NewKey
 from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State
 
 routes = APIRouter(prefix="/app-api")
@@ -45,11 +45,12 @@ def me(account: SignedIn) -> Account:
     return account
 
 
-@routes.get("/key")
-def read_key(account: SignedIn, state: State) -> KeyInfo | None:
-    """The workspace's key without the key, or null when it has none."""
+@routes.get("/connect")
+def connect(account: SignedIn, state: State) -> ConnectInfo:
+    """Where to send calls, and what may be shown about the key."""
     with state.database.accounts.connection() as connection:
-        return accounts.key_info(connection, account.workspace_id)
+        key = accounts.key_info(connection, account.workspace_id)
+    return ConnectInfo(address=state.config.hosted.receive_url, key=key)
 
 
 @routes.post("/key")

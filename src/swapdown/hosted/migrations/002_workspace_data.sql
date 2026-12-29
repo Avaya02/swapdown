@@ -4,10 +4,10 @@
 CREATE FUNCTION current_workspace() RETURNS uuid LANGUAGE sql STABLE
 AS $$ SELECT current_setting('app.workspace_id')::uuid $$;
 
--- One line for a list: how a text starts and ends, because long prompts often start the same.
+-- One line for a list: a text's first line and its end, because long prompts often start the same.
 CREATE FUNCTION preview(whole text) RETURNS text LANGUAGE sql IMMUTABLE
 AS $$ SELECT CASE WHEN length(whole) <= 170 THEN whole
-    ELSE left(whole, 60) || ' … ' || right(whole, 100) END $$;
+    ELSE left(split_part(whole, E'\n', 1), 60) || ' … ' || right(whole, 100) END $$;
 
 CREATE TABLE jobs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

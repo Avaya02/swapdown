@@ -130,3 +130,12 @@ def test_a_call_needs_a_valid_key_and_an_input(database: Database) -> None:
     unsafe = call | {"input": "a\u0000b"}
     assert client.post("/v1/calls", json=unsafe, headers=headers).status_code == 422
     assert client.post("/v1/calls", json=call, headers=headers).json()["is_new"] is True
+
+
+def test_the_key_is_shown_once_and_then_only_its_end(database: Database) -> None:
+    client = sign_in(database, "team")
+    assert client.get("/app-api/connect").json()["key"] is None
+    key = client.post("/app-api/key").json()["key"]
+    shown = client.get("/app-api/connect")
+    assert shown.json()["key"]["last_four"] == key[-4:]
+    assert key not in shown.text
