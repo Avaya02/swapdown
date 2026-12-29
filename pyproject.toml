@@ -5,11 +5,13 @@ description = "Train a small model to replace a big one on one narrow job, prove
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.168.1",
     "google-genai>=3.9.0",
     "httpx>=0.29.0",
     "langgraph>=1.3.5",
     "opentelemetry-sdk>=1.46.2",
+    "psycopg[binary,pool]>=3.3.11",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
     "rich>=15.0.0",
@@ -42,3 +44,20 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+# Finds people's names for the hosted app. Large, so only its server installs it.
+names = [
+    "gliner>=0.2.27",
+    "protobuf>=5",
+    "sentencepiece>=0.2",
+    "tiktoken>=0.7",
+    "torch>=2.6",
+]
+
+[tool.uv.sources]
+# Without this, Linux gets the graphics card version, which is several times larger.
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

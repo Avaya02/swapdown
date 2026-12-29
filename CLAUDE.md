@@ -11,6 +11,9 @@ uv run pytest tests/test_scan.py                 # one file, while working
 uv run ruff format && uv run ruff check && uv run pytest   # all three, before a step is done
 cd web && npm run lint && npm run build          # after any change in web/
 uv run swapdown --help                           # every command, grouped by purpose
+createdb swapdown_test                           # once: without it the hosted app's tests are skipped
+uv sync --group names                            # once: the model that finds names; a plain uv sync removes it
+uv run swapdown app                              # the hosted app's API; its pages: cd web && npx next dev -H localhost
 ```
 
 ## Working with Avaya
@@ -82,20 +85,28 @@ The kit outside `jobs/` never imports a job. Only the example agent may, because
 
 By invitation, a team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
 
+The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All five steps below are built.
+
 | Step | Build | Done when |
 | --- | --- | --- |
-| 1. Compare (current) | `jobs/contracts/`: read a public contract, fill in its key terms, quote the text behind each. `swapdown compare`: several cheap models and one big one take the same exam | One table shows quality, cost per 1,000 and speed, with one verdict: switch now, train one, or stay |
-| 2. App | Login, a workspace and key per customer, an address that receives copies of calls, and pages for calls, jobs, review, compare and train | An invited person sends calls and sees which job is worth moving. Tests prove one workspace can't read another's data |
-| 3. Public demo | A read-only workspace filled with the contracts | Anyone can open it without an account |
-| 4. First customer | One invited team | Their calls arrive, and one job has an exam and a verdict |
+| 1. Workspaces | Postgres and login by invitation, one workspace per customer | Tests prove one workspace can't read another's data |
+| 2. First customer | An import loads the finished job: calls, training examples, exam, answers, scores and training runs | The workspace holds them all, and running it twice adds nothing |
+| 3. Pages | Calls, training data, training runs and comparison | Every page shows real rows, and says "not measured" where nothing was measured |
+| 4. Verdict | Switch now, train one, or stay, from saved results | The page gives the verdict, the rule behind it and its limits |
+| 5. Receive calls | A key per workspace, and an address that takes copies of new calls | A call sent with the key shows up on the calls page |
 
-Step 1's paid runs, and step 2's database, login and hosting, each need their own yes. Not in scope: PDFs or images, open sign-up, billing, Kubernetes, microservices.
+Later, each with its own yes: an outside team, and a public read-only demo (the contracts job may return for that). Not in scope: PDFs or images, open sign-up, billing, Kubernetes, microservices.
+
+The app's code is `src/swapdown/hosted/` and `web/src/app/app/`. It is a separate server from the public router, which must never open the customers' database. The first customer's import script, data and login stay outside this repo.
+
+On the internet its API is built from `hosted.Dockerfile`, and answers `/app-api` only when `web/src/proxy.ts` sends the shared `SWAPDOWN_PROXY_SECRET`. Only `/v1/calls`, which needs a key, is open to everyone.
 
 Customers' data:
 
 - Each customer has their own workspace, login and key. No query runs without a workspace.
 - We receive a copy of each call and never sit between a customer's app and its model, so our downtime is never theirs.
-- Personal details are removed before saving, for customers who want that. Calls are deleted after a set time, or on request.
+- Everything saved goes through `clean.py` first, received or imported. `redact.py` finds personal details by pattern; `names.py` finds full names with a small model on our server. It misses single names, and removes the few brands named after a person.
+- Received calls are deleted after `keep_days`, or on request. Backups keep them about a week longer.
 - Comparing models sends a customer's calls to those providers, so the customer approves the list first.
 - A customer's calls are used only for that customer's model.
 - A short data agreement is signed before the first call arrives.

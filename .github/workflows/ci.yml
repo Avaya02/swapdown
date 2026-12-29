@@ -8,6 +8,16 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: swapdown_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      SWAPDOWN_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/swapdown_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

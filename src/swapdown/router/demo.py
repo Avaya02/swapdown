@@ -159,6 +159,9 @@ def server_settings(toml_text: str, snapshot_dir: Path) -> str:
     return changed.replace('runs_dir = "runs"', f'runs_dir = "{snapshot_dir.as_posix()}"')
 
 
+MOST_CALLERS = 10_000
+
+
 class RateLimiter:
     """Allows each caller a fixed number of tries per rolling window."""
 
@@ -170,6 +173,8 @@ class RateLimiter:
     def allow(self, caller: str, now: float | None = None) -> bool:
         """Record a try and say whether it is within the limit."""
         current = time.monotonic() if now is None else now
+        if len(self.tries) > MOST_CALLERS:
+            self.forget_old_callers(current)
         recent = [
             moment
             for moment in self.tries.get(caller, [])
@@ -181,3 +186,9 @@ class RateLimiter:
         recent.append(current)
         self.tries[caller] = recent
         return True
+
+    def forget_old_callers(self, current: float) -> None:
+        """Drop everyone whose last try is out of the window, so the list can't grow for ever."""
+        for caller, moments in list(self.tries.items()):
+            if not moments or current - moments[-1] >= self.window_seconds:
+                self.tries.pop(caller, None)

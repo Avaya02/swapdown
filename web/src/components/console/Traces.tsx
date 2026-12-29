@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { dollars, seconds } from "@/lib/api";
 import { modelName, shortDate, type AgentRun, type ConsoleData } from "@/lib/console";
-import { Command, Empty, Status } from "./parts";
+import { Command, Empty, Status, Text } from "./parts";
 
 const STEP_NAMES: Record<string, string> = {
   extract: "Read the invoice",
@@ -118,17 +118,6 @@ function Timeline({ run }: { run: AgentRun }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function Text({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="min-w-0">
-      <h3 className="text-[15px] font-medium">{title}</h3>
-      <pre tabIndex={0} className="mt-3 max-h-96 overflow-auto rounded-xl bg-black/40 p-4 font-mono text-[12px] leading-5 whitespace-pre-wrap text-text/75">
-        {text}
-      </pre>
-    </div>
   );
 }
 

@@ -1,11 +1,14 @@
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from swapdown.config import Config
 from swapdown.jobs.gst_invoice.generator import generate_invoices
 from swapdown.jobs.gst_invoice.job import JOB
 from swapdown.models.base import ModelResponse
 from swapdown.report import load_latest_report
+from swapdown.router import demo
 from swapdown.router.demo import (
     RateLimiter,
     build_samples,
@@ -79,6 +82,16 @@ def test_rate_limiter_allows_up_to_the_limit_per_window() -> None:
     assert not limiter.allow("a", now=2)
     assert limiter.allow("b", now=2)
     assert limiter.allow("a", now=61)
+
+
+def test_the_rate_limiter_forgets_callers_who_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(demo, "MOST_CALLERS", 3)
+    limiter = RateLimiter(limit=1, window_seconds=60)
+    for number in range(4):
+        limiter.allow(str(number), now=0)
+    assert not limiter.allow("3", now=59)
+    assert limiter.allow("new", now=61)
+    assert list(limiter.tries) == ["new"]
 
 
 def test_snapshot_holds_samples_latest_report_and_latest_replay(tmp_path: Path) -> None:

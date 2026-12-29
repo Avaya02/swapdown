@@ -39,7 +39,7 @@ export function Training() {
         title="Watching it learn"
         note="The 4B model's error during training; lower is better. The error also fell on examples kept aside, so it was learning the job and not just memorising."
       >
-        <LearningCurve />
+        <LearningCurve training={run.training_loss} validation={run.validation_loss} epochs={2} />
       </Section>
 
       <Section title="How it was made">

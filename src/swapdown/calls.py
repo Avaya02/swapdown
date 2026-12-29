@@ -45,7 +45,10 @@ class LogRow(Trace):
     @classmethod
     def output_as_text(cls, value: object) -> object:
         """Many logs keep the answer as JSON instead of as the text the model wrote."""
-        return json.dumps(value) if isinstance(value, dict | list) else value
+        if not isinstance(value, dict | list):
+            return value
+        # Accents stay readable, so the hosted app can still recognise a name such as José Núñez.
+        return json.dumps(value, ensure_ascii=False)
 
 
 def read_logs(path: Path, job: Job) -> tuple[list[Trace], list[str]]:

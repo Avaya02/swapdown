@@ -137,6 +137,32 @@ class MiningSettings(BaseModel):
     max_clusters: int = Field(default=8, ge=2)
 
 
+class HostedSettings(BaseModel):
+    """The hosted app: how long a login lasts, and when a cheaper model is close enough."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Where customers send copies of their calls, as the Connect page shows it.
+    receive_url: str = "http://localhost:8100/v1/calls"
+    session_days: int = Field(default=14, ge=1)
+    # Tries allowed each minute: for one email, and from one visitor.
+    logins_per_minute: int = Field(default=5, ge=1)
+    logins_per_visitor: int = Field(default=10, ge=1)
+    # What one key may send. A request is a call, so max_call_kb is the largest call.
+    max_call_kb: int = Field(default=100, ge=1)
+    calls_per_minute: int = Field(default=60, ge=1)
+    calls_per_day: int = Field(default=5000, ge=1)
+    megabytes_per_day: int = Field(default=20, ge=1)
+    # Received calls are deleted after this many days.
+    keep_days: int = Field(default=30, ge=1)
+    # The free model that finds people's names, and how sure it must be.
+    name_model: str = "urchade/gliner_small-v2.1"
+    name_model_revision: str = "main"
+    name_threshold: float = Field(default=0.8, ge=0, le=1)
+    # The most a cheaper model's score may trail today's model, even at the bad end of its range.
+    max_score_drop: float = Field(default=0.05, ge=0, le=1)
+
+
 class Config(BaseModel):
     """Everything in swapdown.toml."""
 
@@ -154,6 +180,7 @@ class Config(BaseModel):
     demo: DemoSettings = Field(default_factory=DemoSettings)
     agent: AgentSettings = Field(default_factory=AgentSettings)
     mining: MiningSettings = Field(default_factory=MiningSettings)
+    hosted: HostedSettings = Field(default_factory=HostedSettings)
 
     def get_model(self, name: str) -> ModelSettings:
         """Return the model with this short name, or raise a clear error."""
