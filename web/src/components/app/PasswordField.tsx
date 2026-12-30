@@ -11,7 +11,7 @@ export function PasswordField({ id, label, ...input }: PasswordFieldProps) {
   const [isShown, setIsShown] = useState(false);
   return (
     <div>
-      <label htmlFor={id} className="block text-[15px]">
+      <label htmlFor={id} className="block text-[14px]">
         {label}
       </label>
       <div className="relative mt-2">
@@ -29,7 +29,7 @@ export function PasswordField({ id, label, ...input }: PasswordFieldProps) {
           type="button"
           aria-label={isShown ? "Hide password" : "Show password"}
           onClick={() => setIsShown(!isShown)}
-          className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-xl text-text/60 transition-colors hover:text-text"
+          className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-lg text-text/60 transition-colors hover:text-text"
         >
           {isShown ? <HiddenIcon /> : <VisibleIcon />}
         </button>

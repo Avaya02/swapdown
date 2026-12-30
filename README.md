@@ -89,7 +89,7 @@ flowchart LR
 
    A student answer the checker rejects is never served; the big model answers instead.
    In canary and full mode a **safety switch** watches the student's last 20 answers. If fewer than 75% pass the checker, the big model takes over everything and an alert is logged. Only a person can turn the student back on.
-8. **Website.** A landing page, and the result on real data at `/results`. A hosted app for invited teams sits behind its login.
+8. **Website.** A landing page, and the result on real data at `/results`. A hosted app, where a team sends its own calls, sits behind its login.
 
 ### Learning from real traffic
 

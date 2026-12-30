@@ -2,28 +2,32 @@
 
 import { useState, type FormEvent } from "react";
 import { callApp, useApp, type Account as AccountInfo } from "@/lib/app";
-import { Facts, Section } from "../results/parts";
-import { BUTTON, Loaded, PageTitle } from "./parts";
+import { BUTTON, Card, Facts, Loaded, PageTitle } from "./parts";
 import { PasswordField } from "./PasswordField";
 
 export function Account() {
   const account = useApp<AccountInfo>("/me");
   return (
     <>
-      <PageTitle title="Account">Who you are here, and your password.</PageTitle>
-      <Loaded state={account} empty="No account found.">
+      <PageTitle title="Account">Who you are here, and how you log in.</PageTitle>
+      <Loaded state={account} empty="No account found">
         {(data) => (
-          <>
-            <Facts
-              rows={[
-                ["Email", data.email],
-                ["Workspace", data.workspace_name],
-              ]}
-            />
-            <Section title="Change your password" note="Every other browser you are logged in on is logged out.">
-              <ChangePassword email={data.email} />
-            </Section>
-          </>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <Card title="You">
+              <Facts
+                rows={[
+                  ["Email", data.email],
+                  ["Workspace", data.workspace_name],
+                  ["You log in with", data.has_password ? "Your password" : "Google"],
+                ]}
+              />
+            </Card>
+            {data.has_password && (
+              <Card title="Change your password" note="Every other browser you are logged in on is logged out.">
+                <ChangePassword email={data.email} />
+              </Card>
+            )}
+          </div>
         )}
       </Loaded>
     </>
@@ -59,17 +63,17 @@ function ChangePassword({ email }: { email: string }) {
       <PasswordField id="current" name="current" label="Current password" autoComplete="current-password" />
       <div>
         <PasswordField id="new" name="new" label="New password" autoComplete="new-password" minLength={12} aria-describedby="new-help" />
-        <p id="new-help" className="mt-2 text-[14px] text-text/60">
+        <p id="new-help" className="mt-2 text-[13px] text-text/60">
           At least 12 characters.
         </p>
       </div>
       <button type="submit" disabled={isBusy} className={BUTTON}>
         {isBusy ? "Saving…" : "Change password"}
       </button>
-      <p role="alert" className="text-[15px] leading-6 text-amber-400 empty:hidden">
+      <p role="alert" className="text-[14px] leading-6 text-amber-400 empty:hidden">
         {problem}
       </p>
-      <p role="status" className="text-[15px] leading-6 text-emerald-300 empty:hidden">
+      <p role="status" className="text-[14px] leading-6 text-emerald-300 empty:hidden">
         {isDone && "Password changed."}
       </p>
     </form>

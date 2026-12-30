@@ -3,11 +3,59 @@
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from swapdown.hosted import accounts
-from swapdown.hosted.schemas import Account, ConnectInfo, LoginRequest, NewKey, PasswordChange
-from swapdown.hosted.state import SESSION_COOKIE, SignedIn, State, visitor
+from swapdown.hosted.schemas import (
+    Account,
+    ConnectInfo,
+    LoginRequest,
+    NewKey,
+    PasswordChange,
+    SignInOptions,
+    SignUpRequest,
+)
+from swapdown.hosted.sign_up import is_sign_up_full, sign_up
+from swapdown.hosted.state import SESSION_COOKIE, HostedState, SignedIn, State, visitor
 
 routes = APIRouter(prefix="/app-api")
 SECONDS_PER_DAY = 86_400
+TOO_MANY = "Too many tries. Wait a minute, then try again."
+DAY_IS_FULL = "No more sign-ups today. Try again tomorrow."
+
+
+def remember(response: Response, state: HostedState, token: str) -> None:
+    """Keep someone signed in with a cookie."""
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=state.config.hosted.session_days * SECONDS_PER_DAY,
+        # Page scripts can't read it, and other sites can't make the browser send it.
+        httponly=True,
+        samesite="strict",
+        # This server sits behind two proxies and sees plain http, so it can't ask the request.
+        secure=bool(state.proxy_secret),
+    )
+
+
+@routes.get("/sign-in-options")
+def sign_in_options(state: State) -> SignInOptions:
+    """What the login page may offer."""
+    return SignInOptions(google=state.google is not None)
+
+
+@routes.post("/sign-up", status_code=204)
+def new_account(body: SignUpRequest, request: Request, response: Response, state: State) -> None:
+    """Make an account with its own empty workspace, and sign it in."""
+    if not state.visitor_limiter.allow(visitor(request)):
+        raise HTTPException(429, TOO_MANY)
+    hosted = state.config.hosted
+    try:
+        with state.database.accounts.connection() as connection:
+            if is_sign_up_full(connection, hosted.sign_ups_per_day):
+                raise HTTPException(429, DAY_IS_FULL)
+            user_id = sign_up(connection, body)
+            token = accounts.start_session(connection, user_id, hosted.session_days)
+    except accounts.AccountError as error:
+        raise HTTPException(409, str(error)) from error
+    remember(response, state, token)
 
 
 @routes.post("/login", status_code=204)
@@ -15,22 +63,13 @@ def login(body: LoginRequest, request: Request, response: Response, state: State
     """Check the password and set the session cookie."""
     is_visitor_ok = state.visitor_limiter.allow(visitor(request))
     if not is_visitor_ok or not state.email_limiter.allow(body.email.strip().lower()):
-        raise HTTPException(429, "Too many tries. Wait a minute, then try again.")
+        raise HTTPException(429, TOO_MANY)
     days = state.config.hosted.session_days
     with state.database.accounts.connection() as connection:
         token = accounts.log_in(connection, body.email, body.password, days)
     if token is None:
         raise HTTPException(401, "Wrong email or password.")
-    response.set_cookie(
-        SESSION_COOKIE,
-        token,
-        max_age=days * SECONDS_PER_DAY,
-        # Page scripts can't read it, and other sites can't make the browser send it.
-        httponly=True,
-        samesite="strict",
-        # This server sits behind two proxies and sees plain http, so it can't ask the request.
-        secure=bool(state.proxy_secret),
-    )
+    remember(response, state, token)
 
 
 @routes.post("/logout", status_code=204)
@@ -53,7 +92,7 @@ def change_password(
 ) -> None:
     """Change your own password. This browser stays signed in, and every other one is signed out."""
     if not state.email_limiter.allow(account.email):
-        raise HTTPException(429, "Too many tries. Wait a minute, then try again.")
+        raise HTTPException(429, TOO_MANY)
     token = request.cookies.get(SESSION_COOKIE, "")
     with state.database.accounts.connection() as connection:
         is_changed = accounts.change_password(

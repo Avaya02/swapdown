@@ -27,4 +27,4 @@ USER swapdown
 ENV HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2
 EXPOSE 8100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s CMD ["/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health')"]
-CMD ["/app/.venv/bin/swapdown", "app", "--public-address", "https://swapdown-app.avayasharma.com"]
+CMD ["/app/.venv/bin/swapdown", "app", "--public-address", "https://swapdown-app.avayasharma.com", "--site-address", "https://swapdown.avayasharma.com"]

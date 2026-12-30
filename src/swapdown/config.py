@@ -148,6 +148,8 @@ class HostedSettings(BaseModel):
     # Tries allowed each minute: for one email, and from one visitor.
     logins_per_minute: int = Field(default=5, ge=1)
     logins_per_visitor: int = Field(default=10, ge=1)
+    # New accounts allowed each day, from everyone together.
+    sign_ups_per_day: int = Field(default=20, ge=0)
     # What one key may send. A request is a call, so max_call_kb is the largest call.
     max_call_kb: int = Field(default=100, ge=1)
     calls_per_minute: int = Field(default=60, ge=1)

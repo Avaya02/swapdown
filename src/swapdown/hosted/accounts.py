@@ -39,7 +39,7 @@ def invite(connection: Connection[DictRow], email: str, workspace_name: str) -> 
     user = connection.execute(
         """
         INSERT INTO users (workspace_id, email, password_hash)
-        SELECT id, %s, %s FROM workspaces WHERE name = %s
+        SELECT id, %s, %s FROM workspaces WHERE name = %s AND is_invited
         ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash
             WHERE users.workspace_id = excluded.workspace_id
         RETURNING id
@@ -58,7 +58,8 @@ def check_password(connection: Connection[DictRow], email: str, password: str) -
         "SELECT id, password_hash FROM users WHERE email = %s", [email.strip().lower()]
     ).fetchone()
     try:
-        hasher.verify(user["password_hash"] if user else NOBODYS_HASH, password)
+        # Someone who only uses Google has no password, so nothing they type can match.
+        hasher.verify((user and user["password_hash"]) or NOBODYS_HASH, password)
     except VerifyMismatchError:
         return None
     return user["id"] if user else None
@@ -67,8 +68,11 @@ def check_password(connection: Connection[DictRow], email: str, password: str) -
 def log_in(connection: Connection[DictRow], email: str, password: str, days: int) -> str | None:
     """Check a password and return a new session token, or None when it is wrong."""
     user_id = check_password(connection, email, password)
-    if user_id is None:
-        return None
+    return start_session(connection, user_id, days) if user_id else None
+
+
+def start_session(connection: Connection[DictRow], user_id: UUID, days: int) -> str:
+    """Sign someone in and return their new session token."""
     token = secrets.token_urlsafe(32)
     connection.execute("DELETE FROM sessions WHERE expires_at < now()")
     connection.execute(
@@ -99,7 +103,8 @@ def find_account(connection: Connection[DictRow], token: str) -> Account | None:
     """Who a session token belongs to, or None when it is unknown or too old."""
     row = connection.execute(
         """
-        SELECT users.email, workspaces.id AS workspace_id, workspaces.name AS workspace_name
+        SELECT users.email, users.password_hash IS NOT NULL AS has_password,
+            workspaces.id AS workspace_id, workspaces.name AS workspace_name
         FROM sessions
         JOIN users ON users.id = sessions.user_id
         JOIN workspaces ON workspaces.id = users.workspace_id

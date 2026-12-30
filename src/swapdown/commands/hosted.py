@@ -14,6 +14,7 @@ from swapdown.hosted.app import create_app
 from swapdown.hosted.clean import FindNames
 from swapdown.hosted.database import Database, migrate
 from swapdown.hosted.deletion import keep_deleting
+from swapdown.hosted.google import GoogleLogin
 from swapdown.hosted.names import load_name_finder
 
 DATABASE_HINT = "Is Postgres running? Make the database with: createdb swapdown_app"
@@ -43,11 +44,24 @@ def open_name_finder(config: Config) -> FindNames:
         stop("The name finder is not installed.", "Run: uv sync --group names")
 
 
+def open_google(site_address: str) -> GoogleLogin | None:
+    """Google login, or None when its two settings are not filled in."""
+    try:
+        client_id = get_secret("GOOGLE_CLIENT_ID")
+        client_secret = get_secret("GOOGLE_CLIENT_SECRET")
+    except ConfigError:
+        return None
+    return GoogleLogin(client_id, client_secret, site_address.rstrip("/"))
+
+
 def app_command(
     port: int = 8100,
     public_address: Annotated[
         str, typer.Option(help="Its https address on the internet. Without it: this computer only")
     ] = "",
+    site_address: Annotated[
+        str, typer.Option(help="The website people sign in on; Google sends them back there")
+    ] = "http://localhost:3000",
 ) -> None:
     """Start the hosted app's server."""
     config = load_config()
@@ -63,10 +77,12 @@ def app_command(
     stopped = threading.Event()
     deleting = (database, config.hosted.keep_days, stopped)
     threading.Thread(target=keep_deleting, args=deleting, daemon=True).start()
+    google = open_google(site_address)
+    console.print(f"Google login: {'on' if google else 'off, no GOOGLE_CLIENT_ID'}.")
     console.print(f"Serving the app's API on {public_address or f'http://localhost:{port}'}.")
     try:
         uvicorn.run(
-            create_app(config, database, find_names, proxy_secret),
+            create_app(config, database, find_names, proxy_secret, google),
             host="0.0.0.0" if public_address else "127.0.0.1",
             port=port,
             # Addresses hold what people searched for in their calls, so they are not logged.

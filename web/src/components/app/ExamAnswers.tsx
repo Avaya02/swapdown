@@ -1,70 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import { costText, speedText, tidyJson, useApp, type CaseDetail, type CaseSummary } from "@/lib/app";
-import { Empty, Text } from "../results/parts";
-import { ListAndDetail, Loaded, RowList } from "./parts";
+import { costText, speedText, useApp, type CaseDetail, type CaseSummary } from "@/lib/app";
+import { AnswerCard, TextCard } from "./Answer";
+import { BackLink, Card, Empty, Loaded, PageTitle, Tabs } from "./parts";
+import { Cell, Head, OPEN_ROW, OpenCell, Table } from "./Table";
 
 /** The exam, question by question. */
 export function ExamAnswers({ examId }: { examId: string }) {
   const state = useApp<CaseSummary[]>(`/exams/${examId}/cases`);
   return (
-    <Loaded state={state} empty="This exam has no questions.">
-      {(cases) => <CaseList cases={cases} />}
+    <Loaded state={state} empty="This exam has no questions">
+      {(cases) => (cases.length ? <CaseTable cases={cases} /> : <Empty title="This exam has no questions" />)}
     </Loaded>
   );
 }
 
-function CaseList({ cases }: { cases: CaseSummary[] }) {
-  const [openId, setOpenId] = useState(cases[0]?.id);
-  if (!openId) return <Empty>This exam has no questions.</Empty>;
-  const rows = cases.map((item) => ({ id: item.id, preview: item.preview, note: `Case ${item.position + 1}` }));
+function CaseTable({ cases }: { cases: CaseSummary[] }) {
   return (
-    <ListAndDetail list={<RowList name="Exam cases" rows={rows} openId={openId} onOpen={setOpenId} />}>
-      <OpenCase id={openId} />
-    </ListAndDetail>
+    <Card title={`${cases.length} exam questions`} note="Open one to read its answer key beside what each model said." flush>
+      <Table>
+        <thead>
+          <tr>
+            <Head>Question</Head>
+            <Head right>Number</Head>
+          </tr>
+        </thead>
+        <tbody>
+          {cases.map((item) => (
+            <tr key={item.id} className={OPEN_ROW}>
+              <OpenCell preview={item.preview} href={`/app/compare?open=${item.id}`} />
+              <Cell right className="text-text/60">
+                {item.position + 1}
+              </Cell>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </Card>
   );
 }
 
-function OpenCase({ id }: { id: string }) {
+export function OpenCase({ id }: { id: string }) {
   const state = useApp<CaseDetail>(`/cases/${id}`);
   const [label, setLabel] = useState("");
   return (
-    <Loaded state={state} empty="This case is gone.">
-      {(item) => {
-        const answer = item.answers.find((candidate) => candidate.label === label) ?? item.answers[0];
-        return (
-          <article className="space-y-8">
-            <Text title="The question" text={item.input} />
-            <div className="flex flex-wrap gap-2">
-              {item.answers.map((candidate) => (
-                <button
-                  key={candidate.label}
-                  type="button"
-                  aria-pressed={candidate === answer}
-                  onClick={() => setLabel(candidate.label)}
-                  className={`rounded-full px-4 py-2 text-[14px] transition-colors ${
-                    candidate === answer ? "bg-white/[0.1] text-text" : "text-text/60 hover:text-text"
-                  }`}
-                >
-                  {candidate.label}
-                </button>
-              ))}
-            </div>
-            <div className="grid gap-6 xl:grid-cols-2">
-              <Text title="The answer key" text={JSON.stringify(item.answer_key, null, 2)} />
+    <article>
+      <BackLink href="/app/compare">All questions</BackLink>
+      <Loaded state={state} empty="This question is gone">
+        {(item) => {
+          const answer = item.answers.find((candidate) => candidate.label === label) ?? item.answers[0];
+          return (
+            <>
+              <PageTitle title="One exam question">What the models read, the right answer, and what each one said.</PageTitle>
+              <TextCard title="The question" text={item.input} />
               {answer && (
-                <div className="min-w-0">
-                  <Text title={`What ${answer.label} said`} text={tidyJson(answer.output)} />
-                  <p className="mt-3 text-[13px] text-text/60">
-                    Speed: {speedText(answer.latency_ms)}. Cost: {costText(answer.cost_usd)}.
-                  </p>
+                <div className="mt-6 mb-4">
+                  <Tabs
+                    name="Model"
+                    tabs={item.answers.map((candidate) => ({ id: candidate.label, name: candidate.label }))}
+                    open={answer.label}
+                    onOpen={setLabel}
+                  />
                 </div>
               )}
-            </div>
-          </article>
-        );
-      }}
-    </Loaded>
+              <div className="grid items-start gap-6 xl:grid-cols-2">
+                <AnswerCard title="The answer key" note="What a right answer holds." text={JSON.stringify(item.answer_key)} />
+                {answer && (
+                  <AnswerCard
+                    key={answer.label}
+                    title={`What ${answer.label} said`}
+                    note={`Speed: ${speedText(answer.latency_ms)}. Cost: ${costText(answer.cost_usd)}.`}
+                    text={answer.output}
+                  />
+                )}
+              </div>
+            </>
+          );
+        }}
+      </Loaded>
+    </article>
   );
 }

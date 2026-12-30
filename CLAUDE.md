@@ -83,7 +83,7 @@ The kit outside `jobs/` never imports a job. Only the example agent may, because
 
 ## v4: the hosted app
 
-By invitation, a team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
+A team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
 
 The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All five steps below are built.
 
@@ -95,7 +95,7 @@ The contracts job is on hold. The finished real-data job is the app's first cust
 | 4. Verdict | Switch now, train one, or stay, from saved results | The page gives the verdict, the rule behind it and its limits |
 | 5. Receive calls | A key per workspace, and an address that takes copies of new calls | A call sent with the key shows up on the calls page |
 
-Later, each with its own yes: an outside team, and a public read-only demo (the contracts job may return for that). Not in scope: PDFs or images, open sign-up, billing, Kubernetes, microservices.
+Later, each with its own yes: an outside team, and a public read-only demo (the contracts job may return for that). Not in scope: PDFs or images, billing, Kubernetes, microservices.
 
 The app's code is `src/swapdown/hosted/` and `web/src/app/app/`. It is a separate server from the public router, which must never open the customers' database. The first customer's import script, data and login stay outside this repo.
 
@@ -103,6 +103,7 @@ On the internet its API is built from `hosted.Dockerfile`, and answers `/app-api
 
 Customers' data:
 
+- Anyone can sign up, with a password or Google, and gets a new empty workspace; `sign_ups_per_day` in `swapdown.toml` caps it, and 0 closes it. Only `swapdown invite` puts someone in an existing workspace. A Google login opens an existing account only if that workspace was made by invitation, because nobody checked the email of one that signed up.
 - Each customer has their own workspace, login and key. No query runs without a workspace.
 - We receive a copy of each call and never sit between a customer's app and its model, so our downtime is never theirs.
 - Everything saved goes through `clean.py` first, received or imported. `redact.py` finds personal details by pattern; `names.py` finds full names with a small model on our server. It misses single names, and removes the few brands named after a person.
