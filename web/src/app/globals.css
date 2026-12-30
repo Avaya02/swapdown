@@ -11,6 +11,14 @@
   --color-bg: var(--bg);
   --color-text: var(--text);
   --color-panel: var(--panel);
+  /* The names the sidebar in components/motion uses for the same few colours. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-muted: #262624;
+  --color-muted-foreground: #a3a19c;
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-ring: var(--text);
+  --color-accent: #7ca6f5;
   --ease-swap: cubic-bezier(0.16, 1, 0.3, 1);
   --font-sans: var(--font-instrument);
   --font-mono: var(--font-geist-mono);
@@ -23,6 +31,12 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Thin scrollbars without a track, so a list inside a page does not look like a window. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
 
 ::selection {

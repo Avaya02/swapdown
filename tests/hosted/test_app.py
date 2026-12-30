@@ -9,6 +9,16 @@ from swapdown.hosted.database import Database
 
 from .samples import add_job, add_workspace, find_asha, make_job
 
+# How people get in and out, so these can't ask for a login.
+OPEN_TO_ALL = [
+    "/app-api/login",
+    "/app-api/logout",
+    "/app-api/sign-up",
+    "/app-api/sign-in-options",
+    "/app-api/google",
+    "/app-api/google/callback",
+]
+
 
 def make_client(database: Database, proxy_secret: str = "", **limits: int) -> TestClient:
     config = Config(models={}, hosted=HostedSettings(**limits))
@@ -35,7 +45,7 @@ def test_every_page_needs_a_login(database: Database) -> None:
     some_id = "00000000-0000-0000-0000-000000000000"
     for route in client.app.routes:
         path = getattr(route, "path", "")
-        if path.startswith("/app-api") and path not in ("/app-api/login", "/app-api/logout"):
+        if path.startswith("/app-api") and path not in OPEN_TO_ALL:
             url = path
             for name in ("job_id", "call_id", "example_id", "exam_id", "case_id"):
                 url = url.replace("{" + name + "}", some_id)

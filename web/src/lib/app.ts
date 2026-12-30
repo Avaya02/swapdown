@@ -6,7 +6,7 @@ import { dollars, seconds } from "./format";
 // Shapes returned by the hosted app's API (src/swapdown/hosted/schemas.py and exam_schemas.py).
 // null in a measurement means nobody measured it, which is not zero.
 
-export type Account = { email: string; workspace_id: string; workspace_name: string };
+export type Account = { email: string; workspace_id: string; workspace_name: string; has_password: boolean };
 
 export type Job = {
   id: string;
@@ -125,13 +125,15 @@ class ApiError extends Error {
 }
 
 const LOGIN_PAGE = "/login";
-const FIRST_PAGE = "/app/calls";
+const FIRST_PAGE = "/app";
 
 /** The page someone wanted before they had to log in. Only the app's own pages, so a link can't lead elsewhere. */
 export function pageAfterLogin(): string {
   const wanted = new URLSearchParams(window.location.search).get("next") ?? "";
-  return /^\/app\/[a-z-]+$/.test(wanted) ? wanted : FIRST_PAGE;
+  return /^\/app(\/[a-z-]+)?$/.test(wanted) ? wanted : FIRST_PAGE;
 }
+
+const NO_ANSWER = "The app's server did not answer. Try again in a minute.";
 
 function askToLogIn() {
   const { pathname } = window.location;
@@ -148,7 +150,8 @@ export async function callApp<T>(path: string, method: "GET" | "POST" | "DELETE"
   if (response.status === 401) askToLogIn();
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
-    const message = typeof detail?.detail === "string" ? detail.detail : "The app's server did not answer. Is it running?";
+    const fallback = response.status === 422 ? "Something you typed is not valid. Check it and try again." : NO_ANSWER;
+    const message = typeof detail?.detail === "string" ? detail.detail : fallback;
     throw new ApiError(message, response.status);
   }
   return (response.status === 204 ? null : await response.json()) as T;
@@ -183,6 +186,8 @@ export const NOT_MEASURED = "not measured";
 export const speedText = (ms: number | null) => (ms === null ? NOT_MEASURED : seconds(ms));
 
 export const costText = (usd: number | null) => (usd === null ? NOT_MEASURED : dollars(usd));
+
+export const dateTimeText = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 export const countText = (count: number) => count.toLocaleString("en-IN");
 

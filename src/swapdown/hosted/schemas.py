@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from swapdown.schemas import StrictModel, new_trace_id, utc_now
 
@@ -17,6 +17,8 @@ class Account(StrictModel):
     email: str
     workspace_id: UUID
     workspace_name: str
+    # False for someone who only signs in with Google.
+    has_password: bool
 
 
 class LoginRequest(StrictModel):
@@ -24,6 +26,29 @@ class LoginRequest(StrictModel):
 
     email: str = Field(max_length=200)
     password: str = Field(max_length=200)
+
+
+class SignUpRequest(StrictModel):
+    """What the sign-up page sends."""
+
+    email: str = Field(max_length=200, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=12, max_length=200)
+    workspace_name: str = Field(min_length=1, max_length=60, pattern=r"\S")
+
+
+class SignInOptions(StrictModel):
+    """Which ways of signing in this server has set up."""
+
+    google: bool
+
+
+class GooglePerson(BaseModel):
+    """Who Google says someone is. sub is Google's id for them, which never changes."""
+
+    sub: str = Field(min_length=1)
+    email: str = Field(min_length=3, max_length=200)
+    email_verified: bool
+    name: str = ""
 
 
 class PasswordChange(StrictModel):

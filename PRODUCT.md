@@ -10,11 +10,11 @@ web
 
 Developers who run LLM agents and pay a big hosted model for one narrow, repetitive job. They want to know whether something cheaper can do that job as well, and how to switch without breaking production. They are the only audience of the public pages.
 
-The hosted app (v4) is for the same people, invited and signed in, working with their own calls.
+The hosted app (v4) is for the same people, signed in, working with their own calls.
 
 ## Product Purpose
 
-Swapdown finds the job worth moving off a big model, tests cheaper models on it, trains one when none is good enough, and switches traffic over safely. Today it is an open-source Python kit with a public demo. A hosted app, by invitation, is the next version.
+Swapdown finds the job worth moving off a big model, tests cheaper models on it, trains one when none is good enough, and switches traffic over safely. Today it is an open-source Python kit with a public demo. A hosted app is the next version.
 
 Success means a team gets a clear answer for each job (switch now, train one, or stay) that it can check for itself, and wrong answers never reach its users.
 
@@ -33,7 +33,7 @@ Training once is easy. The product is the upkeep: tests made from real calls, fa
 ## Capabilities and Constraints
 
 - One built job: Indian GST invoices, all synthetic. Any page that shows one must say so. The second job, public contracts, is next.
-- Text only. Not planned: PDFs or images, open sign-up, billing.
+- Text only. Not planned: PDFs or images, billing.
 - Visitors can't spend money: pasted text runs only the student and the checker.
 - Never train on Gemini outputs, or on any answer whose terms forbid it.
 - Never show a button for something that doesn't exist yet.

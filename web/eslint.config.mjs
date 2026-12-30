@@ -13,6 +13,15 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    // Copied from beui.dev, and kept close to the original so that updates are easy to compare.
+    files: ["src/components/motion/**"],
+    rules: {
+      "@typescript-eslint/no-empty-object-type": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/set-state-in-effect": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

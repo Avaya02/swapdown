@@ -2,7 +2,8 @@
 
 import { pointsText, type ResultRow } from "@/lib/app";
 import { useWidth } from "@/lib/useWidth";
-import { Empty, Status } from "../results/parts";
+import { Status } from "../results/parts";
+import { Empty } from "./parts";
 
 const ROW = 60;
 const AXIS = 32;
@@ -19,7 +20,7 @@ export function GapChart({ results, maxDrop }: { results: ResultRow[]; maxDrop: 
   const compared = results.filter((row): row is GapRow => row.gap_low !== null && row.gap_high !== null);
   const shown = compared.filter((row) => row.gap_low >= FURTHEST);
   const far = compared.filter((row) => row.gap_low < FURTHEST);
-  if (!today || !compared.length) return <Empty>There is nothing to measure against yet.</Empty>;
+  if (!today || !compared.length) return <Empty title="There is nothing to measure against yet" />;
 
   const low = Math.floor(Math.min(-maxDrop, ...shown.map((row) => row.gap_low)) * 20 - 0.2) / 20;
   const high = Math.ceil(Math.max(0, ...shown.map((row) => row.gap_high)) * 20 + 0.2) / 20;
@@ -47,13 +48,13 @@ export function GapChart({ results, maxDrop }: { results: ResultRow[]; maxDrop: 
                   {row.label}
                 </text>
                 <line x1={x(row.gap_low)} x2={x(row.gap_high)} y1={y} y2={y} stroke={ACCENT} strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
-                <circle cx={x(row.score - today.score)} cy={y} r="6" fill={ACCENT} stroke="#111110" strokeWidth="2" />
+                <circle cx={x(row.score - today.score)} cy={y} r="6" fill={ACCENT} stroke="#181817" strokeWidth="2" />
               </g>
             );
           })}
         </svg>
       )}
-      <ul className="mt-6 divide-y divide-white/10 border-y border-white/10 text-[15px]">
+      <ul className="mt-4 divide-y divide-white/[0.07] border-t border-white/[0.07] text-[14px]">
         {[...shown, ...far].map((row) => (
           <li key={row.label} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[1fr_auto_10rem]">
             <span>{row.label}</span>
@@ -64,7 +65,7 @@ export function GapChart({ results, maxDrop }: { results: ResultRow[]; maxDrop: 
           </li>
         ))}
       </ul>
-      {far.length > 0 && <p className="mt-3 text-[14px] text-text/60">Too far behind to draw: {far.map((row) => row.label).join(", ")}.</p>}
+      {far.length > 0 && <p className="mt-1 text-[13px] text-text/60">Too far behind to draw: {far.map((row) => row.label).join(", ")}.</p>}
     </figure>
   );
 }
