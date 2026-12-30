@@ -48,8 +48,9 @@ def check_row(row: LogRow) -> None:
     """Stop with a 422 when a call has no input, or a name too long to list."""
     if not row.input and not row.messages:
         raise HTTPException(422, 'A call needs an "input" or "messages".')
-    if max(len(row.trace_id), len(row.model), len(row.step)) > LONGEST_NAME:
-        raise HTTPException(422, f"trace_id, model and step may have {LONGEST_NAME} characters.")
+    if max(map(len, [row.trace_id, row.run_id, row.model, row.step])) > LONGEST_NAME:
+        names = "trace_id, run_id, model and step"
+        raise HTTPException(422, f"{names} may have {LONGEST_NAME} characters.")
 
 
 def without_details(state: HostedState, call: NewCall) -> NewCall:

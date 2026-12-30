@@ -2,7 +2,10 @@
 
 export const seconds = (milliseconds: number) => `${(milliseconds / 1000).toFixed(1)} s`;
 
-export const dollars = (usd: number) => (usd === 0 ? "$0" : `$${usd.toFixed(4)}`);
+export function dollars(usd: number): string {
+  if (usd === 0) return "$0";
+  return usd < 0.0001 ? "under $0.0001" : `$${usd.toFixed(4)}`;
+}
 
 export const pct = (share: number, digits = 1) => `${(share * 100).toFixed(digits)}%`;
 

@@ -71,6 +71,8 @@ class ConnectInfo(StrictModel):
 
     address: str
     key: KeyInfo | None
+    # When the newest copy arrived. None until the first one does.
+    last_call_at: datetime | None
     # Calls sent with the key are deleted after this many days.
     keep_days: int
 
@@ -92,6 +94,8 @@ class NewCall(Measured):
     """One model call to save."""
 
     trace_id: str = Field(default_factory=new_trace_id)
+    # The calls of one agent run share it.
+    run_id: str | None = None
     called_at: datetime = Field(default_factory=utc_now)
     model: str
     input: str
@@ -114,23 +118,51 @@ class SavedCall(StrictModel):
     is_new: bool
 
 
-class CallSummary(StrictModel):
-    """One row of the calls page."""
-
-    id: UUID
-    called_at: datetime
-    source: Literal["imported", "received"]
-    job_name: str | None
-    model: str
-    preview: str
-
-
 class CallDetail(NewCall):
     """One call in full."""
 
     id: UUID
     source: Literal["imported", "received"]
     job_name: str | None
+
+
+class TraceDetail(StrictModel):
+    """Every call of one trace, in the order they were made."""
+
+    calls: list[CallDetail]
+
+
+class TraceFilter(StrictModel):
+    """Which traces to list. An empty value matches all of them."""
+
+    model: str = ""
+    search: str = ""
+    job_id: UUID | None = None
+    page: int = 0
+
+
+class TraceSummary(StrictModel):
+    """One row of the traces page. Its id is that of the trace's first call."""
+
+    id: UUID
+    started_at: datetime
+    calls: int
+    models: list[str]
+    jobs: list[str]
+    latency_ms: int | None
+    cost_usd: float | None
+    preview: str
+
+
+class TraceTotals(StrictModel):
+    """All matching traces together, and how many of their calls were measured."""
+
+    traces: int
+    calls: int
+    mean_latency_ms: float | None
+    timed_calls: int
+    cost_usd: float | None
+    priced_calls: int
 
 
 class ModelCount(StrictModel):
@@ -140,11 +172,11 @@ class ModelCount(StrictModel):
     calls: int
 
 
-class CallPage(StrictModel):
-    """One page of calls, newest first."""
+class TracePage(StrictModel):
+    """One page of traces, newest first."""
 
-    total: int
-    calls: list[CallSummary]
+    totals: TraceTotals
+    traces: list[TraceSummary]
     models: list[ModelCount]
 
 

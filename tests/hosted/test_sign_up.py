@@ -47,7 +47,7 @@ def test_signing_up_makes_an_empty_workspace_and_signs_in(database: Database) ->
     assert client.post("/app-api/sign-up", json=NEW).status_code == 204
     me = client.get("/app-api/me").json()
     assert (me["workspace_name"], me["has_password"]) == ("Team", True)
-    assert client.get("/app-api/calls").json()["total"] == 0
+    assert client.get("/app-api/traces").json()["traces"] == []
 
 
 @pytest.mark.parametrize(

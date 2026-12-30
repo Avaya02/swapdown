@@ -3,7 +3,7 @@
 import { PanelLeft, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, use, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   AnimatedSidebar,
   AnimatedSidebarClose,
@@ -12,26 +12,15 @@ import {
   AnimatedSidebarProvider,
   AnimatedSidebarTrigger,
 } from "@/components/motion/animated-sidebar";
-import { useApp, type Account, type Job } from "@/lib/app";
+import { useApp, type Account } from "@/lib/app";
 import { LogoIcon } from "../Icons";
 import { AccountMenu, PAGE_NAMES, PageMenu } from "./Menu";
-import { Empty, Loaded } from "./parts";
+import { Loaded } from "./parts";
 
-const JobContext = createContext<Job | null>(null);
-
-/** The job picked in the sidebar, or null in a workspace that has none yet. */
-export function useJob(): Job | null {
-  return use(JobContext);
-}
-
-/** Every signed-in page: the workspace, the menu, and the job the pages are about. */
+/** Every signed-in page: the workspace, the menu, and the page. */
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const account = useApp<Account>("/me");
-  const jobs = useApp<Job[]>("/jobs");
-  const [pickedId, setPickedId] = useState("");
-  const all = jobs.status === "ready" ? jobs.data : [];
-  const job = all.find((item) => item.id === pickedId) ?? all[0] ?? null;
   const workspace = account.status === "ready" ? account.data.workspace_name : "";
   return (
     <AnimatedSidebarProvider className="flex-1">
@@ -45,7 +34,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <X aria-hidden className="size-4" />
           </AnimatedSidebarClose>
         </AnimatedSidebarHeader>
-        <PageMenu path={path} jobs={all} job={job} onPick={setPickedId} />
+        <PageMenu path={path} />
         <AccountMenu path={path} email={account.status === "ready" ? account.data.email : ""} />
       </AnimatedSidebar>
       <AnimatedSidebarInset>
@@ -60,18 +49,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </p>
         </header>
         <div className="mx-auto w-full max-w-[84rem] min-w-0 flex-1 px-4 pt-7 pb-20 sm:px-8">
-          {account.status === "error" ? (
-            <Empty title="This did not load">{account.message}</Empty>
-          ) : (
-            <Loaded state={jobs} empty="Nothing here yet">
-              {/* The key starts every page afresh when another job is picked. */}
-              {() => (
-                <JobContext key={job?.id} value={job}>
-                  {children}
-                </JobContext>
-              )}
-            </Loaded>
-          )}
+          <Loaded state={account} empty="Nothing here yet">
+            {() => children}
+          </Loaded>
         </div>
       </AnimatedSidebarInset>
     </AnimatedSidebarProvider>

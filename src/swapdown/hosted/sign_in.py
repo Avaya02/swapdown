@@ -3,6 +3,8 @@
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from swapdown.hosted import accounts
+from swapdown.hosted.calls import last_received
+from swapdown.hosted.database import enter_workspace
 from swapdown.hosted.schemas import (
     Account,
     ConnectInfo,
@@ -107,8 +109,16 @@ def connect(account: SignedIn, state: State) -> ConnectInfo:
     """Where to send calls, and what may be shown about the key."""
     with state.database.accounts.connection() as connection:
         key = accounts.key_info(connection, account.workspace_id)
+    with state.database.workspaces.connection() as connection:
+        enter_workspace(connection, account.workspace_id)
+        last_call_at = last_received(connection)
     hosted = state.config.hosted
-    return ConnectInfo(address=hosted.receive_url, key=key, keep_days=hosted.keep_days)
+    return ConnectInfo(
+        address=hosted.receive_url,
+        key=key,
+        last_call_at=last_call_at,
+        keep_days=hosted.keep_days,
+    )
 
 
 @routes.post("/key")

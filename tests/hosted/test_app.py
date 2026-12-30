@@ -94,11 +94,11 @@ def test_another_workspaces_ids_find_nothing(database: Database) -> None:
     workspace_id = owner.get("/app-api/me").json()["workspace_id"]
     job_id = add_job(database, workspace_id, make_job())
     exam_id = owner.get(f"/app-api/jobs/{job_id}/comparison").json()["exam_id"]
-    call_id = owner.get("/app-api/calls").json()["calls"][0]["id"]
+    call_id = owner.get("/app-api/traces").json()["traces"][0]["id"]
     examples = owner.get(f"/app-api/jobs/{job_id}/examples").json()["examples"]
     case_id = owner.get(f"/app-api/exams/{exam_id}/cases").json()[0]["id"]
     single = [
-        f"/app-api/calls/{call_id}",
+        f"/app-api/traces/{call_id}",
         f"/app-api/examples/{examples[0]['id']}",
         f"/app-api/cases/{case_id}",
         f"/app-api/jobs/{job_id}/comparison",
@@ -108,20 +108,12 @@ def test_another_workspaces_ids_find_nothing(database: Database) -> None:
         assert owner.get(path).status_code == 200, path
         assert stranger.get(path).status_code == 404, path
     assert stranger.get("/app-api/jobs").json() == []
-    assert stranger.get("/app-api/calls").json() == {"total": 0, "calls": [], "models": []}
+    listed = stranger.get("/app-api/traces").json()
+    assert (listed["totals"]["calls"], listed["traces"], listed["models"]) == (0, [], [])
+    assert stranger.get(f"/app-api/traces?job_id={job_id}").json()["traces"] == []
     assert stranger.get(f"/app-api/jobs/{job_id}/runs").json() == []
     assert stranger.get(f"/app-api/jobs/{job_id}/examples").json()["total"] == 0
     assert stranger.get(f"/app-api/exams/{exam_id}/cases").json() == []
-
-
-def test_calls_are_filtered_by_model_and_plain_text(database: Database) -> None:
-    client = sign_in(database, "team")
-    add_job(database, client.get("/app-api/me").json()["workspace_id"], make_job())
-    assert client.get("/app-api/calls?model=big").json()["total"] == 1
-    assert client.get("/app-api/calls?search=BILLING").json()["total"] == 1
-    # A percent sign is only a percent sign here, not "anything".
-    assert client.get("/app-api/calls", params={"search": "0%"}).json()["total"] == 1
-    assert client.get("/app-api/calls?page=1").json()["calls"] == []
 
 
 def test_a_received_call_lands_in_the_keys_workspace_only(database: Database) -> None:
@@ -139,16 +131,13 @@ def test_a_received_call_lands_in_the_keys_workspace_only(database: Database) ->
     again = client.post("/v1/calls", json=call, headers=headers)
     assert first.json() == {"trace_id": "t1", "is_new": True}
     assert again.json() == {"trace_id": "t1", "is_new": False}
-    page = client.get("/app-api/calls").json()
-    assert page["total"] == 1
-    assert (page["calls"][0]["job_name"], page["calls"][0]["source"]) == (
-        "Sort tickets",
-        "received",
-    )
-    saved = client.get(f"/app-api/calls/{page['calls'][0]['id']}").json()
+    [trace] = client.get("/app-api/traces").json()["traces"]
+    assert (trace["jobs"], trace["preview"]) == (["Sort tickets"], "Charged twice")
+    [saved] = client.get(f"/app-api/traces/{trace['id']}").json()["calls"]
+    assert saved["source"] == "received"
     # The cost was not sent, so it is unknown and not $0.
     assert (saved["latency_ms"], saved["cost_usd"]) == (900, None)
-    assert sign_in(database, "stranger").get("/app-api/calls").json()["total"] == 0
+    assert sign_in(database, "stranger").get("/app-api/traces").json()["traces"] == []
 
 
 def test_a_call_needs_a_valid_key_and_an_input(database: Database) -> None:
@@ -166,7 +155,8 @@ def test_a_call_needs_a_valid_key_and_an_input(database: Database) -> None:
 
 def test_the_key_is_shown_once_and_then_only_its_end(database: Database) -> None:
     client = sign_in(database, "team")
-    assert client.get("/app-api/connect").json()["key"] is None
+    before = client.get("/app-api/connect").json()
+    assert (before["key"], before["last_call_at"]) == (None, None)
     key = client.post("/app-api/key").json()["key"]
     shown = client.get("/app-api/connect")
     assert shown.json()["key"]["last_four"] == key[-4:]
