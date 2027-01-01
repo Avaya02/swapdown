@@ -1,7 +1,7 @@
 import { blank, type Picture } from "./pixels";
 
 const HEIGHT = 24; // from the top of a tall letter to the bottom of a "g"
-const LINE_HEIGHT = 30;
+const LINE_HEIGHT = 29;
 const SPACE = 7;
 const GAP = 2; // between two letters
 

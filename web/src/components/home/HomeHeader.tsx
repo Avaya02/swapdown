@@ -9,10 +9,10 @@ export function HomeHeader({ hasApp }: { hasApp: boolean }) {
   return (
     <header className={`${WRAP} flex h-20 items-center justify-between`}>
       <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
-        <LogoIcon />
-        <span className="text-[18px] font-medium tracking-tight">Swapdown</span>
+        <LogoIcon className="size-6 sm:size-7" />
+        <span className="text-[18px] font-medium tracking-tight sm:text-[23px]">Swapdown</span>
       </Link>
-      <nav aria-label="Main" className="flex items-center gap-3 text-[14px] sm:gap-7 sm:text-[15px]">
+      <nav aria-label="Main" className="flex items-center gap-3 text-[14px] sm:gap-7 sm:text-[16px]">
         <Link href="/results" className={`${LINK} hidden sm:block`}>
           Results
         </Link>
@@ -23,11 +23,11 @@ export function HomeHeader({ hasApp }: { hasApp: boolean }) {
           </Link>
         )}
         <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className={`${LINK} hidden sm:block`}>
-          <GitHubIcon className="size-5" />
+          <GitHubIcon className="size-[22px]" />
         </a>
         <Link
           href={hasApp ? "/signup" : "#start"}
-          className="bg-text px-4 py-2 font-medium whitespace-nowrap text-bg transition-opacity hover:opacity-85 sm:px-5"
+          className="bg-text px-4 py-2 font-medium sm:py-[9px] whitespace-nowrap text-bg transition-opacity hover:opacity-85 sm:px-5"
         >
           Get started
         </Link>

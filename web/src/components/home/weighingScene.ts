@@ -5,7 +5,7 @@ import { drawScale } from "./scale";
 import { APP, BIG_MODEL, CROSS, DONE_LETTER, LETTER, SHELF, SMALL_MODEL, SMALL_STEP, TICK } from "./sprites";
 
 /** The size of the picture and the columns where things stand. `left` and `right` are its outer edges. */
-export const WEIGHING = { width: 404, height: 76, left: 10, shelf: 24, post: 268, big: 302, app: 380, right: 394 };
+export const WEIGHING = { width: 308, height: 76, left: 10, shelf: 24, post: 200, big: 234, app: 284, right: 298 };
 const { width, height: floor, post } = WEIGHING;
 
 // Where a small model goes, in columns from the left.
@@ -13,13 +13,13 @@ const AT = { shelf: WEIGHING.shelf, edge: post - 64, plate: post - 34, post, app
 const EMPTY_TILT = 6;
 
 // How many frames each part of a visit takes, and the frame on which each part ends.
-const WALK = 82;
+const WALK = 60;
 const HOP = 14;
 const LAND = WALK + HOP;
 const SETTLE = LAND + 40;
 const JUDGE = SETTLE + 36;
 const ENDS = { walk: WALK, land: LAND, settle: SETTLE, judge: JUDGE, down: JUDGE + HOP };
-const LEAVE = { back: WALK, app: 52 };
+const LEAVE = { back: WALK, app: 45 };
 
 // The first visitor is too light and goes back. The second keeps up, and takes its work to the app.
 // Each one sets off early enough to reach the scale just after the one before has left the plate.
@@ -31,7 +31,7 @@ const VISITS = [
 const LOOP = 2 * NEXT;
 
 /** The page shown before anything moves: a small model that keeps up. */
-export const FIRST_FRAME = NEXT + ENDS.settle + 4;
+export const FIRST_FRAME = NEXT + ENDS.settle + 24;
 
 const between = (from: number, to: number, share: number) => from + (to - from) * share;
 

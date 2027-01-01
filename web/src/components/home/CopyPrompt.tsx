@@ -26,7 +26,7 @@ export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isU
   }
 
   return (
-    <div className="bg-panel font-mono text-[12px] sm:text-[14px]">
+    <div className="bg-panel font-mono text-[12px] sm:text-[15px]">
       <div className="flex h-11 items-stretch justify-between">
         <p className="truncate pl-4 leading-11 sm:pl-5">
           <span aria-hidden className="mr-2.5 text-line">
@@ -38,7 +38,7 @@ export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isU
           type="button"
           onClick={copy}
           aria-label={status === "ready" ? "Copy the setup prompt" : undefined}
-          className="shrink-0 cursor-pointer px-4 text-text/75 transition-colors hover:text-text sm:px-5"
+          className="shrink-0 cursor-pointer px-4 leading-11 text-text/75 transition-colors hover:text-text sm:px-5"
         >
           <span aria-live="polite">{BUTTON_TEXT[status]}</span>
         </button>
