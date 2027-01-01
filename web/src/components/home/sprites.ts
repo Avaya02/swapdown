@@ -1,65 +1,39 @@
 // Small drawings for the pictures on the home page. The letters are explained in pixels.ts.
 
-/** Its empty first row leaves a gap under a letter on its head. */
+/** It looks left, at the small model on the other plate. */
 export const BIG_MODEL = [
-  "................................",
-  "...........bbbbbbbbbb...........",
-  "..........bbbbbbbbbbbb..........",
-  "........bbbbbbbbbbbbbbbb........",
-  "........bbiiiiiiiiiiiibb........",
-  "........biiiiiiiiiiiiiib........",
-  "........biiiiiieeiiieeib........",
-  "........biiiiiieeiiieeib........",
-  "........biiiiiieeiiieeib........",
-  "........biiiiiiiiiiiiiib........",
-  "........bbiiiiiiiiiiiibb........",
-  "........bbbbbbbbbbbbbbbb........",
-  "...........llllllllll...........",
-  "....bbbbbbbbbbbbbbbbbbbbbbbb....",
-  "..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..",
-  ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
-  ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
-  "bbbbbkbbbbbbbbbbbbbbbbbbbbkbbbbb",
-  "bbbbbkbbbbbbbbbbbbbbbbbbbbkbbbbb",
-  "bbbbbkbbbkkkkkkkkbbbbbkkbbkbbbbb",
-  "bbbbbkbbbbbbbbbbbbbbbbkkbbkbbbbb",
-  "bbbbbkbbbkkkkkkkkbbbbbbbbbkbbbbb",
-  "bbbbbkbbbbbbbbbbbbbbbbbbbbkbbbbb",
-  "bbbbbkbbbkkkkkkkkbbbbbbbbbkbbbbb",
-  "bbbbbkbbbbbbbbbbbbbbbbbbbbkbbbbb",
-  "bbbbbkbbbbbbbbbbbbbbbbbbbbkbbbbb",
-  ".bbbbkbbbbbbbbbbbbbbbbbbbbkbbbb.",
-  ".bbbbkbbbbbbbbbbbbbbbbbbbbkbbbb.",
-  ".bb.b.bbbbbbbbbbbbbbbbbbbb.b.bb.",
-  "......bbbbbbbbbbbbbbbbbbbb......",
-  "......bbbbbbbbbbbbbbbbbbbb......",
-  ".......bbbbbbb....bbbbbbb.......",
-  ".......bbbbbbb....bbbbbbb.......",
-  "......bbbbbbbb....bbbbbbbb......",
+  "........bbbbbbbb........",
+  ".......bbbbbbbbbb.......",
+  "......bbiiiiiiiibb......",
+  "......biiiiiiiiiib......",
+  "......bieeiieeiiib......",
+  "......bieeiieeiiib......",
+  "......biiiiiiiiiib......",
+  "......bbbbbbbbbbbb......",
+  ".........llllll.........",
+  "...bbbbbbbbbbbbbbbbbb...",
+  ".bbbbbbbbbbbbbbbbbbbbbb.",
+  "bbbbbbbbbbbbbbbbbbbbbbbb",
+  "bbbbkbbbbbbbbbbbbbbkbbbb",
+  "bbbbkbbkkkkkbbbbkbbkbbbb",
+  "bbbbkbbbbbbbbbbbbbbkbbbb",
+  "bbbbkbbkkkkkbbbbbbbkbbbb",
+  "bbbbkbbbbbbbbbbbbbbkbbbb",
+  ".bbbkbbbbbbbbbbbbbbkbbb.",
+  ".bb..bbbbbbbbbbbbbb..bb.",
+  ".....bbbbbbbbbbbbbb.....",
+  ".....bbbbb....bbbbb.....",
+  ".....bbbbb....bbbbb.....",
+  "....bbbbbb....bbbbbb....",
 ];
 
+/** The small model with both hands up, to hold a letter. It looks where it walks. */
 export const SMALL_MODEL = [
-  ".....aa.....",
-  "..aaaaaaaa..",
-  "..aaaaaaaa..",
-  "..aiaaiaaa..",
-  "..aiaaiaaa..",
-  "..aaaaaaaa..",
-  "....aaaa....",
-  ".aaaaaaaaaa.",
-  ".a.aaaaaa.a.",
-  ".a.aaaaaa.a.",
-  "...aa..aa...",
-  "...aa..aa...",
-];
-
-/** The small model with both hands up, to hold a letter. */
-export const SMALL_CARRIER = [
   "aa..........aa",
   ".a.aaaaaaaa.a.",
   ".a.aaaaaaaa.a.",
-  ".a.aiaaiaaa.a.",
-  ".a.aiaaiaaa.a.",
+  ".a.aaaiaaia.a.",
+  ".a.aaaiaaia.a.",
   ".a.aaaaaaaa.a.",
   ".aa..aaaa..aa.",
   "..aaaaaaaaaa..",
@@ -68,6 +42,9 @@ export const SMALL_CARRIER = [
   "....aa..aa....",
   "....aa..aa....",
 ];
+
+/** The same, in the middle of a step. */
+export const SMALL_STEP = [...SMALL_MODEL.slice(0, 10), "...aa....aa...", "...a......aa.."];
 
 export const LETTER = [
   "bbbbbbbbbbbb",
@@ -89,16 +66,6 @@ export const DONE_LETTER = [
   "aaaaiiaaaaaa",
   "aaaaaaaaaaaa",
   "aaaaaaaaaaaa",
-];
-
-/** A graduation cap, for a small model that was trained. */
-export const CAP = [
-  "......bb......",
-  "...bbbbbbbb...",
-  "bbbbbbbbbbbbbb",
-  "...bbbbbbbbl..",
-  "...bbbbbbbbl..",
-  "...........l..",
 ];
 
 /** The customer's app, on a screen. */
@@ -206,3 +173,21 @@ export const WRONG_ANSWER = [
   "bbbbbbbbbbbbbbb",
   "bbbbbbbbbbbbbbb",
 ];
+
+const SHELF_ROW = [
+  "dddddddddddddddddddddddddddd",
+  "dssssssssssssdssssssssssssdd",
+  "dssssssssssssdssssssssssssdd",
+  "dssaaaaaaaassdssaaaaaaaassdd",
+  "dssaaaaaaaassdssaaaaaaaassdd",
+  "dssaaaiaaiassdssaaaiaaiassdd",
+  "dssaaaiaaiassdssaaaiaaiassdd",
+  "dssaaaaaaaassdssaaaaaaaassdd",
+];
+
+/** The shelf the cheaper models come from. */
+export const SHELF = [...SHELF_ROW, ...SHELF_ROW, ...SHELF_ROW, ...SHELF_ROW, SHELF_ROW[0], SHELF_ROW[0], SHELF_ROW[0]];
+
+/** What the sign on the scale shows once a small model has been weighed. */
+export const TICK = [".......", ".....bb", "....bb.", "bb.bb..", ".bbb...", "..b...."];
+export const CROSS = ["bb...bb", ".bb.bb.", "..bbb..", "..bbb..", ".bb.bb.", "bb...bb"];

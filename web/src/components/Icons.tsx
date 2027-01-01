@@ -13,7 +13,7 @@ export function LogoIcon({ className = "size-6" }: IconProps) {
   return (
     <svg viewBox="0 0 12 12" shapeRendering="crispEdges" className={className} aria-hidden>
       <rect width="7" height="9" fill="currentColor" />
-      <rect x="8" y="7" width="4" height="5" className="fill-apricot" />
+      <rect x="8" y="7" width="4" height="5" className="fill-small" />
     </svg>
   );
 }

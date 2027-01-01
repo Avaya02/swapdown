@@ -25,40 +25,44 @@
   --font-display: var(--font-zilla);
 }
 
-/* The home page. Apricot is the small model, and nothing else. */
+/* The home page. Yellow is the small model, and nothing else. */
 @theme static {
-  --color-plum: #4a1942;
-  --color-deep: #2e0d29;
-  --color-ink: #1d0719;
-  --color-soft: #6a2b60;
-  --color-lilac: #d9a5cf;
-  --color-cream: #f6ecdf;
-  --color-apricot: #ff9a5c;
+  --color-ground: #2f4fb0;
+  --color-deep: #1b2f78;
+  --color-ink: #101c4a;
+  --color-soft: #3d60c6;
+  --color-line: #a9bdf3;
+  --color-paper: #f7f8fc;
+  --color-small: #ffd166;
 }
 
 /* Its sections change between two grounds. Text, panels and drawings follow. */
 @layer components {
-  .on-plum {
-    --bg: var(--color-plum);
-    --text: var(--color-cream);
+  .on-ground {
+    --bg: var(--color-ground);
+    --text: var(--color-paper);
     --panel: var(--color-deep);
-    --figure: var(--color-cream);
+    --figure: var(--color-paper);
   }
-  .on-cream {
-    --bg: var(--color-cream);
+  .on-paper {
+    --bg: var(--color-paper);
     --text: var(--color-ink);
-    --figure: var(--color-plum);
+    --figure: var(--color-ground);
   }
-  .on-plum,
-  .on-cream {
+  .on-ground,
+  .on-paper {
     background: var(--bg);
     color: var(--text);
+  }
+  /* The sky behind the scale: darker at the top, lighter towards the floor. */
+  .sky {
+    background: linear-gradient(var(--color-deep), var(--color-ground) 55%, var(--color-soft));
   }
 }
 
 /* What shows when someone scrolls past the top of the home page. */
-body:has(.on-plum) {
-  background: var(--color-plum);
+body:has(.on-ground) {
+  background: var(--color-deep);
 }
 
 html {

@@ -7,7 +7,7 @@ const LINK = "py-2 text-text/85 transition-colors hover:text-text";
 
 export function HomeFooter({ hasApp }: { hasApp: boolean }) {
   return (
-    <footer className="on-plum border-t-[length:var(--u)] border-lilac bg-deep">
+    <footer className="on-ground bg-deep">
       <div className={`${WRAP} flex flex-col gap-8 py-12 text-[15px] sm:flex-row sm:items-center sm:justify-between`}>
         <p className="flex items-center gap-3">
           <LogoIcon />

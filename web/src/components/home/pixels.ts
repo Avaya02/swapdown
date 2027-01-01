@@ -3,16 +3,16 @@
 /** Rows of letters. Each letter names a colour in INKS, and "." is see-through. */
 export type Picture = string[][];
 
-/** The colour behind each letter. The first two swap when a picture moves from plum to cream (globals.css). */
+/** The colour behind each letter. The first two swap when a picture moves between the two grounds (globals.css). */
 export const INKS: Record<string, string> = {
   b: "var(--figure)", // body
   k: "var(--bg)", // line on a body
-  e: "var(--color-cream)", // eye
+  e: "var(--color-paper)", // eye
   i: "var(--color-ink)",
   d: "var(--color-deep)",
   s: "var(--color-soft)",
-  l: "var(--color-lilac)",
-  a: "var(--color-apricot)",
+  l: "var(--color-line)",
+  a: "var(--color-small)",
 };
 
 /** A see-through picture to draw on. */
