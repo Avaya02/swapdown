@@ -17,7 +17,8 @@ export function HowTested({ comparison }: { comparison: Comparison }) {
           </p>
           <p className="mt-4 text-[14px] leading-6 text-pretty text-text/75">
             The rule: a cheaper model can take over if, even at the bad end of its likely range, it is at most {allowed} points behind
-            today&apos;s model. If none can, train one. If that falls short too, stay.
+            today&apos;s model, and costs less. If none can, train one, but only when a GPU for it costs less each month than today&apos;s model.
+            Otherwise, stay.
           </p>
         </Card>
         <Card title="What this test can't prove">

@@ -92,6 +92,10 @@ export type Score = {
   measures: Record<string, number>;
   input_usd_per_million: number | null;
   output_usd_per_million: number | null;
+  mean_latency_ms: number | null;
+  cost_per_thousand: number | null;
+  // True when it was worked out from the list price, because nobody measured it.
+  cost_is_estimated: boolean;
   note: string;
 };
 
@@ -113,8 +117,6 @@ export type TrainingRun = {
 
 export type ResultRow = Score & {
   before_training: boolean;
-  mean_latency_ms: number | null;
-  cost_per_thousand: number | null;
   close_enough: boolean | null;
 };
 
@@ -123,8 +125,12 @@ export type Comparison = {
   description: string;
   limits: string[];
   locked_at: string;
+  // The model that marked the answers, or "" when an answer key did.
+  graded_by: string;
   cases: number;
   max_score_drop: number;
+  calls_per_month: number | null;
+  gpu_usd_per_month: number;
   verdict: { choice: "switch now" | "train one" | "stay" | "not enough evidence"; label: string | null; reason: string };
   results: ResultRow[];
 };
@@ -134,7 +140,27 @@ export type CaseSummary = { id: string; position: number; preview: string };
 export type CaseDetail = {
   input: string;
   answer_key: unknown;
-  answers: { label: string; output: string; latency_ms: number | null; cost_usd: number | null }[];
+  answers: { label: string; output: string; latency_ms: number | null; cost_usd: number | null; is_right: boolean | null; why: string }[];
+};
+
+/** What comparing models on a job would send, to whom and for how much, and how the newest comparison is going. */
+export type CompareOptions = {
+  is_open: boolean;
+  todays_model: string | null;
+  usable_calls: number;
+  min_calls: number;
+  questions: number;
+  candidates: string[];
+  grader: string;
+  estimate_usd: number;
+  newest_run: {
+    state: "running" | "done" | "failed";
+    problem: string;
+    questions: number;
+    answered: number;
+    cost_usd: number;
+    started_at: string;
+  } | null;
 };
 
 export type ConnectInfo = {
@@ -186,13 +212,15 @@ export async function callApp<T>(path: string, method: "GET" | "POST" | "DELETE"
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     const fallback = response.status === 422 ? "Something you typed is not valid. Check it and try again." : NO_ANSWER;
-    const message = typeof detail?.detail === "string" ? detail.detail : fallback;
+    // "Not Found" is the server's word for an address it doesn't have, as in the minutes after an update.
+    const isSaid = typeof detail?.detail === "string" && detail.detail !== "Not Found";
+    const message = isSaid ? detail.detail : fallback;
     throw new ApiError(message, response.status);
   }
   return (response.status === 204 ? null : await response.json()) as T;
 }
 
-/** Load one address, again whenever it or the version changes. A 404 becomes "empty". Null loads nothing yet. */
+/** Load one address, again whenever it or the version changes. Something that is not there becomes "empty". Null loads nothing yet. */
 export function useApp<T>(path: string | null, version = 0): ApiState<T> {
   const [loaded, setLoaded] = useState<{ path: string; state: ApiState<T> } | null>(null);
 
@@ -205,7 +233,7 @@ export function useApp<T>(path: string | null, version = 0): ApiState<T> {
     callApp<T>(path)
       .then((data) => finish({ status: "ready", data }))
       .catch((error: Error) => {
-        const isMissing = error instanceof ApiError && error.status === 404;
+        const isMissing = error instanceof ApiError && error.status === 404 && error.message !== NO_ANSWER;
         finish(isMissing ? { status: "empty" } : { status: "error", message: error.message });
       });
     return () => {

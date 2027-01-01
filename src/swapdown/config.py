@@ -169,6 +169,17 @@ class HostedSettings(BaseModel):
     label_min_calls: int = Field(default=10, ge=1)
     labels_per_day: int = Field(default=20, ge=1)
     label_pass_mark: float = Field(default=0.8, ge=0, le=1)
+    # Model names from [models]: the cheaper ones a comparison asks, and the one that marks them.
+    compare_models: list[str] = []
+    grade_model: str = "job-reader"
+    compare_samples: int = Field(default=120, ge=1)
+    compare_min_calls: int = Field(default=20, ge=1)
+    compare_max_usd: float = Field(default=3.0, gt=0)
+    compares_per_day: int = Field(default=5, ge=1)
+    compare_workers: int = Field(default=6, ge=1)
+    grade_pass_mark: float = Field(default=0.9, ge=0, le=1)
+    # What a rented GPU that is always on costs, for a team that runs its own trained model.
+    gpu_usd_per_month: float = Field(default=365.0, gt=0)
 
 
 class Config(BaseModel):

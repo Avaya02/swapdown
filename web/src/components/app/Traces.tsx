@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { costText, countText, NOT_MEASURED, speedText, useApp, type Job, type TracePage } from "@/lib/app";
-import { shortDate } from "@/lib/format";
+import { cents, shortDate } from "@/lib/format";
 import { OpenTrace } from "./OpenTrace";
 import { BUTTON, Card, Empty, FIELD, Loaded, PageTitle, Pager } from "./parts";
 import { Cell, Head, OPEN_ROW, OpenCell, Table } from "./Table";
@@ -119,7 +119,7 @@ function Totals({ totals }: { totals: TracePage["totals"] }) {
     ["Traces", countText(totals.traces), ""],
     ["Model calls", countText(totals.calls), ""],
     ["Average time per call", speedText(totals.mean_latency_ms), measured(totals.timed_calls)],
-    ["Cost", totals.cost_usd === null ? NOT_MEASURED : `$${totals.cost_usd.toFixed(2)}`, measured(totals.priced_calls)],
+    ["Cost", totals.cost_usd === null ? NOT_MEASURED : cents(totals.cost_usd), measured(totals.priced_calls)],
   ];
   return (
     <dl className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">

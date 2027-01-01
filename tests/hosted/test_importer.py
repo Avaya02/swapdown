@@ -6,6 +6,7 @@ from swapdown.hosted.importer import ImportProblem
 from swapdown.hosted.jobs import get_example, list_examples, list_jobs, list_runs
 
 from .samples import add_job, add_workspace, make_job
+from .test_verdict import RULE
 
 
 def test_an_imported_job_comes_back_whole(database: Database) -> None:
@@ -32,7 +33,7 @@ def test_a_long_text_is_listed_by_its_start_and_end(database: Database) -> None:
     job_id = add_job(database, workspace_id, job)
     with database.workspaces.connection() as connection:
         enter_workspace(connection, workspace_id)
-        exam_id = load_comparison(connection, job_id, 0.05, 100).exam_id
+        exam_id = load_comparison(connection, job_id, RULE).exam_id
         preview = list_cases(connection, exam_id)[0].preview
     assert preview.startswith("Same start") and preview.endswith("but this end")
     assert len(preview) < 170
@@ -46,7 +47,7 @@ def test_the_comparison_averages_what_was_measured(database: Database) -> None:
     job_id = add_job(database, workspace_id, job)
     with database.workspaces.connection() as connection:
         enter_workspace(connection, workspace_id)
-        found = load_comparison(connection, job_id, 0.05, 100)
+        found = load_comparison(connection, job_id, RULE)
         cases = list_cases(connection, found.exam_id)
         case = get_case(connection, cases[1].id)
     big, trained, untrained = found.results

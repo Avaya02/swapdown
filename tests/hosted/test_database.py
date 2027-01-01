@@ -3,6 +3,7 @@
 import psycopg
 import pytest
 
+from swapdown.hosted.compare_store import start_run
 from swapdown.hosted.database import Database, enter_workspace, migrate
 from swapdown.hosted.label_schemas import LabelReply
 from swapdown.hosted.label_store import save_label
@@ -30,8 +31,9 @@ def test_a_workspace_sees_its_own_rows_and_none_of_anothers(database: Database) 
     with database.workspaces.connection() as connection:
         enter_workspace(connection, first)
         save_label(connection, job_id, reply, "Tiny", 2, 0.001)
+        start_run(connection, job_id, 2)
     tables = workspace_tables(database)
-    assert len(tables) == 9
+    assert len(tables) == 10
     for table in tables:
         with database.workspaces.connection() as connection:
             enter_workspace(connection, first)

@@ -1,3 +1,4 @@
+import { costPerThousandText } from "@/lib/answer";
 import { pct } from "@/lib/format";
 import { NOT_MEASURED, speedText, type ResultRow } from "@/lib/app";
 import { Cell, Head, ROW, Table } from "./Table";
@@ -24,7 +25,7 @@ export function ResultTable({ results }: { results: ResultRow[] }) {
             <Head right className={WRAP}>Average speed</Head>
             <Head right className={WRAP}>Cost per 1,000 calls</Head>
             <Head right className={WRAP}>
-              Price per 1M tokens, in / out
+              List price per 1M tokens, in / out
             </Head>
           </tr>
         </thead>
@@ -42,7 +43,7 @@ export function ResultTable({ results }: { results: ResultRow[] }) {
                 <Number key={name} text={name in row.measures ? pct(row.measures[name]) : NOT_MEASURED} />
               ))}
               <Number text={speedText(row.mean_latency_ms)} />
-              <Number text={row.cost_per_thousand === null ? NOT_MEASURED : `$${row.cost_per_thousand.toFixed(2)}`} />
+              <Number text={costPerThousandText(row)} />
               <Number text={priceText(row)} />
             </tr>
           ))}

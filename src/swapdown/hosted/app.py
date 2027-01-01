@@ -4,8 +4,9 @@ data."""
 from fastapi import Depends, FastAPI
 
 from swapdown.config import Config
-from swapdown.hosted import google_sign_in, label_pages, pages, receive, sign_in
+from swapdown.hosted import compare_pages, google_sign_in, label_pages, pages, receive, sign_in
 from swapdown.hosted.clean import FindNames
+from swapdown.hosted.comparer import Comparer
 from swapdown.hosted.database import Database
 from swapdown.hosted.google import GoogleLogin
 from swapdown.hosted.limits import BodyLimit
@@ -23,6 +24,7 @@ def create_app(
     proxy_secret: str = "",
     google: GoogleLogin | None = None,
     job_reader: ModelClient | None = None,
+    comparer: Comparer | None = None,
 ) -> FastAPI:
     """Build the server for one database. On the internet it needs a proxy_secret."""
     # No docs pages: this server has nothing to show a visitor.
@@ -39,6 +41,7 @@ def create_app(
         label_limiter=RateLimiter(limits.labels_per_day, SECONDS_PER_DAY),
         google=google,
         job_reader=job_reader,
+        comparer=comparer,
     )
     app.add_middleware(BodyLimit, max_bytes=limits.max_call_kb * 1000)
     app.add_api_route("/health", health)
@@ -46,6 +49,7 @@ def create_app(
     app.include_router(google_sign_in.routes, dependencies=[Depends(from_our_pages)])
     app.include_router(pages.routes, dependencies=[Depends(from_our_pages)])
     app.include_router(label_pages.routes, dependencies=[Depends(from_our_pages)])
+    app.include_router(compare_pages.routes, dependencies=[Depends(from_our_pages)])
     app.include_router(receive.routes)
     return app
 

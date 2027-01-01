@@ -1,4 +1,5 @@
-import type { Comparison, ResultRow } from "./app";
+import { NOT_MEASURED, type Comparison, type ResultRow } from "./app";
+import { cents } from "./format";
 
 export type Answer = {
   headline: string;
@@ -14,16 +15,15 @@ export function answerFor({ verdict, results }: Comparison): Answer {
   const pick = others.find((row) => row.label === verdict.label) ?? others[0];
   const headlines: Record<Comparison["verdict"]["choice"], string> = {
     "switch now": `You can switch to ${verdict.label}`,
-    "train one": "No cheaper model is good enough yet. Training one may help.",
+    "train one": "No ready-made model is good enough. Train one.",
     stay: `Stay with ${today?.label ?? "today's model"}`,
     "not enough evidence": "Not enough tests for an answer yet",
   };
   return { headline: headlines[verdict.choice], today, pick };
 }
 
-/** How many times lower the pick's list price is, by the smaller of its two savings. Null when a price is unknown. */
-export function timesCheaper(today: ResultRow, pick: ResultRow): number | null {
-  if (!today.input_usd_per_million || !today.output_usd_per_million || !pick.input_usd_per_million || !pick.output_usd_per_million) return null;
-  const times = Math.min(today.input_usd_per_million / pick.input_usd_per_million, today.output_usd_per_million / pick.output_usd_per_million);
-  return times > 1 ? Math.floor(times * 10) / 10 : null;
+/** What a model costs for 1,000 calls. "About" marks a number worked out from a list price. */
+export function costPerThousandText(row: ResultRow): string {
+  if (row.cost_per_thousand === null) return NOT_MEASURED;
+  return `${row.cost_is_estimated ? "about " : ""}${cents(row.cost_per_thousand)}`;
 }

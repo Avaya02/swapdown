@@ -115,6 +115,12 @@ def find_account(connection: Connection[DictRow], token: str) -> Account | None:
     return Account.model_validate(row) if row else None
 
 
+def is_invited(connection: Connection[DictRow], workspace_id: UUID) -> bool:
+    """Whether we made this workspace by invitation, rather than a stranger by signing up."""
+    query = "SELECT is_invited FROM workspaces WHERE id = %s"
+    return connection.execute(query, [workspace_id]).fetchone()["is_invited"]
+
+
 def log_out(connection: Connection[DictRow], token: str) -> None:
     """End one session."""
     connection.execute("DELETE FROM sessions WHERE token_hash = %s", [fingerprint(token)])

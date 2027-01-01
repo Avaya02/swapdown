@@ -11,6 +11,7 @@ from fastapi import Depends, HTTPException, Request, Response
 from swapdown.config import Config
 from swapdown.hosted.accounts import find_account
 from swapdown.hosted.clean import FindNames
+from swapdown.hosted.comparer import Comparer
 from swapdown.hosted.database import Database
 from swapdown.hosted.google import GoogleLogin
 from swapdown.hosted.schemas import Account
@@ -41,6 +42,8 @@ class HostedState:
     google: GoogleLogin | None = None
     # None when there is no key for the model that labels jobs.
     job_reader: ModelClient | None = None
+    # None when a key is missing for one of the models a comparison asks.
+    comparer: Comparer | None = None
     room: threading.Semaphore = field(default_factory=lambda: threading.Semaphore(CALLS_AT_ONCE))
 
 

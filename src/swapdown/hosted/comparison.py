@@ -13,41 +13,44 @@ from swapdown.hosted.exam_schemas import (
     Kind,
     ResultRow,
 )
-from swapdown.hosted.verdict import close_enough, decide
+from swapdown.hosted.verdict import Rule, close_enough, decide
 
 
-def load_comparison(
-    connection: Connection[DictRow], job_id: UUID, max_drop: float, min_cases: int
-) -> Comparison | None:
+def load_comparison(connection: Connection[DictRow], job_id: UUID, rule: Rule) -> Comparison | None:
     """A job's newest exam with everyone's results, or None before the first exam."""
     exam = connection.execute(
         """
-        SELECT id AS exam_id, description, limits, locked_at,
-            (SELECT count(*) FROM exam_cases WHERE exam_id = exams.id) AS cases
-        FROM exams WHERE job_id = %s ORDER BY locked_at DESC LIMIT 1
+        SELECT exams.id AS exam_id, exams.description, limits, locked_at, graded_by,
+            calls_per_month,
+            coalesce(questions,
+                (SELECT count(*) FROM exam_cases WHERE exam_id = exams.id)) AS cases
+        FROM exams JOIN jobs ON jobs.id = job_id
+        WHERE job_id = %s ORDER BY locked_at DESC LIMIT 1
         """,
         [job_id],
     ).fetchone()
     if exam is None:
         return None
-    results = exam_results(connection, exam["exam_id"], max_drop)
-    verdict = decide(results, exam["cases"], max_drop, min_cases)
-    return Comparison(**exam, max_score_drop=max_drop, verdict=verdict, results=results)
+    results = exam_results(connection, exam["exam_id"], rule.max_drop)
+    return Comparison(
+        **exam,
+        max_score_drop=rule.max_drop,
+        gpu_usd_per_month=rule.gpu_usd_per_month,
+        verdict=decide(results, exam["cases"], exam["calls_per_month"], rule),
+        results=results,
+    )
 
 
 def exam_results(
     connection: Connection[DictRow], exam_id: UUID, max_drop: float
 ) -> list[ResultRow]:
-    """Every model's line, best score first. Averages ignore answers nobody measured."""
+    """Every model's line, best score first."""
     rows = connection.execute(
         """
         SELECT label, kind, score, low, high, gap_low, gap_high, measures,
             input_usd_per_million, output_usd_per_million, note,
-            kind = 'ready_made' AND training_run_id IS NOT NULL AS before_training,
-            (SELECT avg(latency_ms)::float FROM exam_answers
-                WHERE result_id = exam_results.id) AS mean_latency_ms,
-            (SELECT avg(cost_usd) * 1000 FROM exam_answers
-                WHERE result_id = exam_results.id) AS cost_per_thousand
+            mean_latency_ms, cost_per_thousand, cost_is_estimated,
+            kind = 'ready_made' AND training_run_id IS NOT NULL AS before_training
         FROM exam_results WHERE exam_id = %s ORDER BY score DESC
         """,
         [exam_id],
@@ -82,7 +85,7 @@ def get_case(connection: Connection[DictRow], case_id: UUID) -> CaseDetail | Non
         return None
     rows = connection.execute(
         """
-        SELECT label, output, latency_ms, cost_usd
+        SELECT label, output, latency_ms, cost_usd, is_right, why
         FROM exam_answers JOIN exam_results ON exam_results.id = exam_answers.result_id
         WHERE case_id = %s ORDER BY score DESC
         """,

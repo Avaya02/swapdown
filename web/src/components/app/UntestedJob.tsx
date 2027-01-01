@@ -3,12 +3,23 @@
 import { useState } from "react";
 import { callApp, countText, type Job, type JobLabel, type LabelOptions } from "@/lib/app";
 import { labelText, statusText } from "@/lib/label";
+import { CompareModels } from "./CompareModels";
 import { BUTTON, Empty, QUIET_BUTTON } from "./parts";
 
-type UntestedJobProps = { job: Job; options: LabelOptions; onChecked: () => void };
+type UntestedJobProps = { job: Job; options: LabelOptions; onChanged: () => void };
 
-/** A job no cheaper model was compared on: whether that is worth doing, once someone lets a model read a few calls. */
-export function UntestedJob({ job, options, onChecked }: UntestedJobProps) {
+/** A job no cheaper model was compared on: whether that is worth doing, and the button that does it. */
+export function UntestedJob(props: UntestedJobProps) {
+  return (
+    <div className="space-y-6">
+      <Guess {...props} />
+      <CompareModels job={props.job} onDone={props.onChanged} />
+    </div>
+  );
+}
+
+/** A model's guess from a few calls, once someone lets it read them. */
+function Guess({ job, options, onChanged }: UntestedJobProps) {
   const [isChecking, setIsChecking] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -17,7 +28,7 @@ export function UntestedJob({ job, options, onChecked }: UntestedJobProps) {
     setProblem("");
     try {
       await callApp(`/jobs/${job.id}/label`, "POST");
-      onChecked();
+      onChanged();
     } catch (error) {
       setProblem((error as Error).message);
     }
@@ -55,7 +66,7 @@ export function UntestedJob({ job, options, onChecked }: UntestedJobProps) {
         <p>
           {job.calls < options.min_calls
             ? `This job has ${countText(job.calls)} of the ${options.min_calls} calls it takes to say anything about it.`
-            : "No cheaper model has been compared on this job. We run each comparison with you for now."}
+            : "No cheaper model has been compared on this job."}
         </p>
       )}
     </Empty>
@@ -79,8 +90,7 @@ function LabelDetails({ label }: { label: JobLabel }) {
         ))}
       </dl>
       <p className="mt-6 max-w-2xl text-[14px] leading-6 text-pretty text-text/65">
-        This is a guess from a few calls, and it can be wrong. Only a test on your own calls shows whether a cheaper model is good enough. We run
-        each test with you for now.
+        This is a guess from a few calls, and it can be wrong. Only a test on your own calls shows whether a cheaper model is good enough.
       </p>
     </>
   );
