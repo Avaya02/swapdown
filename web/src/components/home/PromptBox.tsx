@@ -22,7 +22,7 @@ export function PromptBox({ choices }: { choices: PromptChoice[] }) {
               type="button"
               aria-pressed={index === open}
               onClick={() => setOpen(index)}
-              className="min-h-11 cursor-pointer px-3 text-[13px] text-text/85 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text sm:px-5 sm:text-[15px]"
+              className="min-h-10 cursor-pointer px-4 text-[13px] text-text/85 transition-colors hover:text-text aria-pressed:bg-panel aria-pressed:text-text sm:px-5 sm:text-[14px]"
             >
               {choice.name}
             </button>
@@ -30,7 +30,7 @@ export function PromptBox({ choices }: { choices: PromptChoice[] }) {
         </div>
       )}
       <CopyPrompt key={name} prompt={prompt} isUnfolded={isUnfolded} />
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 text-[15px] leading-6 text-text/85">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 text-[14px] leading-6 text-text/85">
         <p className="py-2 text-pretty">{note}</p>
         <button
           type="button"

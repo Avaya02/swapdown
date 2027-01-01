@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const BUTTON_TEXT = { ready: "Copy prompt", copied: "Copied", refused: "Select it below" };
+const BUTTON_TEXT = { ready: "copy", copied: "copied", refused: "select it below" };
 
 /** The prompt's first line with a copy button. The whole text shows when asked for, or when copying is refused. */
 export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isUnfolded?: boolean }) {
@@ -26,9 +26,9 @@ export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isU
   }
 
   return (
-    <div className="bg-panel">
-      <div className="flex flex-col sm:flex-row sm:justify-between">
-        <p className="truncate px-5 py-4 font-mono text-[14px] leading-7 sm:text-[16px]">
+    <div className="bg-panel font-mono text-[12px] sm:text-[14px]">
+      <div className="flex h-11 items-stretch justify-between">
+        <p className="truncate pl-4 leading-11 sm:pl-5">
           <span aria-hidden className="mr-2.5 text-line">
             &gt;
           </span>
@@ -37,7 +37,8 @@ export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isU
         <button
           type="button"
           onClick={copy}
-          className="h-15 min-w-36 shrink-0 cursor-pointer bg-text px-5 text-[16px] font-medium text-bg transition-opacity hover:opacity-85"
+          aria-label={status === "ready" ? "Copy the setup prompt" : undefined}
+          className="shrink-0 cursor-pointer px-4 text-text/75 transition-colors hover:text-text sm:px-5"
         >
           <span aria-live="polite">{BUTTON_TEXT[status]}</span>
         </button>
@@ -46,7 +47,7 @@ export function CopyPrompt({ prompt, isUnfolded = false }: { prompt: string; isU
         <pre
           tabIndex={0}
           aria-label="The whole setup prompt"
-          className="h-80 overflow-y-auto border-t border-text/15 p-5 font-mono text-[13px] leading-6 break-words whitespace-pre-wrap text-text/80"
+          className="h-80 overflow-y-auto border-t border-text/15 p-5 text-[13px] leading-6 break-words whitespace-pre-wrap text-text/80"
         >
           {prompt.slice(firstLine.length).trim()}
         </pre>

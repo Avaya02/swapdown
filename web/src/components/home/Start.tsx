@@ -13,8 +13,8 @@ export function Start({ choices, hasApp }: { choices: PromptChoice[]; hasApp: bo
       <div className={WRAP}>
         <div className="grid gap-x-6 gap-y-10 border-t border-text/20 py-20 lg:grid-cols-3 lg:py-28">
           <div>
-            <Heading>Start with one prompt</Heading>
-            <p className="mt-5 max-w-[22rem] text-[16px] leading-6 text-pretty text-text/85">
+            <Heading lines={["Start with", "one prompt"]} />
+            <p className="mt-5 max-w-[22rem] text-[15px] leading-6 text-pretty text-text/85">
               Your coding agent lists the model calls it finds, adds one small helper, and commits nothing.
             </p>
           </div>
@@ -22,7 +22,7 @@ export function Start({ choices, hasApp }: { choices: PromptChoice[]; hasApp: bo
             <PromptBox choices={choices} />
             {hasApp && (
               <>
-                <h3 className="mt-14 text-[17px] font-medium">What happens to the calls you send us</h3>
+                <h3 className="mt-14 text-[16px] font-medium">What happens to the calls you send us</h3>
                 <ul className="mt-4 grid gap-x-8 gap-y-4 text-[15px] leading-6 text-pretty text-text/85 sm:grid-cols-3">
                   {PROMISES.map((promise) => (
                     <li key={promise}>{promise}</li>

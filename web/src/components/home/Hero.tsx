@@ -1,52 +1,64 @@
+import type { CSSProperties } from "react";
 import { CopyPrompt } from "./CopyPrompt";
-import { headline } from "./headline";
+import { Fade } from "./Fade";
 import { HomeHeader } from "./HomeHeader";
+import { lettering } from "./lettering";
 import { WRAP } from "./parts";
 import { PixelArt } from "./PixelArt";
 import { Weighing } from "./Weighing";
+import { WEIGHING } from "./weighingScene";
 
 export function Hero({ prompt, hasApp }: { prompt: string; hasApp: boolean }) {
   return (
-    <section className="on-ground sky">
-      <HomeHeader hasApp={hasApp} />
-      {/* Above the picture, whose see-through corner would otherwise cover the copy button. */}
-      <div className={`${WRAP} relative z-10 pt-8 pb-12`}>
-        <h1>
-          <span className="sr-only">Big model. Small job.</span>
-          <span aria-hidden>
-            <PixelArt picture={headline(["Big model.", "Small job."])} label="" />
-          </span>
-        </h1>
-        <p className="mt-6 text-[19px] leading-7 text-pretty sm:text-[22px] sm:leading-8">
-          Find out which of your LLM calls a cheaper model can handle.
-        </p>
-        <div className="mt-7 max-w-[34rem]">
-          <CopyPrompt prompt={prompt} />
+    <section className="on-ground">
+      <div className="sky">
+        <HomeHeader hasApp={hasApp} />
+        <div className={`${WRAP} pt-12 pb-10`}>
+          <h1>
+            <span className="sr-only">Big model. Small job.</span>
+            <span aria-hidden>
+              <PixelArt picture={lettering(["Big model.", "Small job."], 2)} label="" />
+            </span>
+          </h1>
+          <p className="mt-5 text-[17px] leading-7 text-pretty text-text/85 sm:text-[18px]">
+            Find out which of your LLM calls a cheaper model can handle.
+          </p>
+          <div className="mt-6 max-w-[30rem]">
+            <CopyPrompt prompt={prompt} />
+          </div>
         </div>
+        <Scale />
       </div>
-      {/* On wide screens the scale rises beside the words, and the shelf stands under their left edge. */}
-      <div className="overflow-hidden [--at:57%] sm:[--at:50%] lg:[--at:calc(max(2rem,50%-36rem)+190*var(--u))] xl:-mt-28">
-        <Weighing label="Small robots step onto a pair of scales, one by one, opposite a big robot. One is too light and goes back. The next one balances the scales and takes its work to the app." />
-        <Floor />
-      </div>
+      <Fade colors={["deep", "ground", "dusk", "haze", "paper"]} />
     </section>
   );
 }
 
-/** Names what stands above it. Only wide screens fit all three names. */
-function Floor() {
+/** The moving scale on its floor. On wide screens the app stands under the right edge of the page, and the shelf under the left. */
+function Scale() {
+  const fromTheRight = WEIGHING.right - WEIGHING.post;
   return (
-    <div aria-hidden className="relative h-14 border-t-[length:var(--u)] border-line bg-deep text-[15px] text-text/85">
-      <Caption at={-176} className="max-lg:hidden">Cheaper models</Caption>
-      <Caption at={34}>Today’s model</Caption>
-      <Caption at={84} className="max-lg:hidden">Your app</Caption>
+    <div
+      className="overflow-hidden [--at:57%] sm:[--at:50%] lg:[--at:calc(min(100%-2rem,50%+36rem)-var(--from-right)*var(--u))]"
+      style={{ "--from-right": fromTheRight } as CSSProperties}
+    >
+      <Weighing label="Small robots step onto a pair of scales, one by one, opposite a big robot. One is too light and goes back. The next one balances the scales and takes its work to the app." />
+      <div aria-hidden className="relative h-11 border-t-[length:var(--u)] border-line bg-deep text-[13px] text-text/75">
+        <Caption at={WEIGHING.left} className="max-xl:hidden">Cheaper models</Caption>
+        <Caption at={WEIGHING.big} className="-translate-x-1/2">Today’s model</Caption>
+        <Caption at={WEIGHING.app} className="-translate-x-1/2 max-lg:hidden">Your app</Caption>
+      </div>
     </div>
   );
 }
 
-function Caption({ at, className = "", children }: { at: number; className?: string; children: string }) {
+/** A name under something in the picture. `at` is its column there. */
+function Caption({ at, className, children }: { at: number; className: string; children: string }) {
   return (
-    <span className={`absolute top-3.5 -translate-x-1/2 whitespace-nowrap ${className}`} style={{ left: `calc(var(--at) + ${at} * var(--u))` }}>
+    <span
+      className={`absolute top-3 whitespace-nowrap ${className}`}
+      style={{ left: `calc(var(--at) + ${at - WEIGHING.post} * var(--u))` }}
+    >
       {children}
     </span>
   );

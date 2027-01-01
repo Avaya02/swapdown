@@ -11,8 +11,8 @@ export function RealResult() {
     <section className="on-ground">
       <div className={`${WRAP} grid gap-x-6 gap-y-12 py-20 lg:grid-cols-3 lg:py-28`}>
         <div>
-          <Heading>One job from a live product</Heading>
-          <p className="mt-5 max-w-[22rem] text-[16px] leading-6 text-pretty text-text/85">
+          <Heading lines={["One job from", "a real app"]} />
+          <p className="mt-5 max-w-[22rem] text-[15px] leading-6 text-pretty text-text/85">
             It finds the praise and the criticism in what AI assistants say about a brand. The ready-made model kept up
             without any training, so our answer was: switch now.
           </p>
@@ -41,13 +41,13 @@ function Bar({ name, score, before }: { name: string; score: number; before?: nu
   return (
     <li>
       <p className="flex items-baseline justify-between gap-6">
-        <span className="text-[17px] leading-6 text-pretty">
+        <span className="text-[16px] leading-6 text-pretty">
           {name}
           {before && <span className="text-text/80">, up from {pct(before)}</span>}
         </span>
-        <span className="font-display text-[28px] leading-8 font-bold lining-nums">{pct(score)}</span>
+        <span className="text-[20px] leading-7 font-medium tabular-nums">{pct(score)}</span>
       </p>
-      <div aria-hidden className="mt-2 flex h-4 bg-deep">
+      <div aria-hidden className="mt-2 flex h-3 bg-deep">
         {before && <span className="border-r-4 border-deep bg-small" style={{ width: pct(before) }} />}
         <span className={before ? "bg-small" : "bg-figure"} style={{ width: pct(score - (before ?? 0)) }} />
       </div>

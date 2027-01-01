@@ -4,38 +4,44 @@ import { blank, box, type Picture, stand } from "./pixels";
 import { drawScale } from "./scale";
 import { APP, BIG_MODEL, CROSS, DONE_LETTER, LETTER, SHELF, SMALL_MODEL, SMALL_STEP, TICK } from "./sprites";
 
-export const WEIGHING = { width: 300, height: 76, post: 200 };
+/** The size of the picture and the columns where things stand. `left` and `right` are its outer edges. */
+export const WEIGHING = { width: 404, height: 76, left: 10, shelf: 24, post: 268, big: 302, app: 380, right: 394 };
 const { width, height: floor, post } = WEIGHING;
 
 // Where a small model goes, in columns from the left.
-const AT = { shelf: 24, edge: post - 64, plate: post - 34, post, app: 284 };
+const AT = { shelf: WEIGHING.shelf, edge: post - 64, plate: post - 34, post, app: WEIGHING.app };
 const EMPTY_TILT = 6;
 
 // How many frames each part of a visit takes, and the frame on which each part ends.
+const WALK = 82;
 const HOP = 14;
-const SHOWN = 24; // frames the sign takes to judge after the scale is still
-const WALK = 66;
 const LAND = WALK + HOP;
 const SETTLE = LAND + 40;
-const JUDGE = SETTLE + SHOWN + 12;
+const JUDGE = SETTLE + 36;
 const ENDS = { walk: WALK, land: LAND, settle: SETTLE, judge: JUDGE, down: JUDGE + HOP };
-const LEAVE = { back: WALK, app: 50 };
+const LEAVE = { back: WALK, app: 52 };
 
 // The first visitor is too light and goes back. The second keeps up, and takes its work to the app.
+// Each one sets off early enough to reach the scale just after the one before has left the plate.
+const NEXT = ENDS.down + 16 - WALK;
 const VISITS = [
   { start: 0, keepsUp: false },
-  { start: ENDS.down + LEAVE.back, keepsUp: true },
+  { start: NEXT, keepsUp: true },
 ];
-const LOOP = VISITS[1].start + ENDS.down + 20;
+const LOOP = 2 * NEXT;
 
 /** The page shown before anything moves: a small model that keeps up. */
-export const FIRST_FRAME = VISITS[1].start + ENDS.settle + 4;
+export const FIRST_FRAME = NEXT + ENDS.settle + 4;
 
 const between = (from: number, to: number, share: number) => from + (to - from) * share;
 
 export function weighingScene(frame: number): Picture {
   const picture = blank(width, floor);
-  const visits = VISITS.map((visit) => ({ ...visit, age: (frame - visit.start + LOOP) % LOOP }));
+  // A visit lasts longer than one loop, so the same visitor can still be leaving while it sets off again.
+  const visits = VISITS.flatMap(({ start, keepsUp }) => {
+    const age = (frame - start + LOOP) % LOOP;
+    return [{ age, keepsUp }, { age: age + LOOP, keepsUp }];
+  });
   const weighed = visits.find(({ age }) => age >= ENDS.land && age < ENDS.down);
 
   const tilt = weighed ? tiltAt(weighed.age, weighed.keepsUp) : EMPTY_TILT;
@@ -67,7 +73,7 @@ function drawSign(picture: Picture, beam: number, keepsUp?: boolean) {
 function drawVisitor(picture: Picture, age: number, keepsUp: boolean, plate: number) {
   const place = placeAt(age, keepsUp, plate);
   if (!place) return;
-  const isStepping = place.isWalking && Math.floor(age / 5) % 2 === 1;
+  const isStepping = place.isWalking && Math.floor(age / 4) % 2 === 1;
   const robot = isStepping ? SMALL_STEP : SMALL_MODEL;
   const isGoingBack = !keepsUp && age >= ENDS.judge;
   const feet = Math.round(place.feet) - (isStepping ? 1 : 0);

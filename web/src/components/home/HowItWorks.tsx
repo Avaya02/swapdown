@@ -33,16 +33,16 @@ export function HowItWorks() {
   return (
     <section className="on-paper">
       <div className={`${WRAP} py-20 lg:py-28`}>
-        <Heading>Weighed on your own calls</Heading>
-        <ol className="mt-12 grid xl:[--u:3px] gap-x-6 gap-y-12 lg:grid-cols-3">
+        <Heading lines={["Weighed on", "your own calls"]} />
+        <ol className="mt-12 grid gap-x-6 gap-y-12 lg:grid-cols-3">
           {STEPS.map((step) => (
             <li key={step.title} className="md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-center md:max-lg:gap-x-10">
               <div className="on-ground flex justify-center overflow-hidden pt-12">
                 <PixelArt picture={step.picture} label={step.label} className="shrink-0" />
               </div>
               <div className="pt-6 md:max-lg:pt-0">
-                <h3 className="text-[19px] leading-7 font-medium">{step.title}</h3>
-                <p className="mt-1.5 max-w-[24rem] text-[16px] leading-6 text-pretty text-text/75">{step.text}</p>
+                <h3 className="text-[17px] leading-7 font-medium">{step.title}</h3>
+                <p className="mt-1.5 max-w-[24rem] text-[15px] leading-6 text-pretty text-text/80">{step.text}</p>
               </div>
             </li>
           ))}
@@ -50,16 +50,16 @@ export function HowItWorks() {
 
         <div className="mt-24 grid gap-x-6 gap-y-10 lg:mt-32 lg:grid-cols-3">
           <div>
-            <Heading>Then you get one answer</Heading>
-            <p className="mt-5 max-w-[22rem] text-[16px] leading-6 text-pretty text-text/75">
+            <Heading lines={["Then you get", "one answer"]} />
+            <p className="mt-5 max-w-[22rem] text-[15px] leading-6 text-pretty text-text/80">
               One for each job, with the scores and the monthly cost behind it. Under 100 questions, you see the scores but no answer.
             </p>
           </div>
           <dl className="lg:col-span-2">
             {ANSWERS.map((answer) => (
               <div key={answer.title} className="grid gap-x-6 gap-y-1 border-t border-text/15 py-6 last:border-b sm:grid-cols-[12rem_1fr] sm:items-baseline">
-                <dt className="font-display text-[28px] leading-8 font-bold tracking-[-0.01em] text-figure">{answer.title}</dt>
-                <dd className="text-[17px] leading-7 text-pretty">{answer.text}</dd>
+                <dt className="text-[17px] leading-7 font-medium text-figure">{answer.title}</dt>
+                <dd className="text-[16px] leading-7 text-pretty text-text/85">{answer.text}</dd>
               </div>
             ))}
           </dl>

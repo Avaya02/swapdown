@@ -22,7 +22,6 @@
   --color-figure: var(--figure);
   --font-sans: var(--font-instrument);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-zilla);
 }
 
 /* The home page. Yellow is the small model, and nothing else. */
@@ -32,7 +31,11 @@
   --color-ink: #101c4a;
   --color-soft: #3d60c6;
   --color-line: #a9bdf3;
-  --color-paper: #fbf3e3;
+  --color-paper: #ede5d6;
+  --color-light: #fbf3e3;
+  /* Between the blue ground and the paper, for the edge where one fades into the other. */
+  --color-dusk: color-mix(in oklab, var(--color-ground) 66%, var(--color-paper));
+  --color-haze: color-mix(in oklab, var(--color-ground) 30%, var(--color-paper));
   --color-small: #ffd166;
 }
 
@@ -40,9 +43,9 @@
 @layer components {
   .on-ground {
     --bg: var(--color-ground);
-    --text: var(--color-paper);
+    --text: var(--color-light);
     --panel: var(--color-deep);
-    --figure: var(--color-paper);
+    --figure: var(--color-light);
   }
   .on-paper {
     --bg: var(--color-paper);

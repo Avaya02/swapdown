@@ -7,7 +7,7 @@ export type Picture = string[][];
 export const INKS: Record<string, string> = {
   b: "var(--figure)", // body
   k: "var(--bg)", // line on a body
-  e: "var(--color-paper)", // eye
+  e: "var(--color-light)", // eye
   i: "var(--color-ink)",
   d: "var(--color-deep)",
   s: "var(--color-soft)",

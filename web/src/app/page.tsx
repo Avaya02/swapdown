@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Zilla_Slab } from "next/font/google";
 import Link from "next/link";
 import { setupPrompt } from "@/components/app/sendExamples";
+import { Fade } from "@/components/home/Fade";
 import { Hero } from "@/components/home/Hero";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -11,8 +11,6 @@ import type { PromptChoice } from "@/components/home/PromptBox";
 import { RealResult } from "@/components/home/RealResult";
 import { Start } from "@/components/home/Start";
 import { PROMPT_FILE, RECEIVE_URL } from "@/lib/setupPrompt";
-
-const zillaSlab = Zilla_Slab({ variable: "--font-zilla", weight: "700", subsets: ["latin"] });
 
 const SEND: PromptChoice = {
   name: "Send us your calls",
@@ -44,10 +42,11 @@ export default function Home() {
   const hasApp = Boolean(process.env.SWAPDOWN_APP_API_URL);
   const choices = hasApp ? [SEND, KEEP] : [KEEP];
   return (
-    <div className={`${zillaSlab.variable} [--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px] xl:[--u:4px]`}>
+    <div className="[--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px]">
       <main>
         <Hero prompt={choices[0].prompt} hasApp={hasApp} />
         <HowItWorks />
+        <Fade colors={["paper", "haze", "dusk", "ground"]} />
         <RealResult />
         <Start choices={choices} hasApp={hasApp} />
       </main>
