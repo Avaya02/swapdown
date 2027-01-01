@@ -3,13 +3,14 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { countText, useApp, type Comparison, type Job } from "@/lib/app";
+import { countText, useApp, type Comparison, type Job, type LabelOptions } from "@/lib/app";
 import { JobAnswer } from "./JobAnswer";
-import { BackLink, Empty, Loaded, PageTitle, Tabs } from "./parts";
+import { BackLink, Loaded, PageTitle, Tabs } from "./parts";
 import { Runs } from "./Runs";
 import { SideBySide } from "./SideBySide";
 import { HowTested } from "./HowTested";
 import { TrainingData } from "./TrainingData";
+import { UntestedJob } from "./UntestedJob";
 
 export type JobView = "answer" | "sides" | "test" | "training" | "examples";
 
@@ -20,8 +21,10 @@ const VIEWS: { id: JobView; name: string }[] = [
   { id: "training", name: "Training" },
 ];
 
+type JobPageProps = { job: Job; options: LabelOptions; onChecked: () => void };
+
 /** One job: the answer first, then the proof behind it for whoever wants it. */
-export function JobPage({ job }: { job: Job }) {
+export function JobPage({ job, options, onChecked }: JobPageProps) {
   const router = useRouter();
   const wanted = useSearchParams().get("view");
   const comparison = useApp<Comparison>(job.exam_cases ? `/jobs/${job.id}/comparison` : null);
@@ -70,10 +73,7 @@ export function JobPage({ job }: { job: Job }) {
           }}
         </Loaded>
       ) : (
-        <Empty title="Not tested yet">
-          No cheaper model has been compared on this job. We run each comparison with you for now, once enough calls are in and you have said
-          which models may read them.
-        </Empty>
+        <UntestedJob job={job} options={options} onChecked={onChecked} />
       )}
     </>
   );

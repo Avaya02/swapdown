@@ -20,6 +20,7 @@ Next.js App Router, TypeScript and Tailwind. Two public pages: the landing page 
 - The sidebar is beUI's Animated Sidebar (MIT), copied into `src/components/motion/`; ESLint skips three rules there. Our own menu is `src/components/app/Menu.tsx`. Its colour names are in `globals.css`.
 - Build a page from `parts.tsx` (title, card, facts, tabs, empty and loading states), `Table.tsx` and `Answer.tsx` before writing something new. An opened trace or job is `?open=<id>` in the address, and a job's tab is `&view=`, so the browser's back button works.
 - `src/lib/messages.ts` reads saved conversations and tool calls. A later step of an agent shows only what it read that the step before had not.
+- A job nobody tested shows its label instead (`UntestedJob.tsx`). Its button sends calls to another company, so the text above it must always say what is sent and to whom.
 - The setup prompt and code on the Connect page are in `sendExamples.ts`. Run the code samples after changing them: people paste them into their own apps.
 - The Google button shows only when the server has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - `null` in a measurement shows as "not measured", never as zero.

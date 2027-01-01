@@ -85,7 +85,7 @@ The kit outside `jobs/` never imports a job. Only the example agent may, because
 
 A team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
 
-The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All six steps below are built. Next, each with its own yes: a "Compare models" button (API cost), then training from traces (GPU cost).
+The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All six steps below are built. Next, each with its own yes: labels on a real agent's jobs, a "Compare models" button (API cost), then training from traces (GPU cost).
 
 | Step | Build | Done when |
 | --- | --- | --- |
@@ -111,5 +111,6 @@ Customers' data:
 - Calls that share a `run_id` are one trace (`traces.py`). A step name (`step`) makes a job.
 - Received calls are deleted after `keep_days`, or on request. Backups keep them about a week longer.
 - Comparing models sends a customer's calls to those providers, so the customer approves the list first.
+- A job's label ("Worth testing", "Maybe", "Keep the big model") is a model's guess from up to 10 of its calls (`label.py`). They are sent only when someone presses "Check this job", which says who reads them. It never switches or trains anything. After changing its prompt or model, write new made-up jobs and run `swapdown label-check`. On the live server its Gemini key needs billing on, because the free tier may learn from what it is sent.
 - A customer's calls are used only for that customer's model.
 - A short data agreement is signed before the first call arrives.

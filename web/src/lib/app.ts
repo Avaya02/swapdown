@@ -8,6 +8,20 @@ import { dollars, seconds } from "./format";
 
 export type Account = { email: string; workspace_id: string; workspace_name: string; has_password: boolean };
 
+/** A model's guess from a few calls: is a cheaper model worth testing on this job? */
+export type JobLabel = {
+  label: "worth testing" | "maybe" | "keep the big model";
+  what_it_does: string;
+  reason: string;
+  how_to_check: string;
+  read_by: string;
+  calls_read: number;
+  labelled_at: string;
+};
+
+/** reader is who would read the calls, or null when this server can't check jobs. */
+export type LabelOptions = { reader: string | null; min_calls: number; samples: number };
+
 export type Job = {
   id: string;
   name: string;
@@ -17,6 +31,7 @@ export type Job = {
   validation_examples: number;
   training_runs: number;
   exam_cases: number;
+  label: JobLabel | null;
 };
 
 export type TraceSummary = {
