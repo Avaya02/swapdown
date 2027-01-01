@@ -22,29 +22,33 @@ def send(client, trace_id: str) -> None:
 
 
 def saved_calls(client) -> list[dict]:
-    return client.get("/app-api/calls").json()["calls"]
+    traces = client.get("/app-api/traces").json()["traces"]
+    found = []
+    for trace in traces:
+        found += client.get(f"/app-api/traces/{trace['id']}").json()["calls"]
+    return found
 
 
-def test_a_person_can_delete_one_received_call_or_all(database: Database) -> None:
+def test_a_person_can_delete_one_received_trace_or_all(database: Database) -> None:
     client = sign_in(database, "team")
     add_job(database, workspace_of(client), make_job())
     for trace_id in ("one", "two", "three"):
         send(client, trace_id)
     received = [call for call in saved_calls(client) if call["source"] == "received"]
-    path = f"/app-api/calls/{received[0]['id']}"
-    assert client.delete(path).status_code == 204
+    path = f"/app-api/traces/{received[0]['id']}"
+    assert client.delete(path).json() == {"deleted": 1}
     assert client.get(path).status_code == client.delete(path).status_code == 404
     assert client.delete("/app-api/calls").json() == {"deleted": 2}
     assert [call["source"] for call in saved_calls(client)] == ["imported", "imported"]
     imported = saved_calls(client)[0]["id"]
-    assert client.delete(f"/app-api/calls/{imported}").status_code == 404
+    assert client.delete(f"/app-api/traces/{imported}").status_code == 404
 
 
 def test_nobody_can_delete_another_workspaces_call(database: Database) -> None:
     owner, stranger = sign_in(database, "owner"), sign_in(database, "stranger")
     send(owner, "one")
     call_id = saved_calls(owner)[0]["id"]
-    assert stranger.delete(f"/app-api/calls/{call_id}").status_code == 404
+    assert stranger.delete(f"/app-api/traces/{call_id}").status_code == 404
     assert stranger.delete("/app-api/calls").json() == {"deleted": 0}
     assert len(saved_calls(owner)) == 1
 

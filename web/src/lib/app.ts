@@ -8,6 +8,20 @@ import { dollars, seconds } from "./format";
 
 export type Account = { email: string; workspace_id: string; workspace_name: string; has_password: boolean };
 
+/** A model's guess from a few calls: is a cheaper model worth testing on this job? */
+export type JobLabel = {
+  label: "worth testing" | "maybe" | "keep the big model";
+  what_it_does: string;
+  reason: string;
+  how_to_check: string;
+  read_by: string;
+  calls_read: number;
+  labelled_at: string;
+};
+
+/** reader is who would read the calls, or null when this server can't check jobs. */
+export type LabelOptions = { reader: string | null; min_calls: number; samples: number };
+
 export type Job = {
   id: string;
   name: string;
@@ -17,21 +31,41 @@ export type Job = {
   validation_examples: number;
   training_runs: number;
   exam_cases: number;
+  label: JobLabel | null;
 };
 
-export type CallSummary = {
+export type TraceSummary = {
+  id: string;
+  started_at: string;
+  calls: number;
+  models: string[];
+  jobs: string[];
+  latency_ms: number | null;
+  cost_usd: number | null;
+  preview: string;
+};
+
+export type TracePage = {
+  totals: {
+    traces: number;
+    calls: number;
+    mean_latency_ms: number | null;
+    timed_calls: number;
+    cost_usd: number | null;
+    priced_calls: number;
+  };
+  traces: TraceSummary[];
+  models: { model: string; calls: number }[];
+};
+
+export type Call = {
   id: string;
   called_at: string;
   source: "imported" | "received";
   job_name: string | null;
   model: string;
-  preview: string;
-};
-
-export type CallPage = { total: number; calls: CallSummary[]; models: { model: string; calls: number }[] };
-
-export type CallDetail = Omit<CallSummary, "preview"> & {
   trace_id: string;
+  run_id: string | null;
   input: string;
   output: string;
   latency_ms: number | null;
@@ -106,6 +140,7 @@ export type CaseDetail = {
 export type ConnectInfo = {
   address: string;
   key: { last_four: string; created_at: string; last_used_at: string | null } | null;
+  last_call_at: string | null;
   keep_days: number;
 };
 
@@ -184,6 +219,8 @@ export function useApp<T>(path: string | null, version = 0): ApiState<T> {
 export const NOT_MEASURED = "not measured";
 
 export const speedText = (ms: number | null) => (ms === null ? NOT_MEASURED : seconds(ms));
+
+export const tokensText = (count: number | null) => (count === null ? NOT_MEASURED : countText(count));
 
 export const costText = (usd: number | null) => (usd === null ? NOT_MEASURED : dollars(usd));
 

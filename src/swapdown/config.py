@@ -163,6 +163,12 @@ class HostedSettings(BaseModel):
     name_threshold: float = Field(default=0.8, ge=0, le=1)
     # The most a cheaper model's score may trail today's model, even at the bad end of its range.
     max_score_drop: float = Field(default=0.05, ge=0, le=1)
+    # A model name from [models] that says which jobs are worth testing, and its limits.
+    label_model: str = "job-reader"
+    label_samples: int = Field(default=10, ge=1)
+    label_min_calls: int = Field(default=10, ge=1)
+    labels_per_day: int = Field(default=20, ge=1)
+    label_pass_mark: float = Field(default=0.8, ge=0, le=1)
 
 
 class Config(BaseModel):

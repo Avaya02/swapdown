@@ -24,7 +24,11 @@ class GeminiClient:
         self.settings = settings
         # Tests pass in a fake SDK client, so no key or network is needed.
         self.sdk_client = sdk_client or genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(retry_options=RETRY_OPTIONS)
+            api_key=api_key,
+            # The SDK waits for ever unless told otherwise, and counts in milliseconds.
+            http_options=types.HttpOptions(
+                retry_options=RETRY_OPTIONS, timeout=round(settings.timeout_seconds * 1000)
+            ),
         )
 
     def build_config(self, system_prompt: str) -> types.GenerateContentConfig:

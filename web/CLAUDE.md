@@ -16,9 +16,12 @@ Next.js App Router, TypeScript and Tailwind. Two public pages: the landing page 
 
 - They exist only when `SWAPDOWN_APP_API_URL` is set. Without it, `/login`, `/signup` and `/app` are a 404 and the header has no "Log in". On Vercel it goes with `SWAPDOWN_PROXY_SECRET`, and both must be set before the build.
 - The browser calls `/app-api/...` on this same site and `src/proxy.ts` passes it on, so the login cookie needs no cross-site rules. Use `useApp` and `callApp` from `src/lib/app.ts`. A 401 sends the visitor to `/login?next=…` and back afterwards.
-- Avaya wants them sober, organised and readable, with no decoration and no motion beyond the sidebar folding.
+- Avaya wants them sober, organised and readable, with no decoration and no motion beyond the sidebar folding. Each page answers one question: Traces (what did my app ask?), Jobs (can a cheaper model do it?), Connect (how do I send calls?). On a job, the answer comes first and the proof is behind its tabs.
 - The sidebar is beUI's Animated Sidebar (MIT), copied into `src/components/motion/`; ESLint skips three rules there. Our own menu is `src/components/app/Menu.tsx`. Its colour names are in `globals.css`.
-- Build a page from `parts.tsx` (title, card, facts, tabs, empty and loading states), `Table.tsx` and `Answer.tsx` before writing something new. An opened row is `?open=<id>` in the address, so the browser's back button works.
+- Build a page from `parts.tsx` (title, card, facts, tabs, empty and loading states), `Table.tsx` and `Answer.tsx` before writing something new. An opened trace or job is `?open=<id>` in the address, and a job's tab is `&view=`, so the browser's back button works.
+- `src/lib/messages.ts` reads saved conversations and tool calls. A later step of an agent shows only what it read that the step before had not.
+- A job nobody tested shows its label instead (`UntestedJob.tsx`). Its button sends calls to another company, so the text above it must always say what is sent and to whom.
+- The setup prompt and code on the Connect page are in `sendExamples.ts`. Run the code samples after changing them: people paste them into their own apps.
 - The Google button shows only when the server has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - `null` in a measurement shows as "not measured", never as zero.
 - Run them with `npx next dev -H localhost`: without `-H`, everyone on the same Wi-Fi can open the login page.

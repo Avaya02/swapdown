@@ -9,15 +9,19 @@ from psycopg import Connection
 from psycopg.rows import DictRow
 
 from swapdown.hosted.database import Database, enter_workspace
+from swapdown.hosted.traces import TRACE_KEY
 
 SECONDS_PER_HOUR = 3600
 logger = logging.getLogger(__name__)
 
 
-def delete_call(connection: Connection[DictRow], call_id: UUID) -> bool:
-    """Delete one received call. False when this workspace has no such received call."""
-    query = "DELETE FROM calls WHERE id = %s AND source = 'received'"
-    return connection.execute(query, [call_id]).rowcount == 1
+def delete_trace(connection: Connection[DictRow], call_id: UUID) -> int:
+    """Delete the received calls of the trace this call is in, and return how many there were."""
+    query = f"""
+        DELETE FROM calls WHERE source = 'received'
+        AND {TRACE_KEY} = (SELECT {TRACE_KEY} FROM calls WHERE id = %s)
+    """
+    return connection.execute(query, [call_id]).rowcount
 
 
 def delete_received(connection: Connection[DictRow], older_than_days: int = 0) -> int:

@@ -35,7 +35,7 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-type CardProps = { title: string; note?: ReactNode; action?: ReactNode; flush?: boolean; className?: string; children: ReactNode };
+type CardProps = { title: string; note?: ReactNode; action?: ReactNode; flush?: boolean; className?: string; children?: ReactNode };
 
 /** One titled block of a page. flush lets a table or list reach its edges. */
 export function Card({ title, note, action, flush = false, className = "", children }: CardProps) {
@@ -52,7 +52,7 @@ export function Card({ title, note, action, flush = false, className = "", child
         {/* The margin keeps every header as tall as its title, with or without tabs. */}
         {action && <div className="-my-[7px] flex max-w-full">{action}</div>}
       </div>
-      <div className={flush ? "border-t border-white/10" : "px-5 pb-5"}>{children}</div>
+      {children && <div className={flush ? "border-t border-white/10" : "px-5 pb-5"}>{children}</div>}
     </section>
   );
 }

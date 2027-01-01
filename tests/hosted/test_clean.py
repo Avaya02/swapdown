@@ -72,3 +72,15 @@ def test_an_id_with_a_personal_detail_becomes_a_new_one() -> None:
     call = NewCall(trace_id="9876543210", model="m", input="a", output="b")
     ids = {clean_call(call, find_asha).trace_id for _ in range(2)}
     assert len(ids) == 2 and "9876543210" not in ids
+
+
+def test_a_run_id_with_a_personal_detail_is_not_kept() -> None:
+    call = NewCall(run_id="chat of asha@example.com", model="m", input="a", output="b")
+    assert clean_call(call, find_asha).run_id is None
+
+
+def test_a_random_id_whose_digits_look_like_a_phone_number_is_kept() -> None:
+    random_id = "4d234f49-2071-4456-8832-46816b40887b"
+    call = NewCall(trace_id=random_id, run_id=random_id, model="m", input="a", output="b")
+    cleaned = clean_call(call, find_asha)
+    assert (cleaned.trace_id, cleaned.run_id) == (random_id, random_id)

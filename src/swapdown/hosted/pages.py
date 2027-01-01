@@ -5,16 +5,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 
-from swapdown.hosted import calls, comparison, deletion, jobs
+from swapdown.hosted import comparison, deletion, jobs, traces
 from swapdown.hosted.database import enter_workspace
 from swapdown.hosted.exam_schemas import CaseDetail, CaseSummary, Comparison, RunDetail
 from swapdown.hosted.schemas import (
-    CallDetail,
-    CallPage,
     DeletedCalls,
     ExamplePage,
     JobSummary,
     Split,
+    TraceDetail,
+    TraceFilter,
+    TracePage,
 )
 from swapdown.hosted.state import SignedIn, State
 from swapdown.schemas import ChatExample
@@ -31,35 +32,42 @@ def list_jobs(account: SignedIn, state: State) -> list[JobSummary]:
         return jobs.list_jobs(connection)
 
 
-@routes.get("/calls")
-def list_calls(
-    account: SignedIn, state: State, model: str = "", search: str = "", page: PageNumber = 0
-) -> CallPage:
-    """One page of calls, newest first."""
+@routes.get("/traces")
+def list_traces(
+    account: SignedIn,
+    state: State,
+    model: str = "",
+    search: str = "",
+    job_id: UUID | None = None,
+    page: PageNumber = 0,
+) -> TracePage:
+    """One page of traces, newest first."""
+    wanted = TraceFilter(model=model, search=search.strip(), job_id=job_id, page=page)
     with state.database.workspaces.connection() as connection:
         enter_workspace(connection, account.workspace_id)
-        return calls.list_calls(connection, model, search.strip(), page)
+        return traces.list_traces(connection, wanted)
 
 
-@routes.get("/calls/{call_id}")
-def read_call(call_id: UUID, account: SignedIn, state: State) -> CallDetail:
-    """One call in full."""
+@routes.get("/traces/{call_id}")
+def read_trace(call_id: UUID, account: SignedIn, state: State) -> TraceDetail:
+    """The whole trace one call belongs to."""
     with state.database.workspaces.connection() as connection:
         enter_workspace(connection, account.workspace_id)
-        call = calls.get_call(connection, call_id)
-    if call is None:
-        raise HTTPException(404, "No such call.")
-    return call
+        trace = traces.get_trace(connection, call_id)
+    if trace is None:
+        raise HTTPException(404, "No such trace.")
+    return trace
 
 
-@routes.delete("/calls/{call_id}", status_code=204)
-def delete_call(call_id: UUID, account: SignedIn, state: State) -> None:
-    """Delete one call that was sent with the key."""
+@routes.delete("/traces/{call_id}")
+def delete_trace(call_id: UUID, account: SignedIn, state: State) -> DeletedCalls:
+    """Delete the whole trace one call belongs to, if it was sent with the key."""
     with state.database.workspaces.connection() as connection:
         enter_workspace(connection, account.workspace_id)
-        is_deleted = deletion.delete_call(connection, call_id)
-    if not is_deleted:
-        raise HTTPException(404, "No such received call.")
+        deleted = deletion.delete_trace(connection, call_id)
+    if not deleted:
+        raise HTTPException(404, "No such received trace.")
+    return DeletedCalls(deleted=deleted)
 
 
 @routes.delete("/calls")

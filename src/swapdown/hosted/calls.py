@@ -1,5 +1,6 @@
-"""A workspace's calls: save new copies, list them, open one."""
+"""Save copies of a workspace's calls. Reading them is in traces.py."""
 
+from datetime import datetime
 from uuid import UUID
 
 from psycopg import Connection
@@ -7,10 +8,9 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Json
 
 from swapdown.calls import LogRow
-from swapdown.hosted.schemas import CallDetail, CallPage, CallSummary, ModelCount, NewCall
+from swapdown.hosted.schemas import NewCall
 from swapdown.messages import readable_messages, tool_names
 
-PAGE_SIZE = 50
 MEASUREMENTS = ["latency_ms", "input_tokens", "output_tokens", "cost_usd"]
 
 
@@ -23,6 +23,7 @@ def read_log_row(row: LogRow) -> NewCall:
         metadata["tools"] = tool_names(row.tools)
     return NewCall(
         trace_id=row.trace_id,
+        run_id=row.run_id or None,
         called_at=row.created_at,
         model=row.model,
         input=readable_messages(row.messages) if row.messages else row.input,
@@ -51,11 +52,11 @@ def save_calls(
     with connection.cursor() as cursor:
         cursor.executemany(
             """
-            INSERT INTO calls (source, job_id, trace_id, called_at, model, input, output,
+            INSERT INTO calls (source, job_id, trace_id, run_id, called_at, model, input, output,
                 latency_ms, input_tokens, output_tokens, cost_usd, metadata, size_bytes)
-            VALUES (%(source)s, %(job_id)s, %(trace_id)s, %(called_at)s, %(model)s, %(input)s,
-                %(output)s, %(latency_ms)s, %(input_tokens)s, %(output_tokens)s, %(cost_usd)s,
-                %(metadata)s, %(size_bytes)s)
+            VALUES (%(source)s, %(job_id)s, %(trace_id)s, %(run_id)s, %(called_at)s, %(model)s,
+                %(input)s, %(output)s, %(latency_ms)s, %(input_tokens)s, %(output_tokens)s,
+                %(cost_usd)s, %(metadata)s, %(size_bytes)s)
             ON CONFLICT DO NOTHING
             """,
             rows,
@@ -70,45 +71,7 @@ def receive_call(connection: Connection[DictRow], call: NewCall) -> bool:
     return save_calls(connection, [call], "received", job_id) == 1
 
 
-def list_calls(connection: Connection[DictRow], model: str, search: str, page: int) -> CallPage:
-    """One page of calls, newest first. An empty model or search matches every call."""
-    filters = {"model": model, "search": search, "size": PAGE_SIZE, "skip": page * PAGE_SIZE}
-    # strpos finds plain text, so a % or _ in the search has no special meaning.
-    matching = """
-        FROM calls LEFT JOIN jobs ON jobs.id = calls.job_id
-        WHERE (%(model)s = '' OR calls.model = %(model)s)
-        AND (%(search)s = '' OR strpos(lower(calls.input), lower(%(search)s)) > 0
-            OR strpos(lower(calls.output), lower(%(search)s)) > 0)
-    """
-    total = connection.execute(f"SELECT count(*) AS calls {matching}", filters).fetchone()
-    rows = connection.execute(
-        f"""
-        SELECT calls.id, calls.called_at, calls.source, calls.model, jobs.name AS job_name,
-            preview(calls.input) AS preview
-        {matching}
-        ORDER BY calls.called_at DESC, calls.id LIMIT %(size)s OFFSET %(skip)s
-        """,
-        filters,
-    )
-    models = connection.execute(
-        "SELECT model, count(*) AS calls FROM calls GROUP BY model ORDER BY count(*) DESC, model"
-    )
-    return CallPage(
-        total=total["calls"],
-        calls=[CallSummary.model_validate(row) for row in rows],
-        models=[ModelCount.model_validate(row) for row in models],
-    )
-
-
-def get_call(connection: Connection[DictRow], call_id: UUID) -> CallDetail | None:
-    """One call in full, or None when this workspace has no such call."""
-    row = connection.execute(
-        """
-        SELECT calls.id, calls.source, jobs.name AS job_name, trace_id, called_at, model, input,
-            output, latency_ms, input_tokens, output_tokens, cost_usd, metadata
-        FROM calls LEFT JOIN jobs ON jobs.id = calls.job_id
-        WHERE calls.id = %s
-        """,
-        [call_id],
-    ).fetchone()
-    return CallDetail.model_validate(row) if row else None
+def last_received(connection: Connection[DictRow]) -> datetime | None:
+    """When the newest copy sent with the key arrived, or None before the first."""
+    query = "SELECT max(saved_at) AS saved_at FROM calls WHERE source = 'received'"
+    return connection.execute(query).fetchone()["saved_at"]

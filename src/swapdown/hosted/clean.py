@@ -10,6 +10,7 @@ from swapdown.hosted.schemas import NewCall
 from swapdown.schemas import StrictModel, new_trace_id
 
 FindNames = Callable[[str], set[str]]
+UUID_SHAPE = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
 def texts_in(value: JsonValue) -> set[str]:
@@ -49,8 +50,18 @@ def clean[Data: StrictModel](data: Data, find_names: FindNames) -> Data:
     return type(data).model_validate(fields)
 
 
+def is_random_id(text: str | None) -> bool:
+    """Whether this is a UUID. It holds no details, though its digits can look like a phone's."""
+    return text is not None and UUID_SHAPE.fullmatch(text) is not None
+
+
 def clean_call(call: NewCall, find_names: FindNames) -> NewCall:
-    """A received call without personal details. An id that holds one is replaced by a new id."""
+    """A received call without personal details. An id that holds one is not kept."""
+    ids = {"trace_id": call.trace_id, "run_id": call.run_id}
+    random_ids = {name: value for name, value in ids.items() if is_random_id(value)}
     if redact(call.trace_id) != call.trace_id:
         call = call.model_copy(update={"trace_id": new_trace_id()})
-    return clean(call, find_names)
+    if call.run_id and redact(call.run_id) != call.run_id:
+        # Cleaned ids of two people could become the same text, and join their traces.
+        call = call.model_copy(update={"run_id": None})
+    return clean(call, find_names).model_copy(update=random_ids)

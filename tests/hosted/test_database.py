@@ -4,6 +4,8 @@ import psycopg
 import pytest
 
 from swapdown.hosted.database import Database, enter_workspace, migrate
+from swapdown.hosted.label_schemas import LabelReply
+from swapdown.hosted.label_store import save_label
 
 from .samples import add_job, add_workspace, make_job
 
@@ -23,9 +25,13 @@ def count(connection: psycopg.Connection, table: str) -> int:
 def test_a_workspace_sees_its_own_rows_and_none_of_anothers(database: Database) -> None:
     first = add_workspace(database, "first")
     second = add_workspace(database, "second")
-    add_job(database, first, make_job())
+    job_id = add_job(database, first, make_job())
+    reply = LabelReply(what_it_does="Sorts.", reason="Short list.", label="maybe", how_to_check="")
+    with database.workspaces.connection() as connection:
+        enter_workspace(connection, first)
+        save_label(connection, job_id, reply, "Tiny", 2, 0.001)
     tables = workspace_tables(database)
-    assert len(tables) == 8
+    assert len(tables) == 9
     for table in tables:
         with database.workspaces.connection() as connection:
             enter_workspace(connection, first)

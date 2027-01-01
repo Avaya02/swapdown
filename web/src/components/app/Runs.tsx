@@ -1,28 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { countText, NOT_MEASURED, pointsText, useApp, type TrainingRun } from "@/lib/app";
+import { countText, NOT_MEASURED, pointsText, useApp, type Job, type TrainingRun } from "@/lib/app";
 import { pct, shortDate } from "@/lib/format";
 import { LearningCurve } from "../results/LearningCurve";
-import { Card, Empty, Facts, Loaded, PageTitle } from "./parts";
-import { useJob } from "./Shell";
+import { Card, Empty, Facts, Loaded, QUIET_BUTTON } from "./parts";
 import { Cell, Head, ROW, Table } from "./Table";
 
-export function Runs() {
-  const job = useJob();
-  const state = useApp<TrainingRun[]>(job && `/jobs/${job.id}/runs`);
-  const nothing = <Empty title="No model trained yet">When one is, this page shows how it learned and what it cost.</Empty>;
+/** How the small models for this job were trained, and what they learned from. */
+export function Runs({ job, onExamples }: { job: Job; onExamples: () => void }) {
+  const state = useApp<TrainingRun[]>(`/jobs/${job.id}/runs`);
+  const examples = job.train_examples + job.validation_examples;
   return (
-    <>
-      <PageTitle title="Training">Each small model trained for this job: how much it improved, how it learned, and what that cost.</PageTitle>
-      {job ? (
-        <Loaded state={state} empty="No model trained yet">
-          {(runs) => (runs.length ? <RunPicker runs={runs} /> : nothing)}
-        </Loaded>
-      ) : (
-        nothing
+    <div className="space-y-6">
+      <Loaded state={state} empty="No model trained yet">
+        {(runs) => (runs.length ? <RunPicker runs={runs} /> : <Empty title="No model trained yet" />)}
+      </Loaded>
+      {examples > 0 && (
+        <Card
+          title="What it learned from"
+          note={`${countText(examples)} checked examples. No test question is among them.`}
+          action={
+            <button type="button" className={QUIET_BUTTON} onClick={onExamples}>
+              See the examples
+            </button>
+          }
+        />
       )}
-    </>
+    </div>
   );
 }
 
@@ -31,7 +36,7 @@ function RunPicker({ runs }: { runs: TrainingRun[] }) {
   const open = runs.find((run) => run.name === openName) ?? runs[0];
   return (
     <div className="space-y-6">
-      <Card title="Trained models" note="Scores are on the same exam, before and after training. Pick one to see its details." flush>
+      <Card title="Trained models" note="Scores are on the same test, before and after training. Pick one to see its details." flush>
         <Table minWidth="min-w-[44rem]">
           <thead>
             <tr>
@@ -97,7 +102,7 @@ function RunDetail({ run }: { run: TrainingRun }) {
             rows={[
               ["Trained on", shortDate(run.created_at)],
               ["Training", `${run.minutes.toFixed(1)} min, $${run.cost_usd.toFixed(2)}`],
-              ["With both exams", sessionText(run)],
+              ["With both tests", sessionText(run)],
               ["To learn from", countText(run.train_examples)],
               ["Kept aside", countText(run.validation_examples)],
             ]}

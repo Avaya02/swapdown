@@ -59,7 +59,7 @@ def test_misspelled_key_raises(tmp_path: Path) -> None:
 
 def test_unknown_model_name_lists_known_names() -> None:
     config = load_config(REPO_CONFIG_PATH)
-    with pytest.raises(ConfigError, match="Known models: gemini, qwen-2b, qwen-9b"):
+    with pytest.raises(ConfigError, match="Known models: gemini, job-reader, qwen-2b, qwen-9b"):
         config.get_model("gpt-5")
 
 
