@@ -5,9 +5,11 @@
 Next.js App Router, TypeScript and Tailwind. Two public pages: the landing page (`/`) and the result on real data (`/results`). The hosted app's pages are under `/app`, behind the login at `/login`. New people sign up at `/signup`.
 
 - Check with `npm run lint && npm run build`, then look at the page at phone, tablet and desktop width.
-- Avaya wants only real data on the site (2026-12-30): no invoices, no made-up examples, no live demo. The order of the landing page: hero, the real result, how a job changes hands, when an answer fails, start. Details belong on `/results`.
+- Avaya wants only real data on the site (2026-12-30): no invoices, no made-up examples, no live demo. The order of the landing page: hero with the setup prompt, how it works, the three answers, the real result, start. Details belong on `/results`.
 - Few numbers, and only real ones from `src/lib/training-run.json`. The text behind them belongs to a company, so it is never shown.
-- The site is dark only. Use the colours and easing defined in `src/app/globals.css`; don't add new ones in a component.
+- The landing page is blue and cream, and the other pages are dark. Use the colours defined in `src/app/globals.css`, named by their role; don't add new ones in a component. Yellow is the small model, and nothing else. The landing page has square corners, few and small words, and one thing that moves: the scale at the top. Where blue meets cream, `Fade.tsx` breaks one colour up into the other. Its first screen holds only the headline, one line, the prompt and the scale: everything about the two prompts is in the start section.
+- Its pictures are drawn in `src/components/home/`: `sprites.ts` has one letter per pixel, `scenes.ts` puts the still pictures together, and `PixelArt.tsx` turns them into SVG. The moving one is a flip book: `weighingScene.ts` draws any frame, and `Weighing.tsx` plays them while the picture is on screen. It stands still for people who ask for less motion. Every heading there is drawn too: `lettering.ts` holds only the letters they need, so new words may need a new letter. A drawn pixel is `--u` wide, one size per section, so never scale one picture alone.
+- Its words repeat three limits from `swapdown.toml`: 120 questions, no answer under 100, and calls deleted after 30 days. Change both together.
 - Every view that loads data needs a loading, an empty and an error state. Respect reduced motion.
 - Never show a button for something that doesn't exist yet.
 - The public pages call no server. The router's demo API still exists in the kit, but the site does not use it.
