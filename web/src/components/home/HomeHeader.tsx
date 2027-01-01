@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoIcon } from "@/components/Icons";
+import { GitHubIcon, LogoIcon } from "@/components/Icons";
 import { REPO_URL } from "@/components/SiteHeader";
 import { WRAP } from "./parts";
 
@@ -16,15 +16,15 @@ export function HomeHeader({ hasApp }: { hasApp: boolean }) {
         <Link href="/results" className={`${LINK} hidden sm:block`}>
           Results
         </Link>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className={`${LINK} hidden sm:block`}>
-          GitHub
-        </a>
         {/* A site built without the app has nothing to log in to. */}
         {hasApp && (
-          <Link href="/login" className={LINK}>
+          <Link href="/login" className={`${LINK} max-[359px]:hidden`}>
             Log in
           </Link>
         )}
+        <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className={`${LINK} hidden sm:block`}>
+          <GitHubIcon className="size-6" />
+        </a>
         <Link
           href={hasApp ? "/signup" : "#start"}
           className="border border-text/50 px-3 py-2 font-medium whitespace-nowrap transition-colors hover:border-text sm:px-5"

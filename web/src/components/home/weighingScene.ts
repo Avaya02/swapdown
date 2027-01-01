@@ -4,18 +4,22 @@ import { blank, box, type Picture, stand } from "./pixels";
 import { drawScale } from "./scale";
 import { APP, BIG_MODEL, CROSS, DONE_LETTER, LETTER, SHELF, SMALL_MODEL, SMALL_STEP, TICK } from "./sprites";
 
-export const WEIGHING = { width: 300, height: 76, post: 150 };
+export const WEIGHING = { width: 300, height: 76, post: 200 };
 const { width, height: floor, post } = WEIGHING;
 
 // Where a small model goes, in columns from the left.
-const AT = { shelf: 24, edge: 86, plate: post - 34, post, app: 276 };
+const AT = { shelf: 24, edge: post - 64, plate: post - 34, post, app: 284 };
 const EMPTY_TILT = 6;
 
 // How many frames each part of a visit takes, and the frame on which each part ends.
 const HOP = 14;
 const SHOWN = 24; // frames the sign takes to judge after the scale is still
-const ENDS = { walk: 44, land: 58, settle: 98, judge: 98 + SHOWN + 12, down: 98 + SHOWN + 12 + HOP };
-const LEAVE = { back: 44, app: 90 };
+const WALK = 66;
+const LAND = WALK + HOP;
+const SETTLE = LAND + 40;
+const JUDGE = SETTLE + SHOWN + 12;
+const ENDS = { walk: WALK, land: LAND, settle: SETTLE, judge: JUDGE, down: JUDGE + HOP };
+const LEAVE = { back: WALK, app: 50 };
 
 // The first visitor is too light and goes back. The second keeps up, and takes its work to the app.
 const VISITS = [

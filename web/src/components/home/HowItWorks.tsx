@@ -34,7 +34,7 @@ export function HowItWorks() {
     <section className="on-paper">
       <div className={`${WRAP} py-20 lg:py-28`}>
         <Heading>Weighed on your own calls</Heading>
-        <ol className="mt-12 grid gap-x-6 gap-y-12 lg:grid-cols-3">
+        <ol className="mt-12 grid xl:[--u:3px] gap-x-6 gap-y-12 lg:grid-cols-3">
           {STEPS.map((step) => (
             <li key={step.title} className="md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-center md:max-lg:gap-x-10">
               <div className="on-ground flex justify-center overflow-hidden pt-12">

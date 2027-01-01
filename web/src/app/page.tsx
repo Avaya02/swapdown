@@ -44,9 +44,9 @@ export default function Home() {
   const hasApp = Boolean(process.env.SWAPDOWN_APP_API_URL);
   const choices = hasApp ? [SEND, KEEP] : [KEEP];
   return (
-    <div className={`${zillaSlab.variable} [--u:2px] min-[360px]:[--u:2.5px] min-[420px]:[--u:3px]`}>
+    <div className={`${zillaSlab.variable} [--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px] xl:[--u:4px]`}>
       <main>
-        <Hero choices={choices} hasApp={hasApp} />
+        <Hero prompt={choices[0].prompt} hasApp={hasApp} />
         <HowItWorks />
         <RealResult />
         <Start choices={choices} hasApp={hasApp} />
