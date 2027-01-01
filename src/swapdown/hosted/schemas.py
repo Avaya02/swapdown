@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from swapdown.hosted.label_schemas import JobLabel
 from swapdown.schemas import StrictModel, new_trace_id, utc_now
 
 Split = Literal["train", "validation"]
@@ -191,6 +192,8 @@ class JobSummary(StrictModel):
     validation_examples: int
     training_runs: int
     exam_cases: int
+    # None until someone agrees to have its calls read.
+    label: JobLabel | None
 
 
 class ExampleSummary(StrictModel):

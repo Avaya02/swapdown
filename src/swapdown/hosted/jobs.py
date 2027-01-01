@@ -24,7 +24,11 @@ def list_jobs(connection: Connection[DictRow]) -> list[JobSummary]:
                 WHERE job_id = jobs.id AND split = 'validation') AS validation_examples,
             (SELECT count(*) FROM training_runs WHERE job_id = jobs.id) AS training_runs,
             (SELECT count(*) FROM exam_cases JOIN exams ON exams.id = exam_cases.exam_id
-                WHERE exams.job_id = jobs.id) AS exam_cases
+                WHERE exams.job_id = jobs.id) AS exam_cases,
+            (SELECT to_json(newest) FROM (
+                SELECT what_it_does, reason, label, how_to_check, read_by, calls_read, labelled_at
+                FROM job_labels WHERE job_id = jobs.id ORDER BY labelled_at DESC LIMIT 1
+            ) AS newest) AS label
         FROM jobs ORDER BY calls DESC, name
         """
     )

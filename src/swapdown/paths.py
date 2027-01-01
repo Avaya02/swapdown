@@ -53,6 +53,11 @@ def evals_dir(config: Config) -> Path:
     return config.pipeline.data_dir / "evals"
 
 
+def label_checks_dir(config: Config) -> Path:
+    """Every run of the label check, one file each."""
+    return config.pipeline.runs_dir / "label-checks"
+
+
 def exam_score_path(config: Config, model_name: str) -> Path:
     """One model's score on the held-out layouts: a row of the report card."""
     return config.pipeline.runs_dir / "scores" / f"{model_name}.json"

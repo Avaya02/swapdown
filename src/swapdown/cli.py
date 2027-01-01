@@ -14,6 +14,7 @@ from swapdown.commands.data import (
 from swapdown.commands.demo import demo_export
 from swapdown.commands.hosted import app_command, invite_command
 from swapdown.commands.improve import improve_command
+from swapdown.commands.label_check import label_check_command
 from swapdown.commands.mining import mine_command
 from swapdown.commands.router import replay_command, serve
 from swapdown.commands.scan import scan_command
@@ -57,3 +58,4 @@ app.command("improve", rich_help_panel=LOOP)(improve_command)
 
 app.command("app", rich_help_panel=HOSTED)(app_command)
 app.command("invite", rich_help_panel=HOSTED)(invite_command)
+app.command("label-check", rich_help_panel=HOSTED)(label_check_command)

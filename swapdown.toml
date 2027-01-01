@@ -26,6 +26,15 @@ base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
 input_usd_per_million = 0.25
 output_usd_per_million = 1.50
 
+# Reads a few calls of a hosted job and says whether a cheaper model is worth testing on it. Its
+# answers are only shown to people, never trained on. The app shows this label to customers.
+[models.job-reader]
+label = "Google's Gemini 3.1 Flash-Lite"
+provider = "gemini"
+model_id = "gemini-3.1-flash-lite"
+input_usd_per_million = 0.25
+output_usd_per_million = 1.50
+
 # The student after training: the fine-tuned GGUF imported into Ollama as this name.
 [models.student]
 label = "Student after training"
@@ -186,3 +195,13 @@ name_threshold = 0.8
 # range. The exam must also hold at least min_exam_size cases. Set on 2026-12-29, after the first
 # job's results were in, so it has not yet judged a result nobody had seen.
 max_score_drop = 0.05
+# The model that labels jobs, and how many of a job's calls it reads, once someone agrees.
+label_model = "job-reader"
+label_samples = 10
+# A job with fewer calls than this gets no label.
+label_min_calls = 10
+# Labels one workspace may ask for each day. Each costs about half a cent.
+labels_per_day = 20
+# Share of the made-up jobs in label_cases.json the model must label right (swapdown label-check).
+# Set on 2027-01-01, before the first run.
+label_pass_mark = 0.8

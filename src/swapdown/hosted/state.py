@@ -14,6 +14,7 @@ from swapdown.hosted.clean import FindNames
 from swapdown.hosted.database import Database
 from swapdown.hosted.google import GoogleLogin
 from swapdown.hosted.schemas import Account
+from swapdown.models.base import ModelClient
 from swapdown.router.demo import RateLimiter
 
 SESSION_COOKIE = "swapdown_session"
@@ -35,8 +36,11 @@ class HostedState:
     email_limiter: RateLimiter
     visitor_limiter: RateLimiter
     call_limiter: RateLimiter
+    label_limiter: RateLimiter
     # None when Google login is not set up.
     google: GoogleLogin | None = None
+    # None when there is no key for the model that labels jobs.
+    job_reader: ModelClient | None = None
     room: threading.Semaphore = field(default_factory=lambda: threading.Semaphore(CALLS_AT_ONCE))
 
 

@@ -16,6 +16,8 @@ from swapdown.hosted.database import Database, migrate
 from swapdown.hosted.deletion import keep_deleting
 from swapdown.hosted.google import GoogleLogin
 from swapdown.hosted.names import load_name_finder
+from swapdown.models.base import ModelClient
+from swapdown.models.factory import build_client
 
 DATABASE_HINT = "Is Postgres running? Make the database with: createdb swapdown_app"
 
@@ -54,6 +56,15 @@ def open_google(site_address: str) -> GoogleLogin | None:
     return GoogleLogin(client_id, client_secret, site_address.rstrip("/"))
 
 
+def open_job_reader(config: Config) -> ModelClient | None:
+    """The model that labels jobs, or None when its key is not filled in."""
+    try:
+        return build_client(config.hosted.label_model, config)
+    except ConfigError as error:
+        console.print(f"Job labels: off. {error}", markup=False)
+        return None
+
+
 def app_command(
     port: int = 8100,
     public_address: Annotated[
@@ -79,10 +90,11 @@ def app_command(
     threading.Thread(target=keep_deleting, args=deleting, daemon=True).start()
     google = open_google(site_address)
     console.print(f"Google login: {'on' if google else 'off, no GOOGLE_CLIENT_ID'}.")
+    job_reader = open_job_reader(config)
     console.print(f"Serving the app's API on {public_address or f'http://localhost:{port}'}.")
     try:
         uvicorn.run(
-            create_app(config, database, find_names, proxy_secret, google),
+            create_app(config, database, find_names, proxy_secret, google, job_reader),
             host="0.0.0.0" if public_address else "127.0.0.1",
             port=port,
             # Addresses hold what people searched for in their calls, so they are not logged.
