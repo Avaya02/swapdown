@@ -8,11 +8,12 @@ const stroke = {
   strokeLinejoin: "round" as const,
 };
 
+/** The big model's card, and the small one that takes over. */
 export function LogoIcon({ className = "size-6" }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <rect x="3.5" y="3.5" width="11" height="14" rx="1.5" {...stroke} />
-      <rect x="9.5" y="6.5" width="11" height="14" rx="1.5" fill="currentColor" />
+    <svg viewBox="0 0 12 12" shapeRendering="crispEdges" className={className} aria-hidden>
+      <rect width="7" height="9" fill="currentColor" />
+      <rect x="8" y="7" width="4" height="5" className="fill-apricot" />
     </svg>
   );
 }

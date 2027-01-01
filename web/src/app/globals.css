@@ -19,9 +19,46 @@
   --color-border: rgb(255 255 255 / 0.1);
   --color-ring: var(--text);
   --color-accent: #7ca6f5;
-  --ease-swap: cubic-bezier(0.16, 1, 0.3, 1);
+  --color-figure: var(--figure);
   --font-sans: var(--font-instrument);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-zilla);
+}
+
+/* The home page. Apricot is the small model, and nothing else. */
+@theme static {
+  --color-plum: #4a1942;
+  --color-deep: #2e0d29;
+  --color-ink: #1d0719;
+  --color-soft: #6a2b60;
+  --color-lilac: #d9a5cf;
+  --color-cream: #f6ecdf;
+  --color-apricot: #ff9a5c;
+}
+
+/* Its sections change between two grounds. Text, panels and drawings follow. */
+@layer components {
+  .on-plum {
+    --bg: var(--color-plum);
+    --text: var(--color-cream);
+    --panel: var(--color-deep);
+    --figure: var(--color-cream);
+  }
+  .on-cream {
+    --bg: var(--color-cream);
+    --text: var(--color-ink);
+    --figure: var(--color-plum);
+  }
+  .on-plum,
+  .on-cream {
+    background: var(--bg);
+    color: var(--text);
+  }
+}
+
+/* What shows when someone scrolls past the top of the home page. */
+body:has(.on-plum) {
+  background: var(--color-plum);
 }
 
 html {
@@ -49,64 +86,8 @@ body {
   outline-offset: 3px;
 }
 
-/* A highlighter stroke: the colour is drawn from left to right, across line breaks. */
-.mark {
-  --ink: transparent;
-  color: inherit;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / 0% 100%;
-  border-radius: 3px;
-  padding-block: 2px;
-  transition:
-    background-size 900ms var(--ease-swap),
-    color 400ms;
-}
-
-.mark-right {
-  --ink: rgb(110 231 183 / 0.2);
-  color: var(--text);
-  background-size: 100% 100%;
-}
-
-.mark-wrong {
-  --ink: rgb(253 164 175 / 0.24);
-  color: var(--text);
-  background-size: 100% 100%;
-}
-
-.mark-pointed {
-  outline: 1.5px solid rgb(255 255 255 / 0.55);
-  outline-offset: 1px;
-}
-
-/* One answer travelling along the diagram. */
-.traveller {
-  animation: travel 7s var(--ease-travel, cubic-bezier(0.5, 0, 0.4, 1)) infinite;
-}
-
-@keyframes travel {
-  0% {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  6%,
-  54% {
-    opacity: 1;
-  }
-  60%,
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .mark {
-    transition: none;
-  }
-  .traveller {
-    display: none;
   }
 }
