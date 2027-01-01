@@ -84,6 +84,13 @@ def split_input(saved_input: str) -> tuple[str, str]:
     return "\n".join(instructions), "\n".join(asked)
 
 
+def split_question(saved_input: str) -> tuple[str, str]:
+    """A one-question call as another model must get it: its instructions, and the question."""
+    messages = json.loads(saved_input)
+    instructions = plain_text(messages[0].get("content")) if len(messages) == 2 else ""
+    return instructions or "", plain_text(messages[-1].get("content")) or ""
+
+
 def to_sample(question: str, answer: str) -> SampleCall:
     """A sample call, short enough that ten of them stay cheap."""
     return SampleCall(

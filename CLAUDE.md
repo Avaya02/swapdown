@@ -85,7 +85,7 @@ The kit outside `jobs/` never imports a job. Only the example agent may, because
 
 A team sends copies of its model calls. Swapdown shows which job is worth moving, compares cheaper models on it, and answers: switch now, train one, or stay. The kit stays open source.
 
-The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All six steps below are built. Next, each with its own yes: labels on a real agent's jobs, a "Compare models" button (API cost), then training from traces (GPU cost).
+The contracts job is on hold. The finished real-data job is the app's first customer instead, so every page shows real work and costs nothing new. All seven steps below are built. Next, each with its own yes: training from traces (GPU cost), then comparing agent steps that use tools.
 
 | Step | Build | Done when |
 | --- | --- | --- |
@@ -95,6 +95,7 @@ The contracts job is on hold. The finished real-data job is the app's first cust
 | 4. Verdict | Switch now, train one, or stay, from saved results | The page gives the verdict, the rule behind it and its limits |
 | 5. Receive calls | A key per workspace, and an address that takes copies of new calls | A call sent with the key shows up on the calls page |
 | 6. Traces and jobs | An agent's calls as one trace, one answer page per job, and a setup prompt on the Connect page | A sample agent run sent with the page's own code shows up step by step |
+| 7. Compare models | A button asks cheaper models a job's own questions, a model marks the answers blind, and the page shows what each choice costs a month | A comparison started in the browser ends in a saved result with its real cost |
 
 Later, each with its own yes: an outside team, and a public read-only demo (the contracts job may return for that). Not in scope: PDFs or images, billing, Kubernetes, microservices.
 
@@ -110,7 +111,11 @@ Customers' data:
 - Everything saved goes through `clean.py` first, received or imported. `redact.py` finds personal details by pattern; `names.py` finds full names with a small model on our server. It misses single names, and removes the few brands named after a person.
 - Calls that share a `run_id` are one trace (`traces.py`). A step name (`step`) makes a job.
 - Received calls are deleted after `keep_days`, or on request. Backups keep them about a week longer.
-- Comparing models sends a customer's calls to those providers, so the customer approves the list first.
+- Comparing models sends a customer's calls to those providers, so the card says who reads them and what it costs before anyone presses "Compare models". It needs `OPENROUTER_API_KEY` and `GEMINI_API_KEY`, and only workspaces made by invitation may press it, because we pay.
+- A comparison (`compare_run.py`) uses only calls with one question and no tools, made by today's most-used model. Under 100 questions it shows scores but no verdict. OpenRouter lets a new account ask one model 20 times a minute, so 120 questions take about 6 minutes.
+- The grader writes what a good answer holds and marks all answers without knowing who wrote them (`grade.py`). After changing its prompt or model, run `swapdown grade-check`; its pass mark is in `swapdown.toml`.
+- "Train one" is the answer only when an always-on GPU (`gpu_usd_per_month`) costs less than today's model at the customer's own calls a month.
+- Deleting a call deletes the exam question copied from it and its answers. The scores stay.
 - A job's label ("Worth testing", "Maybe", "Keep the big model") is a model's guess from up to 10 of its calls (`label.py`). They are sent only when someone presses "Check this job", which says who reads them. It never switches or trains anything. After changing its prompt or model, write new made-up jobs and run `swapdown label-check`. On the live server its Gemini key needs billing on, because the free tier may learn from what it is sent.
 - A customer's calls are used only for that customer's model.
 - A short data agreement is signed before the first call arrives.

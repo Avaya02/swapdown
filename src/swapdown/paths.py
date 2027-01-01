@@ -58,6 +58,11 @@ def label_checks_dir(config: Config) -> Path:
     return config.pipeline.runs_dir / "label-checks"
 
 
+def grade_checks_dir(config: Config) -> Path:
+    """Every run of the grader's own exam, one file each."""
+    return config.pipeline.runs_dir / "grade-checks"
+
+
 def exam_score_path(config: Config, model_name: str) -> Path:
     """One model's score on the held-out layouts: a row of the report card."""
     return config.pipeline.runs_dir / "scores" / f"{model_name}.json"

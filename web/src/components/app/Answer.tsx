@@ -15,9 +15,9 @@ const plainText = (value: Json) => (value === null || value === "" ? "None" : St
 const PANE = "max-h-[70dvh] overflow-auto px-5 py-4";
 
 /** A long text, such as what a model read. */
-export function TextCard({ title, text }: { title: string; text: string }) {
+export function TextCard({ title, text, note }: { title: string; text: string; note?: string }) {
   return (
-    <Card title={title} flush>
+    <Card title={title} note={note} flush>
       <div tabIndex={0} role="region" aria-label={title} className={`${PANE} text-[14px] leading-6 break-words whitespace-pre-wrap text-text/85`}>
         {text}
       </div>
@@ -29,7 +29,7 @@ export function TextCard({ title, text }: { title: string; text: string }) {
 export function AnswerCard({ title, text, note }: { title: string; text: string; note?: string }) {
   const [view, setView] = useState<"readable" | "exact">("readable");
   const parsed = parse(text);
-  if (parsed === undefined || isPlain(parsed)) return <TextCard title={title} text={text} />;
+  if (parsed === undefined || isPlain(parsed)) return <TextCard title={title} text={text} note={note} />;
   const tabs = [
     { id: "readable" as const, name: "Readable" },
     { id: "exact" as const, name: "JSON" },

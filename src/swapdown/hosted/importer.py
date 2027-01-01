@@ -1,5 +1,6 @@
 """Load one finished job into a workspace: all of it, or nothing."""
 
+from statistics import mean
 from uuid import UUID
 
 from psycopg import Connection
@@ -67,19 +68,29 @@ def save_run(connection: Connection[DictRow], job_id: UUID, run: NewRun) -> UUID
 
 
 def save_exam(
-    connection: Connection[DictRow], job_id: UUID, exam: NewExam, run_ids: dict[str, UUID]
+    connection: Connection[DictRow],
+    job_id: UUID,
+    exam: NewExam,
+    run_ids: dict[str, UUID],
+    call_ids: list[UUID] | None = None,
 ) -> None:
-    """Save an exam: its questions first, then every model's score and answers."""
+    """Save an exam: its questions first, then every model's score and answers.
+
+    call_ids are the calls its questions were copied from. Deleting a call deletes its question.
+    """
     fields = {
         "job_id": job_id,
         "description": exam.description,
         "limits": Json(exam.limits),
         "locked_at": exam.locked_at,
+        "graded_by": exam.graded_by,
+        "questions": len(exam.cases),
     }
     exam_id = insert(connection, "exams", fields)
     case_ids = []
     for position, case in enumerate(exam.cases):
         row = {"exam_id": exam_id, "position": position, "input": case.input}
+        row["call_id"] = call_ids[position] if call_ids else None
         case_ids.append(
             insert(connection, "exam_cases", row | {"answer_key": Json(case.answer_key)})
         )
@@ -92,6 +103,12 @@ def save_exam(
         save_result(connection, exam_id, result, run_id, case_ids)
 
 
+def average(values: list[float | None]) -> float | None:
+    """The average of what was measured, or None when nothing was."""
+    measured = [value for value in values if value is not None]
+    return mean(measured) if measured else None
+
+
 def save_result(
     connection: Connection[DictRow],
     exam_id: UUID,
@@ -102,15 +119,25 @@ def save_result(
     """Save one model's score, then its answer to every case."""
     fields = result.model_dump(exclude={"run", "answers"})
     fields["measures"] = Json(result.measures)
+    # Averages stay with the score, because the answers may be deleted later.
+    if result.mean_latency_ms is None:
+        fields["mean_latency_ms"] = average([answer.latency_ms for answer in result.answers])
+    if result.cost_per_thousand is None:
+        cost_usd = average([answer.cost_usd for answer in result.answers])
+        fields["cost_per_thousand"] = None if cost_usd is None else cost_usd * 1000
     links = {"exam_id": exam_id, "training_run_id": run_id}
     result_id = insert(connection, "exam_results", fields | links)
     rows = []
     for answer in result.answers:
-        case_id = case_ids[answer.case]
-        rows.append([result_id, case_id, answer.output, answer.latency_ms, answer.cost_usd])
+        ids = {"result_id": result_id, "case_id": case_ids[answer.case]}
+        rows.append(answer.model_dump(exclude={"case"}) | ids)
     with connection.cursor() as cursor:
         cursor.executemany(
-            "INSERT INTO exam_answers (result_id, case_id, output, latency_ms, cost_usd) "
-            "VALUES (%s, %s, %s, %s, %s)",
+            """
+            INSERT INTO exam_answers (result_id, case_id, output, latency_ms, cost_usd, is_right,
+                why)
+            VALUES (%(result_id)s, %(case_id)s, %(output)s, %(latency_ms)s, %(cost_usd)s,
+                %(is_right)s, %(why)s)
+            """,
             rows,
         )

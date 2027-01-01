@@ -12,6 +12,8 @@ from swapdown.config import Config, ConfigError, get_secret, load_config
 from swapdown.hosted.accounts import AccountError, invite
 from swapdown.hosted.app import create_app
 from swapdown.hosted.clean import FindNames
+from swapdown.hosted.compare_store import close_lost_runs
+from swapdown.hosted.comparer import Comparer, build_comparer
 from swapdown.hosted.database import Database, migrate
 from swapdown.hosted.deletion import keep_deleting
 from swapdown.hosted.google import GoogleLogin
@@ -65,6 +67,15 @@ def open_job_reader(config: Config) -> ModelClient | None:
         return None
 
 
+def open_comparer(config: Config) -> Comparer | None:
+    """The models behind "Compare models", or None when one of their keys is not filled in."""
+    try:
+        return build_comparer(config)
+    except ConfigError as error:
+        console.print(f"Comparing models: off. {error}", markup=False)
+        return None
+
+
 def app_command(
     port: int = 8100,
     public_address: Annotated[
@@ -85,16 +96,18 @@ def app_command(
             stop(str(error))
     find_names = open_name_finder(config)
     database = open_database()
+    close_lost_runs(database)
     stopped = threading.Event()
     deleting = (database, config.hosted.keep_days, stopped)
     threading.Thread(target=keep_deleting, args=deleting, daemon=True).start()
     google = open_google(site_address)
     console.print(f"Google login: {'on' if google else 'off, no GOOGLE_CLIENT_ID'}.")
     job_reader = open_job_reader(config)
+    comparer = open_comparer(config)
     console.print(f"Serving the app's API on {public_address or f'http://localhost:{port}'}.")
     try:
         uvicorn.run(
-            create_app(config, database, find_names, proxy_secret, google, job_reader),
+            create_app(config, database, find_names, proxy_secret, google, job_reader, comparer),
             host="0.0.0.0" if public_address else "127.0.0.1",
             port=port,
             # Addresses hold what people searched for in their calls, so they are not logged.

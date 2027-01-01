@@ -23,8 +23,9 @@ def list_jobs(connection: Connection[DictRow]) -> list[JobSummary]:
             (SELECT count(*) FROM training_examples
                 WHERE job_id = jobs.id AND split = 'validation') AS validation_examples,
             (SELECT count(*) FROM training_runs WHERE job_id = jobs.id) AS training_runs,
-            (SELECT count(*) FROM exam_cases JOIN exams ON exams.id = exam_cases.exam_id
-                WHERE exams.job_id = jobs.id) AS exam_cases,
+            (SELECT coalesce(sum(coalesce(questions,
+                    (SELECT count(*) FROM exam_cases WHERE exam_id = exams.id))), 0)
+                FROM exams WHERE job_id = jobs.id) AS exam_cases,
             (SELECT to_json(newest) FROM (
                 SELECT what_it_does, reason, label, how_to_check, read_by, calls_read, labelled_at
                 FROM job_labels WHERE job_id = jobs.id ORDER BY labelled_at DESC LIMIT 1
@@ -33,6 +34,12 @@ def list_jobs(connection: Connection[DictRow]) -> list[JobSummary]:
         """
     )
     return [JobSummary.model_validate(row) for row in rows]
+
+
+def set_volume(connection: Connection[DictRow], job_id: UUID, calls_per_month: int) -> bool:
+    """Remember how often a job runs. False when this workspace has no such job."""
+    query = "UPDATE jobs SET calls_per_month = %s WHERE id = %s"
+    return connection.execute(query, [calls_per_month, job_id]).rowcount == 1
 
 
 def list_examples(

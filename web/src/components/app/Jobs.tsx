@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { countText, useApp, type Comparison, type Job, type LabelOptions } from "@/lib/app";
 import { answerFor } from "@/lib/answer";
 import { pct } from "@/lib/format";
@@ -14,9 +14,10 @@ import { BUTTON, Card, Empty, Loaded, PageTitle } from "./parts";
 /** The work found in the traces: one row per job, each with its answer. */
 export function Jobs() {
   const openId = useSearchParams().get("open");
-  // Counts the checks done here, so the list is loaded again after each one.
-  const [checks, setChecks] = useState(0);
-  const state = useApp<Job[]>("/jobs", checks);
+  // Counts the changes made here, so the list is loaded again after each one.
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((count) => count + 1), []);
+  const state = useApp<Job[]>("/jobs", version);
   const options = useApp<LabelOptions>("/label-options");
   return (
     <Loaded state={options} empty="No jobs yet">
@@ -25,7 +26,7 @@ export function Jobs() {
           {(jobs) => {
             const job = jobs.find((item) => item.id === openId);
             if (!job) return <JobList jobs={jobs} options={labelOptions} />;
-            return <JobPage key={job.id} job={job} options={labelOptions} onChecked={() => setChecks((count) => count + 1)} />;
+            return <JobPage key={job.id} job={job} options={labelOptions} version={version} onChanged={reload} />;
           }}
         </Loaded>
       )}

@@ -21,13 +21,14 @@ const VIEWS: { id: JobView; name: string }[] = [
   { id: "training", name: "Training" },
 ];
 
-type JobPageProps = { job: Job; options: LabelOptions; onChecked: () => void };
+// version goes up when something about the job changed, so its comparison is loaded again.
+type JobPageProps = { job: Job; options: LabelOptions; version: number; onChanged: () => void };
 
 /** One job: the answer first, then the proof behind it for whoever wants it. */
-export function JobPage({ job, options, onChecked }: JobPageProps) {
+export function JobPage({ job, options, version, onChanged }: JobPageProps) {
   const router = useRouter();
   const wanted = useSearchParams().get("view");
-  const comparison = useApp<Comparison>(job.exam_cases ? `/jobs/${job.id}/comparison` : null);
+  const comparison = useApp<Comparison>(job.exam_cases ? `/jobs/${job.id}/comparison` : null, version);
   const address = (view: JobView) => `/app/jobs?open=${job.id}&view=${view}`;
   const open = (view: JobView) => router.push(address(view));
   const isTrained = job.training_runs > 0 || job.train_examples > 0;
@@ -69,11 +70,11 @@ export function JobPage({ job, options, onChecked }: JobPageProps) {
           {(data) => {
             if (view === "sides") return <SideBySide comparison={data} />;
             if (view === "test") return <HowTested comparison={data} />;
-            return <JobAnswer comparison={data} onView={open} />;
+            return <JobAnswer job={job} comparison={data} onView={open} onChanged={onChanged} />;
           }}
         </Loaded>
       ) : (
-        <UntestedJob job={job} options={options} onChecked={onChecked} />
+        <UntestedJob job={job} options={options} onChanged={onChanged} />
       )}
     </>
   );

@@ -21,6 +21,7 @@ Next.js App Router, TypeScript and Tailwind. Two public pages: the landing page 
 - Build a page from `parts.tsx` (title, card, facts, tabs, empty and loading states), `Table.tsx` and `Answer.tsx` before writing something new. An opened trace or job is `?open=<id>` in the address, and a job's tab is `&view=`, so the browser's back button works.
 - `src/lib/messages.ts` reads saved conversations and tool calls. A later step of an agent shows only what it read that the step before had not.
 - A job nobody tested shows its label instead (`UntestedJob.tsx`). Its button sends calls to another company, so the text above it must always say what is sent and to whom.
+- "Compare models" (`CompareModels.tsx`) follows the same rule, and also says the cost. It asks the server every 2 seconds while a comparison runs. `MonthlyCost.tsx` compares today's model, the cheaper one and a GPU; a cost worked out from a list price says "about".
 - The setup prompt and code on the Connect page are in `sendExamples.ts`. Run the code samples after changing them: people paste them into their own apps.
 - The Google button shows only when the server has `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - `null` in a measurement shows as "not measured", never as zero.

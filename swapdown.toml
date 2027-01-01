@@ -35,6 +35,60 @@ model_id = "gemini-3.1-flash-lite"
 input_usd_per_million = 0.25
 output_usd_per_million = 1.50
 
+# The cheaper models "Compare models" tries on a hosted job. data_collection = "deny" keeps to
+# companies that do not store or train on what we send. OpenRouter's list prices of 2027-01-01;
+# they are only for the estimate, because each reply says what it really cost.
+[models.deepseek-flash]
+label = "DeepSeek V4.1 Flash"
+provider = "openai_compat"
+model_id = "deepseek/deepseek-v4.1-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+extra_body = { provider = { data_collection = "deny", sort = "price" } }
+input_usd_per_million = 0.13
+output_usd_per_million = 0.59
+
+[models.haiku]
+label = "Claude Haiku 5.5"
+provider = "openai_compat"
+model_id = "anthropic/claude-haiku-5.5"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+extra_body = { provider = { data_collection = "deny", sort = "price" } }
+input_usd_per_million = 0.10
+output_usd_per_million = 0.50
+
+[models.qwen4-35b]
+label = "Qwen4 35B"
+provider = "openai_compat"
+model_id = "qwen/qwen4-35b-a3b"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+extra_body = { provider = { data_collection = "deny", sort = "price" } }
+input_usd_per_million = 0.02
+output_usd_per_million = 0.15
+
+[models.qwen-flash]
+label = "Qwen3.7 Flash"
+provider = "openai_compat"
+model_id = "qwen/qwen3.7-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+extra_body = { provider = { data_collection = "deny", sort = "price" } }
+input_usd_per_million = 0.03
+output_usd_per_million = 0.13
+
+# This one cannot switch thinking off, so it uses the lowest level.
+[models.glm-flash]
+label = "GLM-5.3 Flash"
+provider = "openai_compat"
+model_id = "z-ai/glm-5.3-flash"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+extra_body = { reasoning_effort = "minimal", provider = { data_collection = "deny", sort = "price" } }
+input_usd_per_million = 0.075
+output_usd_per_million = 0.25
+
 # The student after training: the fine-tuned GGUF imported into Ollama as this name.
 [models.student]
 label = "Student after training"
@@ -205,3 +259,21 @@ labels_per_day = 20
 # Share of the made-up jobs in label_cases.json the model must label right (swapdown label-check).
 # Set on 2027-01-01, before the first run.
 label_pass_mark = 0.8
+# "Compare models": the cheaper models it asks, and the one that marks every answer.
+compare_models = ["deepseek-flash", "haiku", "qwen4-35b", "qwen-flash", "glm-flash"]
+grade_model = "job-reader"
+# Questions in one comparison. Below min_exam_size it shows scores but gives no verdict, and below
+# compare_min_calls it does not run.
+compare_samples = 120
+compare_min_calls = 20
+# A comparison that may cost more does not start, and one that does cost more is stopped.
+compare_max_usd = 3.0
+compares_per_day = 5
+# Questions asked at the same time.
+compare_workers = 6
+# Share of the made-up answers in grade_cases.json the grader must mark right (swapdown
+# grade-check). Set on 2027-01-01, before the first run.
+grade_pass_mark = 0.9
+# For a model a customer runs: one RTX 3090 that is always on, at $0.50 an hour (Runpod, Dec 2026).
+# Some hosts rent for less than half of that, and one that sleeps between calls can cost far less.
+gpu_usd_per_month = 365.0

@@ -35,12 +35,13 @@ class OpenAICompatClient:
 
     def build_payload(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
         """The request body: the prompt, temperature 0, and Qwen3.5's thinking switched off."""
+        messages = [{"role": "user", "content": user_prompt}]
+        if system_prompt:
+            # Some companies refuse an empty message.
+            messages.insert(0, {"role": "system", "content": system_prompt})
         return {
             "model": self.settings.model_id,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
             "temperature": 0,
             # Ollama's Qwen3.5 default of 1.5 punishes the repeated keys and digits JSON needs.
             "presence_penalty": 0,

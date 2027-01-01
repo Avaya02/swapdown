@@ -34,6 +34,10 @@ class Score(StrictModel):
     # List prices. None for a model with no price per token, such as one we host.
     input_usd_per_million: float | None = Field(default=None, ge=0)
     output_usd_per_million: float | None = Field(default=None, ge=0)
+    # What the answers took on average. An estimate is today's list price times the text used.
+    mean_latency_ms: float | None = Field(default=None, ge=0)
+    cost_per_thousand: float | None = Field(default=None, ge=0)
+    cost_is_estimated: bool = False
     note: str = ""
 
 
@@ -57,6 +61,9 @@ class NewAnswer(Measured):
 
     case: int = Field(ge=0)  # the case's place in the exam
     output: str
+    # None when the answers were not marked one by one.
+    is_right: bool | None = None
+    why: str = ""
 
 
 class NewResult(Score):
@@ -80,6 +87,8 @@ class NewExam(StrictModel):
     # What this exam can't prove, in plain words. Shown beside every verdict.
     limits: list[str]
     locked_at: datetime
+    # The model that marked the answers. Empty when they were scored against an answer key.
+    graded_by: str = ""
     cases: list[NewCase]
     results: list[NewResult]
 
@@ -97,11 +106,9 @@ class JobImport(StrictModel):
 
 
 class ResultRow(Score):
-    """One line of the comparison: the score, and what the answers took on average."""
+    """One line of the comparison."""
 
     before_training: bool
-    mean_latency_ms: float | None
-    cost_per_thousand: float | None
     # None for today's model, which is what the others are measured against.
     close_enough: bool | None
 
@@ -130,8 +137,13 @@ class Comparison(StrictModel):
     description: str
     limits: list[str]
     locked_at: datetime
+    graded_by: str
     cases: int
     max_score_drop: float
+    # None until someone says how often the job runs.
+    calls_per_month: int | None
+    # One rented GPU that is always on, for a model the customer runs.
+    gpu_usd_per_month: float
     verdict: Verdict
     results: list[ResultRow]
 
@@ -149,6 +161,8 @@ class CaseAnswer(Measured):
 
     label: str
     output: str
+    is_right: bool | None
+    why: str
 
 
 class CaseDetail(StrictModel):

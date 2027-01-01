@@ -18,6 +18,7 @@ from swapdown.hosted.schemas import (
     TracePage,
 )
 from swapdown.hosted.state import SignedIn, State
+from swapdown.hosted.verdict import Rule
 from swapdown.schemas import ChatExample
 
 routes = APIRouter(prefix="/app-api")
@@ -110,12 +111,14 @@ def list_runs(job_id: UUID, account: SignedIn, state: State) -> list[RunDetail]:
 @routes.get("/jobs/{job_id}/comparison")
 def read_comparison(job_id: UUID, account: SignedIn, state: State) -> Comparison:
     """Every model on the job's newest exam, with the verdict."""
-    config = state.config
+    rule = Rule(
+        max_drop=state.config.hosted.max_score_drop,
+        min_cases=state.config.go_live.min_exam_size,
+        gpu_usd_per_month=state.config.hosted.gpu_usd_per_month,
+    )
     with state.database.workspaces.connection() as connection:
         enter_workspace(connection, account.workspace_id)
-        found = comparison.load_comparison(
-            connection, job_id, config.hosted.max_score_drop, config.go_live.min_exam_size
-        )
+        found = comparison.load_comparison(connection, job_id, rule)
     if found is None:
         raise HTTPException(404, "This job has no exam yet.")
     return found
