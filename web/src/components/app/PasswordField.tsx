@@ -4,10 +4,10 @@ import { useState, type ComponentProps } from "react";
 import { HiddenIcon, VisibleIcon } from "../Icons";
 import { FIELD } from "./parts";
 
-type PasswordFieldProps = Omit<ComponentProps<"input">, "type"> & { id: string; label: string };
+type PasswordFieldProps = Omit<ComponentProps<"input">, "type"> & { id: string; label: string; fieldClass?: string };
 
 /** A password with a button that shows what was typed. */
-export function PasswordField({ id, label, ...input }: PasswordFieldProps) {
+export function PasswordField({ id, label, fieldClass = FIELD, ...input }: PasswordFieldProps) {
   const [isShown, setIsShown] = useState(false);
   return (
     <div>
@@ -22,7 +22,7 @@ export function PasswordField({ id, label, ...input }: PasswordFieldProps) {
           maxLength={200}
           spellCheck={false}
           autoCapitalize="none"
-          className={`w-full pr-12 ${FIELD}`}
+          className={`w-full ${fieldClass} pr-12`}
           {...input}
         />
         <button

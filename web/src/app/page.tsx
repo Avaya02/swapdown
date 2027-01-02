@@ -42,7 +42,7 @@ export default function Home() {
   const hasApp = Boolean(process.env.SWAPDOWN_APP_API_URL);
   const choices = hasApp ? [SEND, KEEP] : [KEEP];
   return (
-    <div className="[--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px]">
+    <div className="deep-page [--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px]">
       <main>
         <Hero prompt={choices[0].prompt} hasApp={hasApp} />
         <HowItWorks />
