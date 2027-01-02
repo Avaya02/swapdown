@@ -5,6 +5,7 @@
   --text: #f2f0ec;
   --panel: #181817;
   --accent: #7ca6f5;
+  --logo-small: #ffd166;
   color-scheme: dark;
 }
 
@@ -50,11 +51,14 @@
     --panel: var(--color-deep);
     --figure: var(--color-light);
     --accent: var(--color-small);
+    --logo-small: var(--color-small);
   }
   .on-paper {
     --bg: var(--color-paper);
     --text: var(--color-ink);
     --figure: var(--color-ground);
+    /* Yellow is too pale to read as an arrow on cream. */
+    --logo-small: var(--color-ground);
   }
   .on-ground,
   .on-paper {

@@ -1,52 +1,37 @@
 type LogoProps = { className?: string };
 
-/** The letters of the name, drawn 14 tall with a line of 2, so at full size every edge meets a pixel. */
-const LETTERS = {
-  s: { width: 10, path: "M9.5 1H3.5Q1 1 1 3.5V4.5Q1 7 3.5 7H6.5Q9 7 9 9.5V10.5Q9 13 6.5 13H.5" },
-  w: { width: 14, path: "M1 0V10.5Q1 13 3.5 13H10.5Q13 13 13 10.5V0M7 3V13" },
-  a: { width: 10, path: "M1.5 1H6.5Q9 1 9 3.5V14M9 13H3.5Q1 13 1 10.5V9.5Q1 7 3.5 7H9" },
-  p: { width: 10, path: "M1 19V3.5Q1 1 3.5 1H6.5Q9 1 9 3.5V10.5Q9 13 6.5 13H1" },
-  d: { width: 10, path: "M9 -5V10.5Q9 13 6.5 13H3.5Q1 13 1 10.5V3.5Q1 1 3.5 1H9" },
-  o: { width: 10, path: "M3.5 1H6.5Q9 1 9 3.5V10.5Q9 13 6.5 13H3.5Q1 13 1 10.5V3.5Q1 1 3.5 1Z" },
-  n: { width: 10, path: "M1 14V3.5Q1 1 3.5 1H6.5Q9 1 9 3.5V14" },
-};
-const NAME = ["s", "w", "a", "p", "d", "o", "w", "n"] as const;
-const GAP = 2; // between two letters
-const NAME_START = 22; // after the two blocks
-const WIDTH = NAME_START + NAME.reduce((sum, letter) => sum + LETTERS[letter].width + GAP, -GAP);
+/** One half arrow. Turned upside down, it is the other one. */
+const ARROW = "M15 0V32H10V12L3.6 18.4L0 14.9Z";
 
-/** The big model, and the small one that takes its job. As tall as the letters, on the same line. */
-function Blocks() {
+/** "swapdown" in Instrument Sans Bold, saved as a shape so it never waits for the font. Its letters stand on y = 0. */
+const NAME =
+  "M9.5 0.4Q5.2 0.4 2.7 -1.3Q0.2 -3 0 -6H5.1Q5.3 -4.8 6.4 -4.1Q7.5 -3.4 9.5 -3.4Q11.3 -3.4 12.1 -3.9Q12.9 -4.4 12.9 -5.4Q12.9 -6.1 12.4 -6.5Q12 -6.9 10.7 -7.2L7.6 -7.8Q4.1 -8.5 2.5 -10Q0.9 -11.5 0.9 -13.8Q0.9 -16.6 3 -18.2Q5.2 -19.8 9.1 -19.8Q12.9 -19.8 15.2 -18.2Q17.5 -16.7 17.7 -13.9H12.6Q12.5 -14.9 11.6 -15.4Q10.6 -16 9 -16Q7.4 -16 6.7 -15.5Q6 -15.1 6 -14.3Q6 -13.6 6.6 -13.2Q7.2 -12.8 8.6 -12.5L12.1 -11.8Q15 -11.2 16.5 -9.5Q18 -7.9 18 -5.6Q18 -2.8 15.8 -1.2Q13.6 0.4 9.5 0.4ZM23.4 0 17.5 -19.4H23.5L26.4 -5.9H26.3L30 -19.4H35.3L39.1 -5.9H38.9L41.9 -19.4H47.7L41.8 0H36.3L32.5 -13.5H32.7L28.9 0ZM60.5 0Q60.2 -0.8 60.1 -1.8Q60 -2.7 60 -4H59.9V-13.1Q59.9 -14.3 59.1 -15Q58.3 -15.7 56.8 -15.7Q55.4 -15.7 54.5 -15.2Q53.7 -14.7 53.4 -13.7H48Q48.3 -16.3 50.7 -18Q53 -19.8 57 -19.8Q61.2 -19.8 63.4 -17.9Q65.6 -16 65.6 -12.5V-4Q65.6 -3 65.7 -2.1Q65.9 -1.1 66.2 0ZM53.7 0.4Q50.8 0.4 49.1 -1.1Q47.4 -2.5 47.4 -5Q47.4 -7.7 49.4 -9.3Q51.5 -11 55.1 -11.5L60.8 -12.3V-9L56 -8.2Q54.5 -8 53.8 -7.4Q53.1 -6.8 53.1 -5.7Q53.1 -4.8 53.8 -4.3Q54.5 -3.8 55.6 -3.8Q57.4 -3.8 58.6 -4.8Q59.9 -5.7 59.9 -7L60.4 -4Q59.6 -1.8 57.9 -0.7Q56.2 0.4 53.7 0.4ZM80.6 0.4Q77.9 0.4 76.2 -0.9Q74.5 -2.2 74.2 -4.4L74.5 -4.5V7.8H68.8V-19.4H74.4V-15.1L74.1 -15.2Q74.5 -17.3 76.3 -18.5Q78.2 -19.8 80.9 -19.8Q83.6 -19.8 85.5 -18.5Q87.4 -17.3 88.4 -15Q89.5 -12.8 89.5 -9.8Q89.5 -6.7 88.4 -4.4Q87.3 -2.1 85.3 -0.9Q83.3 0.4 80.6 0.4ZM79 -4.2Q81.1 -4.2 82.3 -5.6Q83.6 -7.1 83.6 -9.7Q83.6 -12.4 82.3 -13.8Q81 -15.2 79 -15.2Q77 -15.2 75.7 -13.8Q74.4 -12.3 74.4 -9.7Q74.4 -7 75.7 -5.6Q77 -4.2 79 -4.2ZM105.5 0V-4.3L105.9 -4.2Q105.5 -2.1 103.6 -0.9Q101.7 0.4 99.1 0.4Q96.4 0.4 94.5 -0.9Q92.5 -2.1 91.5 -4.3Q90.4 -6.6 90.4 -9.6Q90.4 -12.7 91.5 -15Q92.6 -17.3 94.6 -18.5Q96.6 -19.8 99.3 -19.8Q102 -19.8 103.8 -18.5Q105.5 -17.2 105.8 -14.9L105.4 -14.9V-27.4H111.1V0ZM100.9 -4.2Q102.9 -4.2 104.2 -5.6Q105.4 -7 105.4 -9.7Q105.4 -12.3 104.2 -13.8Q102.9 -15.2 100.9 -15.2Q98.9 -15.2 97.6 -13.8Q96.3 -12.3 96.3 -9.7Q96.3 -7 97.6 -5.6Q98.9 -4.2 100.9 -4.2ZM123.7 0.4Q120.5 0.4 118.1 -0.9Q115.7 -2.2 114.3 -4.5Q113 -6.8 113 -9.8Q113 -12.8 114.3 -15Q115.7 -17.3 118.1 -18.5Q120.5 -19.8 123.7 -19.8Q126.9 -19.8 129.3 -18.5Q131.7 -17.3 133.1 -15Q134.4 -12.8 134.4 -9.8Q134.4 -6.8 133.1 -4.5Q131.7 -2.2 129.3 -0.9Q126.9 0.4 123.7 0.4ZM123.7 -4.1Q125 -4.1 126.1 -4.8Q127.2 -5.5 127.8 -6.7Q128.5 -8 128.5 -9.8Q128.5 -12.4 127.1 -13.9Q125.7 -15.3 123.7 -15.3Q121.7 -15.3 120.3 -13.8Q118.9 -12.4 118.9 -9.8Q118.9 -8 119.5 -6.7Q120.2 -5.5 121.3 -4.8Q122.4 -4.1 123.7 -4.1ZM139.8 0 133.9 -19.4H139.9L142.8 -5.9H142.7L146.4 -19.4H151.7L155.5 -5.9H155.3L158.3 -19.4H164.1L158.2 0H152.7L148.9 -13.5H149.1L145.3 0ZM165.6 0V-19.4H171.2V-14.8H171.3V0ZM179.1 0V-12Q179.1 -13.6 178.3 -14.4Q177.5 -15.2 175.9 -15.2Q174.6 -15.2 173.6 -14.6Q172.5 -14 171.9 -12.9Q171.3 -11.9 171.3 -10.4L170.8 -15.1Q171.8 -17.2 173.6 -18.5Q175.5 -19.8 178.2 -19.8Q181.4 -19.8 183.1 -18Q184.8 -16.1 184.8 -13.1V0Z";
+
+/** The big model goes up and out, and the small one comes down into its place. */
+function Swap() {
   return (
     <>
-      <rect width="8" height="14" fill="currentColor" />
-      <rect x="10" y="8" width="6" height="6" className="fill-small" />
+      <path d={ARROW} fill="currentColor" />
+      <path d={ARROW} transform="rotate(180 16 16)" className="fill-(--logo-small)" />
     </>
   );
 }
 
-/** The two blocks and the name, as one drawing. */
-export function Logo({ className = "h-6" }: LogoProps) {
-  const starts = NAME.map((_, index) =>
-    NAME.slice(0, index).reduce((sum, letter) => sum + LETTERS[letter].width + GAP, NAME_START),
-  );
+/** The two arrows and the name, as one drawing. */
+export function Logo({ className = "h-7" }: LogoProps) {
   return (
-    <svg viewBox={`0 -5 ${WIDTH} 24`} role="img" aria-label="Swapdown" className={className}>
-      <Blocks />
-      <g fill="none" stroke="currentColor" strokeWidth="2">
-        {NAME.map((letter, index) => (
-          <path key={index} d={LETTERS[letter].path} transform={`translate(${starts[index]} 0)`} />
-        ))}
-      </g>
+    <svg viewBox="0 0 229 40" role="img" aria-label="Swapdown" className={className}>
+      <Swap />
+      <path d={NAME} transform="translate(43.5 29.7)" fill="currentColor" />
     </svg>
   );
 }
 
-/** Only the two blocks, for where the name does not fit. */
+/** Only the two arrows, for where the name does not fit. */
 export function LogoIcon({ className = "size-6" }: LogoProps) {
   return (
-    <svg viewBox="-1 -2 18 18" className={className} aria-hidden>
-      <Blocks />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <Swap />
     </svg>
   );
 }

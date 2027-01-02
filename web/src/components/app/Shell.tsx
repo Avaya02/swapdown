@@ -27,7 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <AnimatedSidebar ariaLabel="Workspace">
         <AnimatedSidebarHeader className="h-14 flex-row items-center gap-1 px-5">
           <Link href="/app" className="flex min-w-0 flex-1 items-center gap-3 text-[14px] font-medium">
-            <LogoIcon className="size-6 shrink-0" />
+            <LogoIcon className="size-5 shrink-0" />
             <span className="truncate group-data-[state=collapsed]/sidebar:hidden">{workspace}</span>
           </Link>
           <AnimatedSidebarClose className="-mr-2 text-muted-foreground hover:bg-muted md:hidden">
