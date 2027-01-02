@@ -2,7 +2,7 @@
 
 An open-source Python kit that finds a job an app pays a big model for, trains a small model to do it, proves with tests that the small model is good enough, and switches traffic over safely. v1 to v3 are built and live, with one example job: Indian GST invoices to JSON. v4, a hosted app, is the current work (last section).
 
-`README.md` explains the pipeline. `docs/history.md` has past plans and results; read it only when a question is about the past.
+`README.md` is the short introduction: keep it short and plain. `docs/guide.md` has the pipeline, every command, the full results and the limits. `docs/history.md` has past plans and results; read it only when a question is about the past.
 
 ## Commands
 
@@ -77,7 +77,6 @@ What we say in public:
 - Numbers come only from a saved result: a report card or `web/src/lib/training-run.json`. Report losses as plainly as wins.
 - Invoices are synthetic: say so wherever one appears. Contracts are real and public (CUAD v1 by The Atticus Project, CC BY 4.0): credit it wherever one appears.
 - No company's private code, data, prompts or schema in this repo, and never name the company behind the real-data result. Nothing from a real call goes into `demo-data/`.
-- Credit Agnost AI (YC S26) in the README as the inspiration.
 
 The kit outside `jobs/` never imports a job. Only the example agent may, because it is a client of one.
 

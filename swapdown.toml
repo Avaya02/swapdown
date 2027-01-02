@@ -170,7 +170,7 @@ gguf_quantization = "q8_0"
 gpu_usd_per_hour = 1.99
 
 # The go-live bar: the student must clear both before the router may send it all traffic.
-# Written after the first training run, not before as planned; the README says so.
+# Written after the first training run, not before as planned; docs/guide.md says so.
 [go_live]
 # Share of answers the checker accepts. The rest fall back to the big model, which costs money.
 min_checker_pass_rate = 0.75
