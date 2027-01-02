@@ -24,7 +24,7 @@ The two are about level: the true gap is between 5.6 points behind and 4.8 point
 
 ## Two ways to use it
 
-**The hosted app.** [Sign up](https://swapdown.avayasharma.com/signup), paste the setup prompt into your coding agent, and your app sends us copies of its calls. We never sit between your app and its model. Comparing models there is by invitation for now.
+**The hosted app.** [Sign up](https://swapdown.avayasharma.com/signup), paste the setup prompt into your coding agent, and your app sends us copies of its calls. We never sit between your app and its model. Your first comparison is free.
 
 **The open-source kit.** Run everything yourself, from finding the job to training a model and switching traffic over:
 

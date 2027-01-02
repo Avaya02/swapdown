@@ -13,7 +13,7 @@ export function Start({ choices, hasApp }: { choices: PromptChoice[]; hasApp: bo
             {hasApp && (
               <p className="mt-8 max-w-[36rem] text-[15px] leading-6 text-pretty text-text/85">
                 We take out the names and contact details we find, and delete your calls after 30 days. Signing up is
-                free; comparing models is by invitation for now.
+                free, and so is your first comparison.
               </p>
             )}
           </div>

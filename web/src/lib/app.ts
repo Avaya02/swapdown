@@ -146,6 +146,8 @@ export type CaseDetail = {
 /** What comparing models on a job would send, to whom and for how much, and how the newest comparison is going. */
 export type CompareOptions = {
   is_open: boolean;
+  is_free: boolean;
+  free_problem: string;
   todays_model: string | null;
   usable_calls: number;
   min_calls: number;

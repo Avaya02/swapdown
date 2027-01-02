@@ -74,8 +74,11 @@ class CompareRun(StrictModel):
 class CompareOptions(StrictModel):
     """What comparing models on one job would do, so the page can say it before anyone agrees."""
 
-    # False when this server has no keys for it, or the workspace was not invited.
+    # False when this server has no keys for it.
     is_open: bool
+    # Whether this would be the account's one free comparison, and why it can't have it (or empty).
+    is_free: bool
+    free_problem: str
     todays_model: str | None
     usable_calls: int
     min_calls: int

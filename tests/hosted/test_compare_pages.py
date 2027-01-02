@@ -128,15 +128,6 @@ def test_todays_model_is_not_compared_with_itself(database: Database) -> None:
     assert client.get(f"/app-api/jobs/{job_id}/compare").json()["candidates"] == ["Billing"]
 
 
-def test_a_stranger_who_signed_up_cannot_compare(database: Database) -> None:
-    client = sign_in(database, make_comparer(FakeModel("billing")))
-    job_id = send_calls(client, 3)
-    with database.accounts.connection() as connection:
-        connection.execute("UPDATE workspaces SET is_invited = false")
-    assert client.get(f"/app-api/jobs/{job_id}/compare").json()["is_open"] is False
-    assert client.post(f"/app-api/jobs/{job_id}/compare").status_code == 404
-
-
 def test_another_workspaces_job_is_neither_shown_nor_compared(database: Database) -> None:
     model = FakeModel("billing")
     job_id = send_calls(sign_in(database, make_comparer(model), "owner"), 3)

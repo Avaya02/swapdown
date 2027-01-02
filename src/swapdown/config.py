@@ -177,6 +177,12 @@ class HostedSettings(BaseModel):
     compare_max_usd: float = Field(default=3.0, gt=0)
     compares_per_day: int = Field(default=5, ge=1)
     compare_workers: int = Field(default=6, ge=1)
+    # The one free comparison of an account nobody invited: fewer models, and what asking them may
+    # cost us. The marking is not counted in it.
+    free_compare_models: list[str] = []
+    free_compare_max_usd: float = Field(default=0.10, gt=0)
+    # From everyone together. 0 closes the free ones.
+    free_compares_per_day: int = Field(default=5, ge=0)
     grade_pass_mark: float = Field(default=0.9, ge=0, le=1)
     # What a rented GPU that is always on costs, for a team that runs its own trained model.
     gpu_usd_per_month: float = Field(default=365.0, gt=0)
@@ -237,5 +243,5 @@ def get_secret(name: str, env_path: Path = DEFAULT_ENV_PATH) -> str:
     load_dotenv(env_path, override=False)
     value = os.environ.get(name)
     if not value:
-        raise ConfigError(f"{name} is not set. Copy .env.example to .env and fill it in.")
+        raise ConfigError(f"{name} is not set. Add it to .env; docs/guide.md lists every key.")
     return value

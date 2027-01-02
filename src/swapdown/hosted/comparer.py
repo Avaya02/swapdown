@@ -1,7 +1,7 @@
 """The models a comparison asks: who they are to a customer, and what asking them costs."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from swapdown.config import Config, ModelSettings
 from swapdown.hosted.compare_schemas import QuestionSet
@@ -23,6 +23,8 @@ class AskedModel:
 
     client: ModelClient
     settings: ModelSettings
+    # Whether a free comparison asks it too.
+    is_free: bool = False
 
 
 @dataclass(frozen=True)
@@ -45,25 +47,35 @@ class Comparer:
             model for model in self.candidates if plain_name(model.settings.model_id) != todays_name
         ]
 
-    def estimate_usd(self, found: QuestionSet, questions: int) -> float:
-        """Roughly what asking this many questions costs."""
-        candidates = self.without(found.todays_model)
+    def only_free(self) -> "Comparer":
+        """The same, with only the models a free comparison asks."""
+        return replace(self, candidates=[model for model in self.candidates if model.is_free])
+
+    def estimate_asking_usd(self, found: QuestionSet, questions: int) -> float:
+        """Roughly what the candidates' answers to this many questions cost."""
         read = found.mean_input_characters / CHARACTERS_PER_TOKEN
         written = found.mean_output_characters / CHARACTERS_PER_TOKEN
-        each_usd = sum(estimate_cost(model.settings, read, written) for model in candidates)
-        answers = len(candidates) + 1
+        candidates = self.without(found.todays_model)
+        return questions * sum(estimate_cost(model.settings, read, written) for model in candidates)
+
+    def estimate_usd(self, found: QuestionSet, questions: int) -> float:
+        """Roughly what asking this many questions and marking the answers costs."""
+        read = found.mean_input_characters / CHARACTERS_PER_TOKEN
+        written = found.mean_output_characters / CHARACTERS_PER_TOKEN
+        answers = len(self.without(found.todays_model)) + 1
         prompt = len(GRADE_PROMPT) / CHARACTERS_PER_TOKEN
-        each_usd += estimate_cost(
+        marking_usd = estimate_cost(
             self.grader.settings,
             prompt + read + written * answers,
             TOKENS_PER_QUESTION + TOKENS_PER_MARK * answers,
         )
-        return each_usd * questions
+        return self.estimate_asking_usd(found, questions) + marking_usd * questions
 
 
 def build_comparer(config: Config) -> Comparer:
     """Clients for every model in the settings, or a ConfigError when a key is missing."""
     models = []
     for name in [*config.hosted.compare_models, config.hosted.grade_model]:
-        models.append(AskedModel(build_client(name, config), config.get_model(name)))
+        is_free = name in config.hosted.free_compare_models
+        models.append(AskedModel(build_client(name, config), config.get_model(name), is_free))
     return Comparer(candidates=models[:-1], grader=models[-1])

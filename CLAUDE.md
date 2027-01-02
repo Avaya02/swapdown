@@ -32,7 +32,7 @@ Avaya is a full-stack engineer (TypeScript, React, Node, Postgres) learning Pyth
 - `src/swapdown/*.py`: the logic, one purpose per module, with no printing.
 - `src/swapdown/commands/`: what each command does and prints. `cli.py` only registers them. Each ends with a short summary: read, wrote, counts, time, cost.
 - `src/swapdown/schemas.py`: every shape that crosses a file or network boundary, as Pydantic models. `Trace` is the public input format: keep it stable.
-- `swapdown.toml`: models, prices, paths and thresholds. No model id or threshold in code. Secrets go in `.env`; keep `.env.example` current.
+- `swapdown.toml`: models, prices, paths and thresholds. No model id or threshold in code. Secrets go in `.env`; keep the list of them in `docs/guide.md` current.
 
 ## Code standards
 
@@ -110,7 +110,7 @@ Customers' data:
 - Everything saved goes through `clean.py` first, received or imported. `redact.py` finds personal details by pattern; `names.py` finds full names with a small model on our server. It misses single names, and removes the few brands named after a person.
 - Calls that share a `run_id` are one trace (`traces.py`). A step name (`step`) makes a job.
 - Received calls are deleted after `keep_days`, or on request. Backups keep them about a week longer.
-- Comparing models sends a customer's calls to those providers, so the card says who reads them and what it costs before anyone presses "Compare models". It needs `OPENROUTER_API_KEY` and `GEMINI_API_KEY`, and only workspaces made by invitation may press it, because we pay.
+- Comparing models sends a customer's calls to those providers, so the card says who reads them and what it costs before anyone presses "Compare models". It needs `OPENROUTER_API_KEY` and `GEMINI_API_KEY`, and we pay. An account nobody invited gets one free comparison (`free_compare.py`), with three models; the `free_` limits in `swapdown.toml` keep it to $0.50 a day on OpenRouter from everyone together. One that fails can be tried again, but still counts for that day.
 - A comparison (`compare_run.py`) uses only calls with one question and no tools, made by today's most-used model. Under 100 questions it shows scores but no verdict. OpenRouter lets a new account ask one model 20 times a minute, so 120 questions take about 6 minutes.
 - The grader writes what a good answer holds and marks all answers without knowing who wrote them (`grade.py`). After changing its prompt or model, run `swapdown grade-check`; its pass mark is in `swapdown.toml`.
 - "Train one" is the answer only when an always-on GPU (`gpu_usd_per_month`) costs less than today's model at the customer's own calls a month.
