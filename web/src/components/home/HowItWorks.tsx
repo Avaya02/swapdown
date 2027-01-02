@@ -31,7 +31,7 @@ const ANSWERS = [
 
 export function HowItWorks() {
   return (
-    <section className="on-paper">
+    <section id="how" className="on-paper">
       <div className={`${WRAP} py-20 lg:py-28`}>
         <Heading lines={["Weighed on", "your own calls"]} />
         <ol className="mt-12 grid gap-x-6 gap-y-12 lg:grid-cols-3">
