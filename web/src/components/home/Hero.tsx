@@ -21,7 +21,7 @@ export function Hero({ prompt, hasApp }: { prompt: string; hasApp: boolean }) {
             </span>
           </h1>
           <p className="mt-5 text-[17px] leading-7 text-pretty text-text/85 sm:text-[20px]">
-            Find out which of your LLM calls a cheaper model can handle.
+            We test cheaper models on your app’s real LLM calls, and tell you when to switch.
           </p>
           <div className="mt-6 max-w-[30rem]">
             <CopyPrompt prompt={prompt} />
