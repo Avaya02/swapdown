@@ -68,6 +68,38 @@ export const DONE_LETTER = [
   "aaaaaaaaaaaa",
 ];
 
+/** An answer that failed, and one that nobody has marked yet. */
+export const FAILED_LETTER = [
+  "aaaaaaaaaaaa",
+  "aaaiiaaiiaaa",
+  "aaaaiiiiaaaa",
+  "aaaaaiiaaaaa",
+  "aaaaiiiiaaaa",
+  "aaaiiaaiiaaa",
+  "aaaaaaaaaaaa",
+  "aaaaaaaaaaaa",
+];
+export const ANSWER = [
+  "aaaaaaaaaaaa",
+  "aaaaaaaaaaaa",
+  "aaiiiiiiiiaa",
+  "aaaaaaaaaaaa",
+  "aaiiiiiiaaaa",
+  "aaaaaaaaaaaa",
+  "aaiiiiiiiaaa",
+  "aaaaaaaaaaaa",
+];
+
+/** What the small model lifts when it trains. */
+export const BARBELL = [
+  "bb................bb",
+  "bbb..............bbb",
+  "bbbbbbbbbbbbbbbbbbbb",
+  "bbbbbbbbbbbbbbbbbbbb",
+  "bbb..............bbb",
+  "bb................bb",
+];
+
 /** The customer's app, on a screen. */
 export const APP = [
   "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -89,18 +121,6 @@ export const APP = [
   "...........bbbbbb...........",
   "...........bbbbbb...........",
   "........bbbbbbbbbbbb........",
-];
-
-/** Where Swapdown keeps the copies, with its logo on the front. */
-export const TRAY = [
-  "bb................bb",
-  "bb................bb",
-  "bbbbbbbbbbbbbbbbbbbb",
-  "bbbbbbkkkkkbbbbbbbbb",
-  "bbbbbbkkkkkbbbbbbbbb",
-  "bbbbbbkkkkkbaabbbbbb",
-  "bbbbbbkkkkkbaabbbbbb",
-  "bbbbbbbbbbbbbbbbbbbb",
 ];
 
 /** The copy of a letter. */
@@ -134,46 +154,6 @@ export const MARKER = [
   ".........bbbbb..bbbbb....",
 ];
 
-export const RIGHT_ANSWER = [
-  "bbbbbbbbbbb....",
-  "bbbbbbbbbbbb...",
-  "bbkkkkkkbbbbb..",
-  "bbbbbbbbbbbbbbb",
-  "bbkkkkkkkkkkkbb",
-  "bbbbbbbbbbbbbbb",
-  "bbkkkkkkkkbbbbb",
-  "bbbbbbbbbbbbbbb",
-  "bbbbbbbbbbbbbbb",
-  "bbbbbbbbbbbkkbb",
-  "bbbbbbbbbbkkbbb",
-  "bbbkkbbbbkkbbbb",
-  "bbbbkkbbkkbbbbb",
-  "bbbbbkkkkbbbbbb",
-  "bbbbbbkkbbbbbbb",
-  "bbbbbbbbbbbbbbb",
-  "bbbbbbbbbbbbbbb",
-];
-
-export const WRONG_ANSWER = [
-  "bbbbbbbbbbb....",
-  "bbbbbbbbbbbb...",
-  "bbkkkkkkkkbbb..",
-  "bbbbbbbbbbbbbbb",
-  "bbkkkkkkkbbbbbb",
-  "bbbbbbbbbbbbbbb",
-  "bbkkkkkkkkkkkbb",
-  "bbbbbbbbbbbbbbb",
-  "bbbbkkbbbkkbbbb",
-  "bbbbbkkbkkbbbbb",
-  "bbbbbbkkkbbbbbb",
-  "bbbbbbbkbbbbbbb",
-  "bbbbbbkkkbbbbbb",
-  "bbbbbkkbkkbbbbb",
-  "bbbbkkbbbkkbbbb",
-  "bbbbbbbbbbbbbbb",
-  "bbbbbbbbbbbbbbb",
-];
-
 const SHELF_ROW = [
   "dddddddddddddddddddddddddddd",
   "dssssssssssssdssssssssssssdd",
@@ -191,3 +171,4 @@ export const SHELF = [...SHELF_ROW, ...SHELF_ROW, ...SHELF_ROW, ...SHELF_ROW, SH
 /** What the sign on the scale shows once a small model has been weighed. */
 export const TICK = [".......", ".....bb", "....bb.", "bb.bb..", ".bbb...", "..b...."];
 export const CROSS = ["bb...bb", ".bb.bb.", "..bbb..", "..bbb..", ".bb.bb.", "bb...bb"];
+export const ARROW_UP = ["...b...", "..bbb..", ".bbbbb.", "bb.b.bb", "...b...", "...b..."];
