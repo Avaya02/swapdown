@@ -3,14 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { callApp, pageAfterLogin } from "@/lib/app";
+import { TickIcon } from "../Icons";
+import { AUTH_BUTTON, AUTH_FIELD, AUTH_PROBLEM } from "./authStyles";
 import { GoogleButton } from "./GoogleButton";
-import { BUTTON, FIELD } from "./parts";
 import { PasswordField } from "./PasswordField";
 
 const WORDS = {
   login: { path: "/login", button: "Log in", busy: "Logging in…" },
   signup: { path: "/sign-up", button: "Create account", busy: "Creating your account…" },
 };
+const MIN_PASSWORD = 12; // The same as SignUpRequest in src/swapdown/hosted/schemas.py.
 
 /** Google, or an email and password. Signing up also asks for a workspace name. */
 export function AuthForm({ kind }: { kind: keyof typeof WORDS }) {
@@ -18,6 +20,7 @@ export function AuthForm({ kind }: { kind: keyof typeof WORDS }) {
   const form = useRef<HTMLFormElement>(null);
   const [problem, setProblem] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+  const [passwordLength, setPasswordLength] = useState(0);
   const words = WORDS[kind];
   const isNew = kind === "signup";
 
@@ -39,30 +42,33 @@ export function AuthForm({ kind }: { kind: keyof typeof WORDS }) {
     <>
       <GoogleButton />
       {/* "post" keeps the password out of the address if the form is sent before the page's script has loaded. */}
-      <form ref={form} method="post" onSubmit={send} className="space-y-4">
-        {isNew && (
-          <Field id="workspace_name" label="Workspace name" autoComplete="organization" maxLength={60} placeholder="Your team or product" />
-        )}
-        <Field id="email" label="Email" type="email" autoComplete="username" maxLength={200} aria-describedby="problem" />
+      <form ref={form} method="post" onSubmit={send} className="space-y-5">
+        <Field id="email" label="Email" type="email" autoComplete="username" maxLength={200} placeholder="you@company.com" aria-describedby="problem" />
         <div>
           <PasswordField
             id="password"
             name="password"
             label="Password"
+            fieldClass={AUTH_FIELD}
             autoComplete={isNew ? "new-password" : "current-password"}
-            minLength={isNew ? 12 : undefined}
+            minLength={isNew ? MIN_PASSWORD : undefined}
+            onChange={(event) => setPasswordLength(event.target.value.length)}
             aria-describedby={isNew ? "password-help problem" : "problem"}
           />
           {isNew && (
-            <p id="password-help" className="mt-1.5 text-[13px] text-text/60">
-              At least 12 characters.
+            <p id="password-help" className="mt-2 flex items-center gap-1 text-[14px] text-text/75">
+              At least {MIN_PASSWORD} characters
+              {passwordLength >= MIN_PASSWORD && <TickIcon className="size-[18px] text-ground" />}
             </p>
           )}
         </div>
-        <p id="problem" role="alert" className="text-[14px] leading-6 text-amber-400 empty:hidden">
+        {isNew && (
+          <Field id="workspace_name" label="Workspace name" autoComplete="organization" maxLength={60} placeholder="Your team or product" />
+        )}
+        <p id="problem" role="alert" className={AUTH_PROBLEM}>
           {problem}
         </p>
-        <button type="submit" disabled={isBusy} className={`w-full ${BUTTON}`}>
+        <button type="submit" disabled={isBusy} className={AUTH_BUTTON}>
           {isBusy ? words.busy : words.button}
         </button>
       </form>
@@ -76,7 +82,7 @@ function Field({ id, label, ...input }: React.ComponentProps<"input"> & { id: st
       <label htmlFor={id} className="block text-[14px]">
         {label}
       </label>
-      <input id={id} name={id} required className={`mt-2 w-full ${FIELD}`} {...input} />
+      <input id={id} name={id} required className={`mt-2 ${AUTH_FIELD}`} {...input} />
     </div>
   );
 }

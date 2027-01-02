@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useApp } from "@/lib/app";
-import { QUIET_BUTTON } from "./parts";
+import { AUTH_PROBLEM, AUTH_QUIET_BUTTON } from "./authStyles";
 
 // The reasons the server sends people back with (src/swapdown/hosted/google_sign_in.py).
 const PROBLEMS: Record<string, string> = {
@@ -13,22 +13,21 @@ const PROBLEMS: Record<string, string> = {
   busy: "Too many tries. Wait a minute, then try again.",
 };
 
-/** Shown only when this server has Google login set up. */
+/** Gone when this server has no Google login. It shows while we ask, so the form does not jump where there is one. */
 export function GoogleButton() {
   const options = useApp<{ google: boolean }>("/sign-in-options");
   if (options.status !== "loading" && !(options.status === "ready" && options.data.google)) return null;
   return (
-    // Hidden, not absent, while loading, so the form below does not jump.
-    <div className={options.status === "loading" ? "invisible" : ""}>
+    <div>
       {/* A plain link: this address answers by sending the browser to Google. */}
-      <a href="/app-api/google" className={`w-full ${QUIET_BUTTON}`}>
+      <a href="/app-api/google" className={AUTH_QUIET_BUTTON}>
         <GoogleIcon />
         Continue with Google
       </a>
       <Suspense>
         <Problem />
       </Suspense>
-      <p className="my-6 flex items-center gap-3 text-[13px] text-text/50 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">or</p>
+      <p className="my-6 flex items-center gap-3 text-[13px] text-text/70 before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">or</p>
     </div>
   );
 }
@@ -36,7 +35,7 @@ export function GoogleButton() {
 function Problem() {
   const text = PROBLEMS[useSearchParams().get("problem") ?? ""];
   return (
-    <p role="alert" className="mt-3 text-[14px] leading-6 text-amber-400 empty:hidden">
+    <p role="alert" className={`mt-3 ${AUTH_PROBLEM}`}>
       {text}
     </p>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { HomeFooter } from "@/components/home/HomeFooter";
 import { Results } from "@/components/results/Results";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Results | Swapdown",
@@ -8,12 +8,13 @@ export const metadata: Metadata = {
 };
 
 export default function ResultsPage() {
+  const hasApp = Boolean(process.env.SWAPDOWN_APP_API_URL);
   return (
-    <div className="flex min-h-full flex-col">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-28 sm:px-8">
-        <Results />
+    <div className="deep-page [--u:2px] min-[360px]:[--u:2.5px] min-[460px]:[--u:3px]">
+      <main>
+        <Results hasApp={hasApp} />
       </main>
+      <HomeFooter hasApp={hasApp} />
     </div>
   );
 }

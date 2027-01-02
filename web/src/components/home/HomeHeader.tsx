@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { GitHubIcon, LogoIcon } from "@/components/Icons";
-import { REPO_URL } from "@/components/SiteHeader";
-import { WRAP } from "./parts";
+import { REPO_URL, WRAP } from "./parts";
 
 const LINK = "px-1 py-2.5 whitespace-nowrap text-text/85 transition-colors hover:text-text";
 

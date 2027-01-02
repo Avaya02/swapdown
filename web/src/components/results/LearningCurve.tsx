@@ -6,7 +6,7 @@ import { useWidth } from "@/lib/useWidth";
 const HEIGHT = 280;
 const EDGE = { top: 16, right: 8, bottom: 44, left: 44 };
 const GRID_STEP = 0.1;
-const TIMES = ["Start", "Seen every example once", "Twice", "Three times"];
+const TIMES = ["Start", "Every example once", "Twice", "Three times"];
 
 type Point = number[]; // [step, loss]
 type LearningCurveProps = { training: Point[]; validation: Point[]; epochs: number };
@@ -16,8 +16,8 @@ export function LearningCurve({ training, validation, epochs }: LearningCurvePro
   const [box, width] = useWidth();
   const [open, setOpen] = useState<number | null>(null);
   const series = [
-    { name: "Examples it trains on", points: training, color: "#f2f0ec" },
-    { name: "Examples kept aside", points: validation, color: "#7ca6f5" },
+    { name: "Examples it trains on", points: training, color: "var(--text)" },
+    { name: "Examples kept aside", points: validation, color: "var(--accent)" },
   ].filter((line) => line.points.length > 0);
   const all = series.flatMap((line) => line.points);
   const lastStep = Math.max(...all.map(([step]) => step));
@@ -35,10 +35,10 @@ export function LearningCurve({ training, validation, epochs }: LearningCurvePro
   const shown = series.map((line) => (open === null ? line.points.at(-1)! : nearest(line.points, open)));
   return (
     <figure>
-      <ul className="flex flex-wrap gap-x-8 gap-y-2 text-[14px] text-text/70">
+      <ul className="flex flex-wrap gap-x-8 gap-y-2 text-[14px] text-text/85">
         {series.map((line, index) => (
           <li key={line.name} className="flex items-center gap-2.5">
-            <span className="h-0.5 w-6 rounded-full" style={{ background: line.color }} />
+            <span className="h-0.5 w-6" style={{ background: line.color }} />
             {line.name}
             <span className="text-text tabular-nums">{shown[index][1].toFixed(3)}</span>
           </li>
@@ -56,8 +56,8 @@ export function LearningCurve({ training, validation, epochs }: LearningCurvePro
         >
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={EDGE.left} x2={width - EDGE.right} y1={y(tick)} y2={y(tick)} stroke="white" strokeOpacity="0.08" />
-              <text x={EDGE.left - 12} y={y(tick) + 4} textAnchor="end" fontSize="12" className="fill-text/55 tabular-nums">
+              <line x1={EDGE.left} x2={width - EDGE.right} y1={y(tick)} y2={y(tick)} className="stroke-text/12" />
+              <text x={EDGE.left - 12} y={y(tick) + 4} textAnchor="end" fontSize="12" className="fill-text/80 tabular-nums">
                 {tick.toFixed(1)}
               </text>
             </g>
@@ -69,12 +69,12 @@ export function LearningCurve({ training, validation, epochs }: LearningCurvePro
               y={HEIGHT - 14}
               textAnchor={seen === 0 ? "start" : seen === epochs ? "end" : "middle"}
               fontSize="12"
-              className="fill-text/55"
+              className="fill-text/80"
             >
               {TIMES[seen] ?? `${seen} times`}
             </text>
           ))}
-          {open !== null && <line x1={x(open)} x2={x(open)} y1={EDGE.top} y2={y(0)} stroke="white" strokeOpacity="0.25" />}
+          {open !== null && <line x1={x(open)} x2={x(open)} y1={EDGE.top} y2={y(0)} className="stroke-text/40" />}
           {series.map((line) => (
             <polyline
               key={line.name}
@@ -87,7 +87,7 @@ export function LearningCurve({ training, validation, epochs }: LearningCurvePro
             />
           ))}
           {series.map((line, index) => (
-            <circle key={line.name} cx={x(shown[index][0])} cy={y(shown[index][1])} r="5" fill={line.color} stroke="#111110" strokeWidth="2" />
+            <circle key={line.name} cx={x(shown[index][0])} cy={y(shown[index][1])} r="5" fill={line.color} stroke="var(--bg)" strokeWidth="2" />
           ))}
         </svg>
       </div>

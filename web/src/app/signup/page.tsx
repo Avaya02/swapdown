@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Create an account | Swapdown", robot
 
 export default function SignUpPage() {
   return (
-    <AuthPage title="Create your account" note="You get your own private workspace, empty until you send it something." other={{ text: "Already have an account?", name: "Log in", href: "/login" }}>
+    <AuthPage title="Create account" other={{ text: "Already have an account?", name: "Log in", href: "/login" }}>
       <AuthForm kind="signup" />
     </AuthPage>
   );
