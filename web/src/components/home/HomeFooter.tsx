@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { LogoIcon } from "@/components/Icons";
-import { REPO_URL } from "@/components/SiteHeader";
-import { WRAP } from "./parts";
+import { REPO_URL, WRAP } from "./parts";
 
 const LINK = "py-2 text-text/85 transition-colors hover:text-text";
 

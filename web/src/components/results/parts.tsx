@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
+import { Heading } from "../home/parts";
 
-export function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+/** The blue box that a chart stands in on the paper sections. */
+export const PANEL = "on-ground p-5 sm:p-8";
+
+/** A drawn heading with its note on the left, and the evidence on the right. */
+export function Section({ title, note, children }: { title: string[]; note: string; children: ReactNode }) {
   return (
-    <section className="mt-14 first:mt-0">
-      <h2 className="text-[21px] font-medium tracking-tight">{title}</h2>
-      {note && <p className="mt-2 max-w-2xl text-[15px] leading-6 text-pretty text-text/60">{note}</p>}
-      <div className="mt-6">{children}</div>
+    <section className="grid gap-x-6 gap-y-10 py-14 lg:grid-cols-3 lg:py-20">
+      <div>
+        <Heading lines={title} />
+        <p className="mt-5 max-w-[22rem] text-[15px] leading-6 text-pretty text-text/85">{note}</p>
+      </div>
+      <div className="min-w-0 lg:col-span-2">{children}</div>
     </section>
   );
 }
@@ -24,21 +31,15 @@ export function Status({ tone, children }: { tone: Tone; children: ReactNode }) 
   );
 }
 
-export function Facts({ rows }: { rows: [string, ReactNode][] }) {
+export function Facts({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="divide-y divide-white/10 border-y border-white/10">
+    <dl>
       {rows.map(([name, value]) => (
-        <div key={name} className="grid gap-1 py-3.5 text-[15px] sm:grid-cols-[13rem_1fr] sm:gap-6">
-          <dt className="text-text/60">{name}</dt>
-          <dd className="leading-6 tabular-nums">{value}</dd>
+        <div key={name} className="grid gap-x-6 gap-y-1 border-t border-text/15 py-5 last:border-b sm:grid-cols-[12rem_1fr] sm:items-baseline">
+          <dt className="text-[16px] leading-6 font-medium text-figure">{name}</dt>
+          <dd className="text-[16px] leading-6 text-pretty text-text/85 tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
-  );
-}
-
-export function Empty({ children }: { children: ReactNode }) {
-  return (
-    <p className="rounded-2xl border border-white/10 px-6 py-10 text-[15px] leading-6 text-text/60">{children}</p>
   );
 }

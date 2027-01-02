@@ -4,6 +4,7 @@
   --bg: #111110;
   --text: #f2f0ec;
   --panel: #181817;
+  --accent: #7ca6f5;
   color-scheme: dark;
 }
 
@@ -18,13 +19,13 @@
   --color-muted-foreground: #a3a19c;
   --color-border: rgb(255 255 255 / 0.1);
   --color-ring: var(--text);
-  --color-accent: #7ca6f5;
+  --color-accent: var(--accent);
   --color-figure: var(--figure);
   --font-sans: var(--font-instrument);
   --font-mono: var(--font-geist-mono);
 }
 
-/* The home page, and the login and sign-up pages. Yellow is the small model, and nothing else. */
+/* Every page outside the app. Yellow is the small model, and nothing else. */
 @theme static {
   --color-ground: #2f4fb0;
   --color-deep: #1b2f78;
@@ -48,6 +49,7 @@
     --text: var(--color-light);
     --panel: var(--color-deep);
     --figure: var(--color-light);
+    --accent: var(--color-small);
   }
   .on-paper {
     --bg: var(--color-paper);

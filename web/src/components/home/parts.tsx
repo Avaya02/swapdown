@@ -4,6 +4,8 @@ import { PixelArt } from "./PixelArt";
 /** The width and side space that every part of the home page shares. */
 export const WRAP = "mx-auto w-full max-w-[76rem] px-5 sm:px-8";
 
+export const REPO_URL = "https://github.com/Avaya02/swapdown";
+
 export const UNDERLINED = "underline decoration-1 underline-offset-4 transition-opacity hover:opacity-70";
 
 /** A heading in our own letters, with the same words as real text for screen readers and search engines. */

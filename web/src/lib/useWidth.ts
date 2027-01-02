@@ -8,7 +8,7 @@ export function useWidth() {
   const [width, setWidth] = useState(720);
   useEffect(() => {
     if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(entry.contentRect.width, 280)));
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(entry.contentRect.width, 240)));
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
