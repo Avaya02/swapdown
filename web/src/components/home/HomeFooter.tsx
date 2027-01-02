@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoIcon } from "@/components/Icons";
+import { Logo } from "@/components/Logo";
 import { Fade } from "./Fade";
 import { lettering } from "./lettering";
 import { REPO_URL, WRAP } from "./parts";
@@ -40,9 +40,8 @@ export function HomeFooter({ hasApp }: { hasApp: boolean }) {
       <div className="bg-deep">
         <div className={`${WRAP} flex flex-col gap-x-6 gap-y-14 pt-16 pb-20 lg:flex-row lg:justify-between lg:pt-20`}>
           <div>
-            <Link href="/" className="inline-flex items-center gap-3">
-              <LogoIcon className="size-7" />
-              <span className="text-[23px] font-medium tracking-tight">Swapdown</span>
+            <Link href="/" className="inline-block">
+              <Logo className="h-[30px]" />
             </Link>
             <p className="mt-6 [--u:1px]">
               <span className="sr-only">Big model. Small job.</span>

@@ -13,7 +13,7 @@ import {
   AnimatedSidebarTrigger,
 } from "@/components/motion/animated-sidebar";
 import { useApp, type Account } from "@/lib/app";
-import { LogoIcon } from "../Icons";
+import { LogoIcon } from "../Logo";
 import { AccountMenu, PAGE_NAMES, PageMenu } from "./Menu";
 import { Loaded } from "./parts";
 
