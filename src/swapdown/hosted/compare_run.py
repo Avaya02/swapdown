@@ -30,6 +30,8 @@ class Order:
     questions: list[Question]
     workers: int
     max_usd: float
+    # The part of it that the candidates' answers may cost.
+    max_asking_usd: float
 
 
 def run_comparison(
@@ -71,6 +73,7 @@ def compare_models(
         order.questions,
         order.workers,
         order.max_usd,
+        order.max_asking_usd,
         note_progress,
     )
     questions = []

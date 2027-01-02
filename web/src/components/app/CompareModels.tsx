@@ -6,6 +6,8 @@ import { cents } from "@/lib/format";
 import { BUTTON, Card, QUIET_BUTTON } from "./parts";
 
 const POLL_MS = 2000;
+/** min_exam_size in swapdown.toml: with fewer questions there are scores, but no answer. */
+const QUESTIONS_FOR_AN_ANSWER = 100;
 
 type CompareModelsProps = { job: Job; onDone: () => void };
 
@@ -31,14 +33,19 @@ export function CompareModels({ job, onDone }: CompareModelsProps) {
 
   const isTested = job.exam_cases > 0;
   if (!options) return null;
-  if (!options.is_open) return isTested ? null : <Closed>We run each comparison with you for now.</Closed>;
+  if (!options.is_open) return isTested ? null : <Closed>Comparing models isn&apos;t available right now.</Closed>;
   if (options.newest_run?.state === "running") return <Running run={options.newest_run} />;
   if (options.usable_calls < options.min_calls) return isTested ? null : <Closed>{tooFew(options)}</Closed>;
+  if (options.free_problem) return isTested ? null : <Closed>{`${lastFailure(options)} ${options.free_problem}`.trim()}</Closed>;
   return <Start job={job} options={options} isTested={isTested} onStarted={() => setVersion(version + 1)} />;
 }
 
 function Closed({ children }: { children: string }) {
   return <Card title="Compare models" note={children} />;
+}
+
+function lastFailure({ newest_run: run }: CompareOptions): string {
+  return run?.state === "failed" ? `The last comparison did not finish. ${run.problem}` : "";
 }
 
 function tooFew({ usable_calls: usable, min_calls: min }: CompareOptions): string {
@@ -63,7 +70,7 @@ type StartProps = { job: Job; options: CompareOptions; isTested: boolean; onStar
 function Start({ job, options, isTested, onStarted }: StartProps) {
   const [isStarting, setIsStarting] = useState(false);
   const [problem, setProblem] = useState("");
-  const { candidates, questions, grader, newest_run: run } = options;
+  const { candidates, questions, grader } = options;
 
   async function start() {
     setIsStarting(true);
@@ -88,15 +95,22 @@ function Start({ job, options, isTested, onStarted }: StartProps) {
           This sends those calls to Google, and to OpenRouter, which passes them only to companies that say they don&apos;t train on them. Names and
           contact details we found were removed when the calls arrived.
         </p>
+        {options.is_free && (
+          <p>
+            Your account gets one comparison free.
+            {questions < QUESTIONS_FOR_AN_ANSWER &&
+              ` With fewer than ${QUESTIONS_FOR_AN_ANSWER} questions you see scores but no answer, so you may want to wait for more calls.`}
+          </p>
+        )}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
         <button type="button" className={isTested || !job.label ? QUIET_BUTTON : BUTTON} disabled={isStarting} onClick={start}>
           {isStarting ? "Starting…" : "Compare models"}
         </button>
-        <p className="text-[14px] text-text/65">About {cents(Math.max(0.01, options.estimate_usd))} in model fees</p>
+        <p className="text-[14px] text-text/65">{options.is_free ? "Free. We pay the model fees." : `About ${cents(Math.max(0.01, options.estimate_usd))} in model fees`}</p>
       </div>
       <p role="alert" className="mt-3 text-[14px] leading-6 text-amber-400 empty:hidden">
-        {problem || (run?.state === "failed" && `The last comparison did not finish. ${run.problem}`)}
+        {problem || lastFailure(options)}
       </p>
     </Card>
   );

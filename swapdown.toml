@@ -271,6 +271,12 @@ compare_max_usd = 3.0
 compares_per_day = 5
 # Questions asked at the same time.
 compare_workers = 6
+# An account nobody invited gets one comparison free, with only these models. We pay, so asking them
+# may cost at most free_compare_max_usd each time, and everyone together gets free_compares_per_day:
+# $0.50 a day on OpenRouter. Google's grader is paid apart from that. 0 a day closes the free ones.
+free_compare_models = ["qwen4-35b", "qwen-flash", "glm-flash"]
+free_compare_max_usd = 0.10
+free_compares_per_day = 5
 # Share of the made-up answers in grade_cases.json the grader must mark right (swapdown
 # grade-check). Set on 2027-01-01, before the first run.
 grade_pass_mark = 0.9

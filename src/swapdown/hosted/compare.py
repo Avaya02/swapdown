@@ -48,13 +48,16 @@ def answer_question(client: ModelClient, instructions: str, question: str) -> An
 
 def grade_question(
     candidates: list[ModelClient], grader: ModelClient, question: Question
-) -> tuple[GradedQuestion | None, float]:
-    """Every model's marked answer to one question, and the cost. None when nobody could mark it."""
+) -> tuple[GradedQuestion | None, float, float]:
+    """Every model's marked answer, or None when nobody could mark them.
+
+    Also what the answers cost, and what the marking cost.
+    """
     instructions, asked = split_question(question.input)
     todays = question.model_dump(include=set(Answer.model_fields))
     answers = [Answer.model_validate(todays)]
     answers += [answer_question(client, instructions, asked) for client in candidates]
-    cost_usd = sum(answer.cost_usd or 0 for answer in answers[1:])
+    asking_usd = sum(answer.cost_usd or 0 for answer in answers[1:])
     given = [answer.output for answer in answers if answer.output]
     for attempt in range(GRADING_TRIES):
         seed = f"{question.call_id}{attempt}"
@@ -69,8 +72,8 @@ def grade_question(
         for answer in answers:
             mark = marks.pop(0) if answer.output else Mark(why=NO_ANSWER, is_right=False)
             graded.append(GradedAnswer(**answer.model_dump(), **mark.model_dump()))
-        return GradedQuestion(right_answer=right_answer, answers=graded), cost_usd + grading_usd
-    return None, cost_usd
+        return GradedQuestion(right_answer=right_answer, answers=graded), asking_usd, grading_usd
+    return None, asking_usd, 0.0
 
 
 def grade_questions(
@@ -79,22 +82,28 @@ def grade_questions(
     questions: list[Question],
     workers: int,
     max_usd: float,
+    max_asking_usd: float,
     on_answered: Callable[[int, float], None],
 ) -> list[GradedQuestion | None]:
-    """Every question, in order. Stops as soon as it has cost more than max_usd."""
+    """Every question, in order. Stops as soon as it has cost more than it may."""
     graded: list[GradedQuestion | None] = [None] * len(questions)
     spent_usd = 0.0
+    all_asking_usd = 0.0
     pool = ThreadPoolExecutor(max_workers=workers)
     try:
         places = {}
         for place, question in enumerate(questions):
             places[pool.submit(grade_question, candidates, grader, question)] = place
         for answered, future in enumerate(as_completed(places), start=1):
-            graded[places[future]], cost_usd = future.result()
-            spent_usd += cost_usd
+            graded[places[future]], asking_usd, grading_usd = future.result()
+            all_asking_usd += asking_usd
+            spent_usd += asking_usd + grading_usd
             on_answered(answered, spent_usd)
             if spent_usd > max_usd:
                 raise CompareProblem(f"It was stopped, because it cost more than ${max_usd:.2f}.")
+            if all_asking_usd > max_asking_usd:
+                most = f"${max_asking_usd:.2f}"
+                raise CompareProblem(f"It was stopped, because the answers cost more than {most}.")
     finally:
         pool.shutdown(cancel_futures=True)
     if graded.count(None) > MOST_FAILED * len(questions):

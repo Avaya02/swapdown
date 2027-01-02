@@ -50,16 +50,18 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_every_model_gets_the_same_messages_and_a_mark() -> None:
     good, bad = FakeModel("billing"), FakeModel("sales")
-    graded, cost_usd = grade_question([good, bad], FakeGrader(), make_question(latency_ms=900))
+    graded, asking_usd, grading_usd = grade_question(
+        [good, bad], FakeGrader(), make_question(latency_ms=900)
+    )
     assert good.sent == bad.sent == [("Sort.", "Charged twice")]
     assert [answer.is_right for answer in graded.answers] == [True, True, False]
     assert [answer.latency_ms for answer in graded.answers] == [900, 200, 200]
-    assert cost_usd == pytest.approx(0.004)
+    assert (asking_usd, grading_usd) == pytest.approx((0.002, 0.002))
 
 
 def test_a_busy_model_is_asked_again_and_a_dead_one_gives_no_answer() -> None:
     busy, dead = FakeModel("billing", failures=2), FakeModel("sales", failures=99)
-    graded, _ = grade_question([dead, busy], FakeGrader(), make_question())
+    graded, _, _ = grade_question([dead, busy], FakeGrader(), make_question())
     assert [answer.is_right for answer in graded.answers] == [True, False, True]
     assert graded.answers[1].why == NO_ANSWER
     assert graded.answers[1].cost_usd is None
@@ -75,6 +77,22 @@ def test_it_stops_when_it_costs_too_much() -> None:
             questions,
             workers=1,
             max_usd=0.005,
+            max_asking_usd=1,
+            on_answered=lambda answered, cost_usd: seen.append(answered),
+        )
+    assert seen == [1, 2]
+
+
+def test_it_stops_when_the_answers_alone_cost_too_much() -> None:
+    seen = []
+    with pytest.raises(CompareProblem, match="the answers cost more than"):
+        grade_questions(
+            [FakeModel("billing")],
+            FakeGrader(),
+            [make_question() for _ in range(5)],
+            workers=1,
+            max_usd=1,
+            max_asking_usd=0.0015,
             on_answered=lambda answered, cost_usd: seen.append(answered),
         )
     assert seen == [1, 2]
@@ -88,6 +106,7 @@ def test_a_grader_that_keeps_failing_ends_it() -> None:
             [make_question()],
             workers=1,
             max_usd=1,
+            max_asking_usd=1,
             on_answered=lambda answered, cost_usd: None,
         )
 
