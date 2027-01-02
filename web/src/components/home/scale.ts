@@ -1,4 +1,4 @@
-import { box, line, type Picture } from "./pixels";
+import { box, line, type Picture, stand } from "./pixels";
 
 type ScaleShape = {
   /** Where the post stands, and the row its foot rests on. */
@@ -42,4 +42,10 @@ function drawPlate(picture: Picture, centre: number, top: number, width: number,
   line(picture, [centre, top - chainLength], [centre + half - 1, top - 1], "l");
   box(picture, centre - half, top, width + 1, 2, "b");
   box(picture, centre - half + 4, top + 2, width - 7, 1, "b");
+}
+
+/** The sign on top of the post. It is empty until there is something to show. */
+export function drawSign(picture: Picture, x: number, beam: number, drawing?: string[]) {
+  box(picture, x - 7, beam - 13, 15, 12, "d");
+  if (drawing) stand(picture, drawing, x, beam - 4);
 }

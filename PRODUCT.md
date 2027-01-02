@@ -41,7 +41,7 @@ Training once is easy. The product is the upkeep: tests made from real calls, fa
 ## Brand Commitments
 
 - Name: Swapdown.
-- License: Apache-2.0. Credit Agnost AI (YC S26) as the inspiration.
+- License: Apache-2.0.
 - Voice: plain and factual, with few numbers on the page. Losses are reported as plainly as wins.
 
 ## Evidence on Hand

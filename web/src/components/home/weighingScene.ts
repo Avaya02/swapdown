@@ -1,7 +1,7 @@
 // The moving picture at the top of the page, as a flip book: weighingScene(frame) draws one page of it.
 // Cheaper models leave the shelf one by one and are weighed against today's big model.
-import { blank, box, type Picture, stand } from "./pixels";
-import { drawScale } from "./scale";
+import { blank, type Picture, stand } from "./pixels";
+import { drawScale, drawSign } from "./scale";
 import { APP, BIG_MODEL, CROSS, DONE_LETTER, LETTER, SHELF, SMALL_MODEL, SMALL_STEP, TICK } from "./sprites";
 
 /** The size of the picture and the columns where things stand. `left` and `right` are its outer edges. */
@@ -47,7 +47,8 @@ export function weighingScene(frame: number): Picture {
   const tilt = weighed ? tiltAt(weighed.age, weighed.keepsUp) : EMPTY_TILT;
   const scale = drawScale(picture, { x: post, floor, reach: 34, plateWidth: 44, chainLength: 44, tilt: Math.round(tilt) });
   stand(picture, BIG_MODEL, post + 34, scale.right);
-  drawSign(picture, scale.beam, weighed && weighed.age >= ENDS.settle ? weighed.keepsUp : undefined);
+  const mark = weighed?.keepsUp ? TICK : CROSS;
+  drawSign(picture, post, scale.beam, weighed && weighed.age >= ENDS.settle ? mark : undefined);
 
   for (const visit of visits) drawVisitor(picture, visit.age, visit.keepsUp, scale.left);
   // Drawn last, so a small model walks out from behind the shelf and in behind the app.
@@ -63,11 +64,6 @@ function tiltAt(age: number, keepsUp: boolean): number {
   const level = EMPTY_TILT * Math.cos(3 * Math.PI * settled) * (1 - settled) ** 2;
   const leaving = Math.max((age - ENDS.judge) / HOP, 0);
   return between(level, EMPTY_TILT, leaving);
-}
-
-function drawSign(picture: Picture, beam: number, keepsUp?: boolean) {
-  box(picture, post - 7, beam - 13, 15, 12, "d");
-  if (keepsUp !== undefined) stand(picture, keepsUp ? TICK : CROSS, post, beam - 4);
 }
 
 function drawVisitor(picture: Picture, age: number, keepsUp: boolean, plate: number) {

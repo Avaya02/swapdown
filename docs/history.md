@@ -1,6 +1,6 @@
 # How Swapdown was built
 
-Plans, results and decisions for v1 to v3, kept for reference. Nothing here is an instruction. Current work is in [CLAUDE.md](../CLAUDE.md), and the README has the current results.
+Plans, results and decisions for v1 to v3, kept for reference. Nothing here is an instruction. Current work is in [CLAUDE.md](../CLAUDE.md), and the [guide](guide.md) has the current results.
 
 The v1 plan names a rented RTX 4090. The runs used a Modal L40S instead.
 
