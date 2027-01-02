@@ -32,7 +32,7 @@ Avaya is a full-stack engineer (TypeScript, React, Node, Postgres) learning Pyth
 - `src/swapdown/*.py`: the logic, one purpose per module, with no printing.
 - `src/swapdown/commands/`: what each command does and prints. `cli.py` only registers them. Each ends with a short summary: read, wrote, counts, time, cost.
 - `src/swapdown/schemas.py`: every shape that crosses a file or network boundary, as Pydantic models. `Trace` is the public input format: keep it stable.
-- `swapdown.toml`: models, prices, paths and thresholds. No model id or threshold in code. Secrets go in `.env`; keep `.env.example` current.
+- `swapdown.toml`: models, prices, paths and thresholds. No model id or threshold in code. Secrets go in `.env`; keep the list of them in `docs/guide.md` current.
 
 ## Code standards
 

@@ -243,5 +243,5 @@ def get_secret(name: str, env_path: Path = DEFAULT_ENV_PATH) -> str:
     load_dotenv(env_path, override=False)
     value = os.environ.get(name)
     if not value:
-        raise ConfigError(f"{name} is not set. Copy .env.example to .env and fill it in.")
+        raise ConfigError(f"{name} is not set. Add it to .env; docs/guide.md lists every key.")
     return value

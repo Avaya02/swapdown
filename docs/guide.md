@@ -126,7 +126,15 @@ The rest of the pipeline:
 | `swapdown serve --clear-alert` | Lets the student answer again after the safety switch turned it off |
 | `swapdown demo-export` | Saves what the demo API serves: samples, past runs and the server settings |
 
-Models, paths, thresholds and the go-live bar live in `swapdown.toml`. Secrets go in `.env` (copy `.env.example`); only `GEMINI_API_KEY` is needed, and only for the Gemini rows.
+Models, paths, thresholds and the go-live bar live in `swapdown.toml`. Secrets go in a `.env` file you make in the repo's folder. Never commit it. The kit needs only `GEMINI_API_KEY`, and only for the Gemini rows.
+
+| Key in `.env` | What it is for |
+| --- | --- |
+| `GEMINI_API_KEY` | Gemini, from [Google AI Studio](https://aistudio.google.com/apikey). The hosted app sends customers' calls to it, so use a project with billing on there: on the free tier Google may learn from what it is sent |
+| `OPENROUTER_API_KEY` | Models reached through OpenRouter, and comparing models in the hosted app. Set a spending limit on the key, and use another for each server |
+| `DATABASE_URL` | Hosted app only: a Postgres database, such as `postgresql:///swapdown_app` after `createdb swapdown_app` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Hosted app only: "Continue with Google". Without them the button is not shown. Make a [web client](https://console.cloud.google.com/auth/clients) that sends people back to `http://localhost:3000/app-api/google/callback` |
+| `SWAPDOWN_PROXY_SECRET` | Hosted app on the internet only: a long random text, the same on Vercel and the server |
 
 ### Point an agent at the router
 
